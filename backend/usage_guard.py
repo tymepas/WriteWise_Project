@@ -17,8 +17,20 @@ What is counted, all in the shared store (usage_store.py), so the numbers hold a
 A request is counted before it is sent to the provider, so a failed or timed-out request (which may still be billed)
 counts too. Refused requests are counted as well.
 
-Fail closed. On a deployed server (Vercel, or WRITEWISE_DEPLOYED=1):
-- Conversation Studio and Smart Dictation answer 503 unless the shared store AND that feature's daily budget are set;
+Two ways to run a deployed server (Vercel, or WRITEWISE_DEPLOYED=1), both fail closed:
+
+- Database-free (the chosen way). There is no store, so nothing above is counted by the application. Rate limiting is
+  the platform firewall's and the cap on spending is the provider's hard spend limit; the application cannot see
+  either. Conversation Studio therefore opens only when the owner declares both with
+  GUARD_PLATFORM_CONTROLS=firewall,spend-limit AND gives it a key of its own (OPENAI_CONVERSATION_API_KEY) that is not
+  the Writing Studio key, so that its spend limit is its own. Without the declaration, with a declaration that says
+  anything else, without that key, or with count limits set that nothing would enforce, it answers 503. It never
+  falls back to the Writing Studio key. Smart Dictation is not opened by the declaration: see SECURITY.md.
+- With the shared store (optional, dormant unless UPSTASH_REDIS_REST_URL and _TOKEN are set). Then the limits above
+  are enforced, and:
+
+Fail closed in both:
+- with a store, Conversation Studio and Smart Dictation answer 503 unless that feature's daily budget is set;
 - the demo flags (CONVERSATION_STUDIO_MOCK, DICTATION_MOCK) switch their feature off instead of serving demo data;
 - if the store cannot be reached, or a limit setting is not a number, every guarded endpoint answers 503.
 Writing Studio existed before these limits. Without a store it keeps working as before, behind the platform's own
@@ -59,6 +71,9 @@ DEPLOYED_DEFAULTS = {"GUARD_PER_MINUTE": 10, "GUARD_PER_DAY_PER_CLIENT": 300, "G
                      "GUARD_CONCURRENT_PER_CLIENT": 2}
 STORE_SETTINGS = (("UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"), ("KV_REST_API_URL", "KV_REST_API_TOKEN"))
 MOCK_SETTING = {"conversation": "CONVERSATION_STUDIO_MOCK", "transcription": "DICTATION_MOCK", "cleanup": "DICTATION_MOCK"}
+# Database-free deployment: the owner's declaration that both platform controls are in place. Exactly these two names.
+PLATFORM_SETTING, PLATFORM_CONTROLS = "GUARD_PLATFORM_CONTROLS", frozenset({"firewall", "spend-limit"})
+KEY_SETTING, CONVERSATION_KEY_SETTING = "OPENAI_API_KEY", "OPENAI_CONVERSATION_API_KEY"
 TRUE_VALUES = ("1", "true", "yes", "on")
 
 UNAVAILABLE = "This feature is not available on this server."
@@ -167,12 +182,58 @@ def feature_problem(feature: str) -> Optional[str]:
         return None
     if mock_requested(feature):
         return "demo_flag_on_a_deployed_server"
-    needs_store = feature in GUARDED_ONLY or _flag("GUARD_REQUIRE_FOR_WRITING")
-    if needs_store and not store_settings():
-        return "no_shared_store"
+    if not store_settings():
+        if feature == "conversation":
+            return _database_free_problem(current)
+        # Smart Dictation is not opened without a store: its per-request cost is not yet bounded (SECURITY.md).
+        return "no_shared_store" if feature in GUARDED_ONLY or _flag("GUARD_REQUIRE_FOR_WRITING") else None
     if feature in GUARDED_ONLY and current.daily.get(feature) is None:
         return "no_daily_budget"
     return None
+
+
+def _value(name: str) -> str:
+    return (os.environ.get(name) or "").strip()
+
+
+def platform_controls_declared() -> Optional[bool]:
+    """None: nothing declared. True: exactly the two controls are named. False: the setting says something else."""
+    declared = _value(PLATFORM_SETTING).lower()
+    if not declared:
+        return None
+    return {part.strip() for part in declared.split(",")} == PLATFORM_CONTROLS
+
+
+def _database_free_problem(current: Limits) -> Optional[str]:
+    """Why Conversation Studio stays closed on a deployed server without a store, or None."""
+    declared = platform_controls_declared()
+    if declared is None:
+        return "no_shared_store"
+    if not declared:
+        logger.error("%s must be exactly \"firewall,spend-limit\": the owner's declaration that the platform firewall rule "
+                     "and the provider's hard spend limit are in place.", PLATFORM_SETTING)
+        return "platform_controls_setting"
+    if current.any("conversation") or any(v is not None for v in current.daily.values()):
+        # A count limit that is set looks like protection, but without a store nothing would enforce it.
+        logger.error("GUARD_* count limits are set, but there is no shared store to enforce them. Remove them or add the store.")
+        return "limits_set_without_a_store"
+    own = _value(CONVERSATION_KEY_SETTING)
+    if not own:
+        return "no_conversation_key"
+    if own == _value(KEY_SETTING):
+        return "conversation_key_is_the_writing_key"
+    return None
+
+
+def conversation_key() -> str:
+    """The key that Conversation Studio's client may use on this server, or "" when there is none. (Transcript cleanup
+    shares that client.) On a deployed server without a shared store it has to be a key of its own, so that its spend
+    limit is its own: the Writing Studio key is never used in its place there. Everywhere else its own key is used
+    when set, and the shared key otherwise, as before."""
+    own, shared = _value(CONVERSATION_KEY_SETTING), _value(KEY_SETTING)
+    if deployed() and not store_settings():
+        return own if own != shared else ""
+    return own or shared
 
 
 def client_id(request: Request, day: str) -> str:
@@ -280,4 +341,5 @@ def guard_state() -> dict:
     except ConfigurationError:
         current, valid = None, False
     return {"deployed": deployed(), "shared_store": bool(store_settings()), "limit_settings_valid": valid,
+            "platform_controls_declared": platform_controls_declared(), "own_conversation_key": bool(_value(CONVERSATION_KEY_SETTING)),
             "daily_budgets": sorted(f for f, v in (current.daily.items() if current else []) if v is not None)}

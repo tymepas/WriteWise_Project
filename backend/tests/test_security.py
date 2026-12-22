@@ -64,7 +64,8 @@ def fresh_counters(monkeypatch):
     monkeypatch.setattr(dictation, "_usage", {"transcriptions": 0, "cleanups": 0})
     for name in ("GUARD_PER_MINUTE", "GUARD_PER_DAY_PER_CLIENT", "GUARD_CONCURRENT", "GUARD_CONCURRENT_PER_CLIENT", "GUARD_DAILY_WRITING",
                  "GUARD_DAILY_CONVERSATION", "GUARD_DAILY_TRANSCRIPTION", "GUARD_DAILY_CLEANUP", "GUARD_REQUIRE_FOR_WRITING",
-                 "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_URL", "KV_REST_API_TOKEN", "WRITEWISE_DEPLOYED"):
+                 "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_URL", "KV_REST_API_TOKEN", "WRITEWISE_DEPLOYED",
+                 "GUARD_PLATFORM_CONTROLS", "OPENAI_CONVERSATION_API_KEY"):
         monkeypatch.setenv(name, "")
 
 
@@ -411,6 +412,154 @@ def test_deployed_dictation_keeps_its_local_only_gate_even_with_store_and_budget
         monkeypatch.setenv(name, value)
     assert ask("POST", "/api/dictation/transcribe", content=webm(2), headers={"Content-Type": "audio/webm"}).status_code == 403
     assert speech.calls == []
+
+
+# ---------- 2a. Database-free deployment: no store, an explicit declaration, and a key of its own ----------
+
+WRITING_KEY, CONVERSATION_KEY = "sk-test-writing-" + "w" * 30, "sk-test-conversation-" + "c" * 30
+
+
+@pytest.fixture
+def database_free(deployed, monkeypatch):
+    """A deployed server as the owner configures it without a store: both declarations and two different keys."""
+    monkeypatch.setenv("OPENAI_API_KEY", WRITING_KEY)
+    monkeypatch.setenv("OPENAI_CONVERSATION_API_KEY", CONVERSATION_KEY)
+    monkeypatch.setenv("GUARD_PLATFORM_CONTROLS", "firewall,spend-limit")
+
+
+def closed(conversation):
+    refused = ask("POST", "/api/conversation/turn", json=TURN)
+    return (refused.status_code == 503 and refused.json() == {"detail": usage_guard.UNAVAILABLE} and conversation.calls == []
+            and ask("GET", "/api/conversation/status").json() == {"available": False, "mock": False})
+
+
+def test_database_free_conversation_studio_opens_with_the_declaration_and_its_own_key(database_free, conversation, writing):
+    assert ask("GET", "/api/conversation/status").json() == {"available": True, "mock": False}
+    assert ask("POST", "/api/conversation/turn", json=TURN).status_code == 200 and len(conversation.calls) == 1
+    assert ask("POST", "/api/generate", json=WRITE).status_code == 200 and len(writing.calls) == 1
+    assert usage_guard.store_settings() is None and usage_guard._memory.calls == 0          # nothing is counted anywhere
+
+
+def test_database_free_without_the_declaration_conversation_studio_stays_closed(database_free, conversation, monkeypatch):
+    monkeypatch.setenv("GUARD_PLATFORM_CONTROLS", "")
+    assert closed(conversation)
+
+
+@pytest.mark.parametrize("declaration", ["1", "yes", "true", "firewall", "spend-limit", "firewall,spend-limit,redis", "firewall;spend-limit", "none"])
+def test_a_declaration_that_does_not_name_exactly_both_controls_opens_nothing(database_free, conversation, writing, monkeypatch, declaration):
+    monkeypatch.setenv("GUARD_PLATFORM_CONTROLS", declaration)
+    assert closed(conversation)
+    assert ask("POST", "/api/generate", json=WRITE).status_code == 200                      # Writing Studio is not taken down by it
+
+
+@pytest.mark.parametrize("declaration", ["firewall,spend-limit", " Spend-Limit , FIREWALL ", "spend-limit,firewall"])
+def test_the_declaration_is_read_whatever_its_order_case_and_spacing(database_free, conversation, monkeypatch, declaration):
+    monkeypatch.setenv("GUARD_PLATFORM_CONTROLS", declaration)
+    assert ask("POST", "/api/conversation/turn", json=TURN).status_code == 200
+
+
+def test_database_free_conversation_studio_never_falls_back_to_the_writing_studio_key(database_free, conversation, monkeypatch):
+    built = []
+
+    class Recorder(FakeStructuredOpenAI):
+        def __init__(self, api_key=None, **_):
+            super().__init__(model_turn())
+            built.append(api_key)
+    monkeypatch.setattr(openai_structured, "AsyncOpenAI", Recorder)
+    monkeypatch.setattr(openai_structured, "_client", None)
+    assert ask("POST", "/api/conversation/turn", json=TURN).status_code == 200
+    assert built == [CONVERSATION_KEY]                                                      # its own key, not the shared one
+
+    for missing in ("", WRITING_KEY):                                                        # no key of its own, or the same key again
+        monkeypatch.setenv("OPENAI_CONVERSATION_API_KEY", missing)
+        monkeypatch.setattr(openai_structured, "_client", None)
+        refused = ask("POST", "/api/conversation/turn", json=TURN)
+        assert refused.status_code == 503 and refused.json() == {"detail": usage_guard.UNAVAILABLE}
+        assert ask("GET", "/api/conversation/status").json() == {"available": False, "mock": False}
+        assert usage_guard.conversation_key() == "" and not openai_structured.has_credentials()
+        with pytest.raises(openai_structured.ProviderError):                                 # and no client can be built with the other key
+            openai_structured.get_client()
+    assert built == [CONVERSATION_KEY]
+
+
+def test_writing_studio_keeps_its_own_key_whatever_conversation_studio_has(database_free, monkeypatch):
+    built = []
+
+    class Recorder(Writing):
+        def __init__(self, api_key=None, **_):
+            super().__init__()
+            built.append(api_key)
+    monkeypatch.setattr(server, "AsyncOpenAI", Recorder)
+    monkeypatch.setattr(server, "openai_client", None)
+    assert ask("POST", "/api/generate", json=WRITE).status_code == 200
+    assert built == [WRITING_KEY]
+    monkeypatch.setattr(server, "openai_client", None)
+
+
+def test_which_key_conversation_studio_may_use_in_each_kind_of_server(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", WRITING_KEY)
+    assert usage_guard.conversation_key() == WRITING_KEY                                    # local development: one key is enough, as before
+    monkeypatch.setenv("OPENAI_CONVERSATION_API_KEY", CONVERSATION_KEY)
+    assert usage_guard.conversation_key() == CONVERSATION_KEY                               # its own key is used wherever it is set
+    monkeypatch.setenv("OPENAI_CONVERSATION_API_KEY", "")
+    monkeypatch.setenv("VERCEL", "1")
+    assert usage_guard.conversation_key() == ""                                             # deployed without a store: never the shared key
+    monkeypatch.setenv("UPSTASH_REDIS_REST_URL", "https://store.example.com")
+    monkeypatch.setenv("UPSTASH_REDIS_REST_TOKEN", "token")
+    assert usage_guard.conversation_key() == WRITING_KEY                                    # deployed with the store: as before the change
+
+
+def test_count_limits_without_a_store_close_database_free_conversation_studio_instead_of_pretending(database_free, conversation, writing, monkeypatch):
+    for name in ("GUARD_PER_MINUTE", "GUARD_DAILY_CONVERSATION", "GUARD_DAILY_WRITING", "GUARD_CONCURRENT"):
+        monkeypatch.setenv(name, "5")
+        assert closed(conversation), name
+        monkeypatch.setenv(name, "")
+    assert ask("POST", "/api/conversation/turn", json=TURN).status_code == 200
+
+
+def test_the_declaration_does_not_open_smart_dictation(database_free, speech, monkeypatch):
+    for name, value in {"DICTATION_ENABLED": "1", "DICTATION_CLEANUP_ENABLED": "1", "DICTATION_ALLOW_REMOTE": "1",
+                        "OPENAI_TRANSCRIPTION_MODEL": "gpt-transcribe"}.items():
+        monkeypatch.setenv(name, value)
+    status = ask("GET", "/api/dictation/status").json()
+    assert (status["available"], status["cleanup_available"]) == (False, False)
+    assert ask("POST", "/api/dictation/transcribe", content=webm(2), headers={"Content-Type": "audio/webm"}).status_code == 503
+    assert ask("POST", "/api/dictation/cleanup", json={"transcript": "um hello"}).status_code == 503
+    assert speech.calls == []
+
+
+def test_smart_dictation_is_complete_and_unchanged_off_a_deployed_server(client, speech, conversation, monkeypatch):
+    """Closed publicly, not removed: locally every part of it works as before, with or without the new settings."""
+    for name, value in {"DICTATION_ENABLED": "1", "DICTATION_CLEANUP_ENABLED": "1", "DICTATION_ALLOW_REMOTE": "1",
+                        "GUARD_PLATFORM_CONTROLS": "firewall,spend-limit"}.items():
+        monkeypatch.setenv(name, value)
+    status = client.get("/api/dictation/status").json()
+    assert (status["available"], status["cleanup_available"]) == (True, True)
+    assert client.post("/api/dictation/transcribe", content=webm(2), headers={"Content-Type": "audio/webm"}).status_code == 200
+    conversation.result = cleanup_message()
+    assert client.post("/api/dictation/cleanup", json={"transcript": "um we completed seventy interviews"}).status_code == 200
+    assert len(speech.calls) == 1 and len(conversation.calls) == 1
+
+
+def test_database_free_demo_flags_are_still_refused(database_free, conversation, monkeypatch):
+    monkeypatch.setenv("CONVERSATION_STUDIO_MOCK", "1")
+    assert closed(conversation)
+
+
+def test_with_a_store_the_declaration_changes_nothing_a_daily_budget_is_still_required(database_free, shared_store, conversation, monkeypatch):
+    assert closed(conversation)                                                              # store set, no budget
+    monkeypatch.setenv("GUARD_DAILY_CONVERSATION", "1")
+    assert [ask("POST", "/api/conversation/turn", json=TURN, peer=f"203.0.113.{n}").status_code for n in (1, 2)] == [200, 429]
+
+
+def test_neither_key_appears_in_an_answer_or_a_log(database_free, conversation, writing, caplog):
+    conversation.result = ValueError(f"upstream echoed {CONVERSATION_KEY} and {WRITING_KEY}")
+    with caplog.at_level(logging.DEBUG):
+        answers = [ask("GET", "/api/conversation/status"), ask("POST", "/api/conversation/turn", json=TURN), ask("POST", "/api/generate", json=WRITE)]
+        logging.getLogger("server").info("Protection state: %s", usage_guard.guard_state())
+    everything = "".join(a.text for a in answers) + caplog.text + json.dumps(usage_guard.guard_state())
+    assert CONVERSATION_KEY not in everything and WRITING_KEY not in everything
+    assert usage_guard.guard_state()["platform_controls_declared"] is True and usage_guard.guard_state()["own_conversation_key"] is True
 
 
 # ---------- 2b. Many requests at the same moment, and requests that are interrupted ----------

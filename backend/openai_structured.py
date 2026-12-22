@@ -25,6 +25,8 @@ from typing import Optional
 import openai
 from openai import AsyncOpenAI
 
+import usage_guard
+
 logger = logging.getLogger(__name__)
 
 # OpenAI model ids are lowercase letters, digits, dots and dashes. A claude-... value is a stale
@@ -58,7 +60,7 @@ def valid_model_id(model: str) -> bool:
 
 
 def has_credentials() -> bool:
-    return bool((os.environ.get("OPENAI_API_KEY") or "").strip())
+    return bool(usage_guard.conversation_key())
 
 
 def obsolete_settings_present() -> list:
@@ -78,9 +80,11 @@ _client: Optional[AsyncOpenAI] = None
 
 
 def get_client() -> AsyncOpenAI:
-    """The shared client for structured calls. The key is read on the server only."""
+    """The shared client for structured calls. The key is read on the server only: Conversation Studio's own key
+    (OPENAI_CONVERSATION_API_KEY) when set. Where that key is required, the Writing Studio key is never used instead
+    (usage_guard.conversation_key)."""
     global _client
-    api_key = (os.environ.get("OPENAI_API_KEY") or "").strip()
+    api_key = usage_guard.conversation_key()
     if not api_key:
         raise ProviderError(503, NOT_CONFIGURED)
     if _client is None:

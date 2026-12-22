@@ -27,6 +27,13 @@ os.environ["OPENAI_TRANSCRIPTION_MODEL"] = "gpt-transcribe"
 os.environ["DICTATION_MAX_TRANSCRIPTIONS"] = ""
 os.environ["DICTATION_MAX_CLEANUPS"] = ""
 os.environ["VERCEL"] = ""
+# Usage limits, the shared store and the database-free settings (Phase 7): empty, so that a developer's backend/.env
+# can neither limit the tests nor change which key or mode they run with.
+for _name in ("UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_URL", "KV_REST_API_TOKEN", "WRITEWISE_DEPLOYED",
+              "GUARD_PER_MINUTE", "GUARD_PER_DAY_PER_CLIENT", "GUARD_CONCURRENT", "GUARD_CONCURRENT_PER_CLIENT", "GUARD_DAILY_WRITING",
+              "GUARD_DAILY_CONVERSATION", "GUARD_DAILY_TRANSCRIPTION", "GUARD_DAILY_CLEANUP", "GUARD_REQUIRE_FOR_WRITING",
+              "GUARD_PLATFORM_CONTROLS", "OPENAI_CONVERSATION_API_KEY"):
+    os.environ[_name] = ""
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # Shared test data such as prompt_mode_cases.py, also used by the live tests.
