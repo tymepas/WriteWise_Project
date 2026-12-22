@@ -8,6 +8,8 @@ import {
 import { Button } from "@/components/ui/button";
 import CharCount, { warnIfPasteTooLong } from "@/components/CharCount";
 import HowItWorks, { CONVERSATION_GUIDE } from "@/components/HowItWorks";
+import DictationControl from "@/components/dictation/DictationControl";
+import { useDictation } from "@/components/dictation/DictationProvider";
 import { splitNotes } from "@/lib/conversation/notes";
 import "@/components/ConversationStudio.css";
 
@@ -185,11 +187,13 @@ export default function ConversationStudio({ onBusyChange }) {
   // stays through every edit and goes only when the box is emptied or the instruction has been applied.
   const [suggestedFrom, setSuggestedFrom] = useState(null);
   const pickedRef = useRef([]); // every suggestion picked in this conversation
+  const { cancelTargets: cancelDictation } = useDictation();
 
   useEffect(() => {
     onBusyChange?.(Boolean(busy));
   }, [busy, onBusyChange]);
 
+  // Typing and dictation both come through here.
   const handleInstructionChange = (value) => {
     setInstruction(value);
     if (!value.trim()) {
@@ -337,6 +341,7 @@ export default function ConversationStudio({ onBusyChange }) {
 
   const clearAll = () => {
     requestIdRef.current += 1; // a response still in flight is ignored
+    cancelDictation(["cs-intent", "cs-instruction"]);
     busyRef.current = false;
     setBusy(null);
     setSession(null);
@@ -489,7 +494,20 @@ export default function ConversationStudio({ onBusyChange }) {
             <div className="editor-card cs-field">
               <div className="field-label-row">
                 <label className="input-label" htmlFor="cs-intent">What you want to say</label>
-                <CharCount id="cs-intent-count" value={intent} max={LIMITS.intent} />
+                <div className="editor-meta">
+                  <DictationControl
+                    targetId="cs-intent"
+                    inputId="cs-intent"
+                    label="What you want to say"
+                    studio="conversation"
+                    value={intent}
+                    onChange={setIntent}
+                    maxLength={LIMITS.intent}
+                    disabled={Boolean(busy)}
+                    commitmentSensitive
+                  />
+                  <CharCount id="cs-intent-count" value={intent} max={LIMITS.intent} />
+                </div>
               </div>
               <textarea
                 id="cs-intent"
@@ -671,6 +689,19 @@ export default function ConversationStudio({ onBusyChange }) {
                     placeholder='Tell me what to change, e.g. "Do not mention the incidence rate"'
                     disabled={Boolean(busy)}
                     aria-describedby="cs-instruction-hint"
+                  />
+                  {/* Dictation only fills the box. It never presses Enter or applies the change. */}
+                  <DictationControl
+                    targetId="cs-instruction"
+                    inputId="cs-instruction"
+                    label="Refinement instruction"
+                    studio="conversation"
+                    value={instruction}
+                    onChange={handleInstructionChange}
+                    maxLength={LIMITS.instruction}
+                    disabled={Boolean(busy)}
+                    commitmentSensitive
+                    className="dictation-trigger-tall"
                   />
                   <Button
                     type="submit"

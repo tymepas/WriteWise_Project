@@ -21,6 +21,8 @@ import HowItWorks, { WRITING_GUIDE } from "@/components/HowItWorks";
 import QuickTip from "@/components/QuickTip";
 import PROMPT_EXAMPLES from "@/promptExamples";
 import ConversationStudio from "@/components/ConversationStudio";
+import DictationProvider from "@/components/dictation/DictationProvider";
+import DictationControl from "@/components/dictation/DictationControl";
 
 // Empty in production so requests go to the same origin (/api on Vercel).
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || "";
@@ -365,6 +367,7 @@ export default function App() {
   const working = studio === "conversation" ? conversationBusy : loading;
 
   return (
+    <DictationProvider activeStudio={studio}>
     <div className="app-root">
       <div
         className="bg-texture"
@@ -441,6 +444,16 @@ export default function App() {
                 <div className="field-label-row">
                   <label className="input-label" htmlFor="main-input">Your text</label>
                   <div className="editor-meta">
+                    <DictationControl
+                      targetId="main-input"
+                      inputId="main-input"
+                      label="Your text"
+                      studio="writing"
+                      value={input}
+                      onChange={setInput}
+                      maxLength={LIMITS.input}
+                      disabled={loading}
+                    />
                     <CharCount id="main-input-count" value={input} max={LIMITS.input} />
                     <button
                       type="button"
@@ -489,7 +502,20 @@ export default function App() {
                   <div className="option-field">
                     <div className="field-label-row">
                       <label className="input-label" htmlFor="context-input">Additional context (optional)</label>
-                      <CharCount id="context-input-count" value={context} max={LIMITS.context} />
+                      <div className="editor-meta">
+                        <DictationControl
+                          targetId="context-input"
+                          inputId="context-input"
+                          label="Additional context"
+                          studio="writing"
+                          value={context}
+                          onChange={setContext}
+                          maxLength={LIMITS.context}
+                          multiline={false}
+                          disabled={loading}
+                        />
+                        <CharCount id="context-input-count" value={context} max={LIMITS.context} />
+                      </div>
                     </div>
                     <Input
                       id="context-input"
@@ -604,5 +630,6 @@ export default function App() {
 
       <Toaster position="bottom-right" theme="light" />
     </div>
+    </DictationProvider>
   );
 }
