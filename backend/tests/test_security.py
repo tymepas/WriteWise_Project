@@ -633,6 +633,42 @@ def test_no_dictation_key_appears_in_an_answer_or_a_log(public_dictation, speech
     assert DICTATION_KEY not in everything and usage_guard.guard_state()["own_dictation_key"] is True
 
 
+@pytest.mark.parametrize("writing_key, conversation_key, same_as", [
+    (WRITING_KEY, CONVERSATION_KEY, (False, False)),                    # three different keys
+    (DICTATION_KEY, CONVERSATION_KEY, (True, False)),                   # the Writing Studio key is the dictation key
+    (WRITING_KEY, DICTATION_KEY, (False, True)),                        # Conversation Studio's key is the dictation key
+    (DICTATION_KEY, DICTATION_KEY, (True, True)),                       # one key in all three variables
+    ("  " + DICTATION_KEY + "\n", CONVERSATION_KEY, (True, False)),     # compared as dictation_key() compares: trimmed
+])
+def test_the_startup_state_says_which_key_the_dictation_key_repeats_in_booleans_only(public_dictation, speech, conversation,
+                                                                                     monkeypatch, caplog, writing_key,
+                                                                                     conversation_key, same_as):
+    monkeypatch.setenv("OPENAI_API_KEY", writing_key)
+    monkeypatch.setenv("OPENAI_CONVERSATION_API_KEY", conversation_key)
+    with caplog.at_level(logging.DEBUG):
+        state = usage_guard.guard_state()
+        logging.getLogger("server").info("Protection state: %s", state)
+    assert (state["dictation_key_same_as_writing_key"], state["dictation_key_same_as_conversation_key"]) == same_as
+    # It reports the safeguard and changes nothing about it: closed exactly when the key repeats another one.
+    assert (usage_guard.dictation_key() == "") is any(same_as)
+    assert usage_guard.feature_problem("transcription") == ("dictation_key_is_another_features_key" if any(same_as) else None)
+    assert usage_guard.feature_problem("cleanup") == ("dictation_key_is_another_features_key" if any(same_as) else None)
+    if any(same_as):
+        assert dictation_closed(speech, conversation)
+    # True and False only: no value, and no part, length or hash of one.
+    assert all(value is None or isinstance(value, (bool, list)) for value in state.values()) and state["daily_budgets"] == []
+    written = caplog.text + json.dumps(state)
+    assert "sk-" not in written and not any(key in written for key in (WRITING_KEY, CONVERSATION_KEY, DICTATION_KEY))
+
+
+def test_the_startup_state_reports_no_repeated_key_when_there_is_no_dictation_key(database_free, monkeypatch):
+    monkeypatch.delenv("OPENAI_DICTATION_API_KEY", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "")                            # two empty values are not "the same key"
+    state = usage_guard.guard_state()
+    assert (state["own_dictation_key"], state["dictation_key_same_as_writing_key"], state["dictation_key_same_as_conversation_key"]) == (False, False, False)
+    assert usage_guard.feature_problem("transcription") == "no_dictation_key"
+
+
 def test_smart_dictation_is_complete_and_unchanged_off_a_deployed_server(client, speech, conversation, monkeypatch):
     """Closed publicly, not removed: locally every part of it works as before, with or without the new settings."""
     for name, value in {"DICTATION_ENABLED": "1", "DICTATION_CLEANUP_ENABLED": "1", "DICTATION_ALLOW_REMOTE": "1",
