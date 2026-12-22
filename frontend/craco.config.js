@@ -54,6 +54,18 @@ let webpackConfig = {
       return webpackConfig;
     },
   },
+  // Unit and component tests (craco test = CRA's Jest). Browser tests use Playwright (e2e/).
+  jest: {
+    configure: {
+      moduleNameMapper: {
+        "^@/(.*)$": "<rootDir>/src/$1",
+        // Jest 27 cannot load axios' ES module entry; use its CommonJS build.
+        "^axios$": "axios/dist/node/axios.cjs",
+        // Jest 27 does not read package "exports" subpaths; this is the CommonJS development entry.
+        "^@radix-ui/primitive/is-development$": "@radix-ui/primitive/dist/internal/is-development.true.js",
+      },
+    },
+  },
 };
 
 webpackConfig.devServer = (devServerConfig) => {
