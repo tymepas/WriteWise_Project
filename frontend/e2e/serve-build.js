@@ -27,6 +27,16 @@ if (!fs.existsSync(path.join(ROOT, "index.html"))) {
   process.exit(1);
 }
 
+// Pages are served with the headers a deployment sends (vercel.json), so the tests run under the same
+// Content-Security-Policy. A build whose inline scripts the policy does not list is not served at all.
+const security = require("./security-headers");
+const PAGE_HEADERS = security.pageHeaders();
+const policyProblems = security.problems(ROOT);
+if (policyProblems.length) {
+  console.error(`The build does not match the security headers in vercel.json:\n  ${policyProblems.join("\n  ")}`);
+  process.exit(1);
+}
+
 function json(res, status, body) {
   res.writeHead(status, { "Content-Type": "application/json" });
   res.end(JSON.stringify(body));
@@ -150,6 +160,9 @@ http
       if (MOCK && req.method === "GET" && urlPath === "/api/dictation/status") {
         return json(res, 200, { ...require("./mocks").dictationStatus, mock: true });
       }
+      if (MOCK && req.method === "GET" && urlPath === "/api/conversation/status") {
+        return json(res, 200, { available: true, mock: true });
+      }
       if (MOCK && req.method === "POST") return mockApi(req, res, urlPath);
       return json(res, 503, { detail: "No backend in browser tests: the request was not intercepted." });
     }
@@ -157,7 +170,7 @@ http
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       file = path.join(ROOT, "index.html");
     }
-    res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+    res.writeHead(200, { ...PAGE_HEADERS, "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
     fs.createReadStream(file).pipe(res);
   })
   .listen(PORT, "127.0.0.1", () =>

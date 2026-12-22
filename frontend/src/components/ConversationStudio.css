@@ -25,6 +25,11 @@
   transition: color var(--dur-micro) ease, background-color var(--dur-ui) ease;
 }
 
+/* Until the server has said whether Conversation Studio is available, its button keeps its place and is not shown. */
+.studio-switch.is-pending .studio-switch-btn[data-studio="conversation"] {
+  visibility: hidden;
+}
+
 .studio-switch-btn:hover {
   color: var(--text);
 }

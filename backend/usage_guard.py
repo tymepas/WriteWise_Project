@@ -1,0 +1,283 @@
+"""Limits on the endpoints that spend money: who may call them, how often, how many at once, and how many per day.
+
+Every request to an AI endpoint passes protect() before the endpoint runs:
+
+    POST /api/generate               writing
+    POST /api/conversation/turn      conversation
+    POST /api/dictation/transcribe   transcription
+    POST /api/dictation/cleanup      cleanup
+
+What is counted, all in the shared store (usage_store.py), so the numbers hold across every server instance:
+
+- requests per client per minute and per day (the client is a salted hash of the address, never the address itself);
+- requests per feature per day: the daily budget. With the fixed ceiling on what one request can cost (output tokens,
+  seconds of audio), it bounds what a day can cost;
+- requests running at the same time, in total and per client, as leases that expire by themselves.
+
+A request is counted before it is sent to the provider, so a failed or timed-out request (which may still be billed)
+counts too. Refused requests are counted as well.
+
+Fail closed. On a deployed server (Vercel, or WRITEWISE_DEPLOYED=1):
+- Conversation Studio and Smart Dictation answer 503 unless the shared store AND that feature's daily budget are set;
+- the demo flags (CONVERSATION_STUDIO_MOCK, DICTATION_MOCK) switch their feature off instead of serving demo data;
+- if the store cannot be reached, or a limit setting is not a number, every guarded endpoint answers 503.
+Writing Studio existed before these limits. Without a store it keeps working as before, behind the platform's own
+firewall rule; with a store it is limited like the others. GUARD_REQUIRE_FOR_WRITING=1 makes the store mandatory for
+it too.
+
+Off a deployed server the same code runs against a store in memory, so that development and tests see the real
+behaviour. That store is not a safeguard and is never used when deployed.
+"""
+import hashlib
+import logging
+import os
+import time
+from dataclasses import dataclass
+from typing import Dict, Optional
+
+from fastapi import HTTPException, Request
+from fastapi.responses import JSONResponse
+
+import usage_store
+
+logger = logging.getLogger(__name__)
+
+FEATURES = {
+    "/api/generate": "writing",
+    "/api/conversation/turn": "conversation",
+    "/api/dictation/transcribe": "transcription",
+    "/api/dictation/cleanup": "cleanup",
+}
+# Features that did not exist before these limits: they never run on a deployed server without them.
+GUARDED_ONLY = ("conversation", "transcription", "cleanup")
+# How long a concurrency lease lives if it is never given back: a little more than the request can take.
+LEASE_SECONDS = {"writing": 300, "conversation": 180, "transcription": 120, "cleanup": 120}
+DAILY_SETTING = {"writing": "GUARD_DAILY_WRITING", "conversation": "GUARD_DAILY_CONVERSATION",
+                 "transcription": "GUARD_DAILY_TRANSCRIPTION", "cleanup": "GUARD_DAILY_CLEANUP"}
+# Used on a deployed server when the store is set and the setting is not. Off a deployed server: no limit unless set.
+DEPLOYED_DEFAULTS = {"GUARD_PER_MINUTE": 10, "GUARD_PER_DAY_PER_CLIENT": 300, "GUARD_CONCURRENT": 20,
+                     "GUARD_CONCURRENT_PER_CLIENT": 2}
+STORE_SETTINGS = (("UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"), ("KV_REST_API_URL", "KV_REST_API_TOKEN"))
+MOCK_SETTING = {"conversation": "CONVERSATION_STUDIO_MOCK", "transcription": "DICTATION_MOCK", "cleanup": "DICTATION_MOCK"}
+TRUE_VALUES = ("1", "true", "yes", "on")
+
+UNAVAILABLE = "This feature is not available on this server."
+TEMPORARILY_UNAVAILABLE = "WriteWise cannot take this request right now. Your text has not been changed. Please try again in a moment."
+TOO_MANY = "Too many requests. Please wait a minute and try again."
+TOO_MANY_TODAY = "You have reached today's limit for this server. Your text has not been changed. Please try again tomorrow."
+BUSY = "WriteWise is busy right now. Please try again in a moment."
+ONE_AT_A_TIME = "Another request of yours is still running. Please wait for it to finish."
+BUDGET_SPENT = "This feature has reached its limit for today on this server. Your text has not been changed. Please try again tomorrow."
+
+_memory = usage_store.MemoryStore()
+
+
+class ConfigurationError(Exception):
+    def __init__(self, name: str):
+        self.name = name
+
+
+class Refused(Exception):
+    """A request that a limit turned away. Answered by refused_response()."""
+
+    def __init__(self, status: int, detail: str, retry_after: Optional[int] = None, limit_reached: Optional[str] = None):
+        self.status, self.detail, self.retry_after, self.limit_reached = status, detail, retry_after, limit_reached
+
+
+async def refused_response(request: Request, refusal: Refused) -> JSONResponse:
+    content = {"detail": refusal.detail}
+    if refusal.limit_reached:
+        # The dictation interface reads this field to show that the allowance is spent (as for the earlier per-process cap).
+        content["limit_reached"] = refusal.limit_reached
+    headers = {"Retry-After": str(refusal.retry_after)} if refusal.retry_after else None
+    return JSONResponse(status_code=refusal.status, content=content, headers=headers)
+
+
+@dataclass(frozen=True)
+class Limits:
+    per_minute: Optional[int]
+    per_client_day: Optional[int]
+    concurrent: Optional[int]
+    concurrent_per_client: Optional[int]
+    daily: Dict[str, Optional[int]]
+
+    def any(self, feature: str) -> bool:
+        return any(v is not None for v in (self.per_minute, self.per_client_day, self.concurrent, self.concurrent_per_client,
+                                           self.daily.get(feature)))
+
+
+def _flag(name: str) -> bool:
+    return (os.environ.get(name) or "").strip().lower() in TRUE_VALUES
+
+
+def deployed() -> bool:
+    """True on Vercel (which sets VERCEL in every environment, previews included) and wherever the owner says so."""
+    return bool((os.environ.get("VERCEL") or "").strip()) or _flag("WRITEWISE_DEPLOYED")
+
+
+def _number(name: str, default: Optional[int]) -> Optional[int]:
+    value = (os.environ.get(name) or "").strip()
+    if not value:
+        return default
+    if not value.isdigit() or int(value) < 1:
+        logger.error("Usage limit configuration error: %s must be a whole number of at least 1.", name)
+        raise ConfigurationError(name)
+    return int(value)
+
+
+def store_settings() -> Optional[tuple]:
+    for url_name, token_name in STORE_SETTINGS:
+        url, token = (os.environ.get(url_name) or "").strip(), (os.environ.get(token_name) or "").strip()
+        if url and token:
+            return url, token
+    return None
+
+
+def limits() -> Limits:
+    defaults = DEPLOYED_DEFAULTS if deployed() and store_settings() else {}
+    return Limits(
+        per_minute=_number("GUARD_PER_MINUTE", defaults.get("GUARD_PER_MINUTE")),
+        per_client_day=_number("GUARD_PER_DAY_PER_CLIENT", defaults.get("GUARD_PER_DAY_PER_CLIENT")),
+        concurrent=_number("GUARD_CONCURRENT", defaults.get("GUARD_CONCURRENT")),
+        concurrent_per_client=_number("GUARD_CONCURRENT_PER_CLIENT", defaults.get("GUARD_CONCURRENT_PER_CLIENT")),
+        daily={feature: _number(setting, None) for feature, setting in DAILY_SETTING.items()},
+    )
+
+
+def active_store():
+    """The shared store when one is configured; nothing on a deployed server without one; memory everywhere else."""
+    settings = store_settings()
+    if settings:
+        return usage_store.shared(*settings)
+    return None if deployed() else _memory
+
+
+def mock_requested(feature: str) -> bool:
+    name = MOCK_SETTING.get(feature)
+    return bool(name) and _flag(name)
+
+
+def feature_problem(feature: str) -> Optional[str]:
+    """Why a feature must stay switched off here, or None. Names a kind of problem, never a value."""
+    try:
+        current = limits()
+    except ConfigurationError:
+        return "limit_setting"
+    if not deployed():
+        return None
+    if mock_requested(feature):
+        return "demo_flag_on_a_deployed_server"
+    needs_store = feature in GUARDED_ONLY or _flag("GUARD_REQUIRE_FOR_WRITING")
+    if needs_store and not store_settings():
+        return "no_shared_store"
+    if feature in GUARDED_ONLY and current.daily.get(feature) is None:
+        return "no_daily_budget"
+    return None
+
+
+def client_id(request: Request, day: str) -> str:
+    """A salted hash of the caller's address. On Vercel the platform overwrites X-Forwarded-For with the real client
+    address, so it cannot be forged there; anywhere else only the TCP peer is trusted."""
+    address = ""
+    if deployed():
+        forwarded = request.headers.get("x-forwarded-for") or request.headers.get("x-real-ip") or ""
+        address = forwarded.split(",")[0].strip()
+    if not address:
+        address = request.client.host if request.client else "unknown"
+    return hashlib.sha256(f"writewise|{day}|{address}".encode("utf-8")).hexdigest()[:24]
+
+
+def _seconds_to_midnight(now: float) -> int:
+    return int(86400 - now % 86400) + 1
+
+
+async def protect(request: Request):
+    """FastAPI dependency for the whole API router. Does nothing for requests that are not AI requests."""
+    feature = FEATURES.get(request.url.path) if request.method == "POST" else None
+    if feature is None:
+        yield
+        return
+
+    problem = feature_problem(feature)
+    if problem:
+        logger.warning("Guarded request refused: feature=%s reason=%s", feature, problem)
+        raise Refused(503, UNAVAILABLE)
+    if mock_requested(feature):
+        yield       # demo data off a deployed server: no provider is called, so there is nothing to limit
+        return
+
+    try:
+        store, current = active_store(), limits()
+    except (usage_store.StoreError, ConfigurationError) as error:
+        logger.error("Usage limits not usable: feature=%s error=%s", feature, type(error).__name__)
+        raise Refused(503, TEMPORARILY_UNAVAILABLE, retry_after=30)
+    if store is None or not current.any(feature):
+        yield       # Writing Studio without a store, or nothing configured off a deployed server
+        return
+
+    now = time.time()
+    day = time.strftime("%Y%m%d", time.gmtime(now))
+    # Unique among the requests that can hold a lease at the same time: the moment in nanoseconds and this request.
+    client, request_id = client_id(request, day), f"{time.time_ns():x}-{id(request):x}"
+    counters, meaning = [], []
+    if current.per_minute is not None:
+        counters.append((f"ww:m:{client}:{int(now // 60)}", 120)); meaning.append("minute")
+    if current.per_client_day is not None:
+        counters.append((f"ww:d:{client}:{day}", 2 * 86400)); meaning.append("client_day")
+    if current.daily.get(feature) is not None:
+        counters.append((f"ww:f:{feature}:{day}", 2 * 86400)); meaning.append("feature_day")
+    leases, lease_meaning = [], []
+    if current.concurrent is not None:
+        leases.append(("ww:c:all", request_id, LEASE_SECONDS[feature])); lease_meaning.append("all")
+    if current.concurrent_per_client is not None:
+        leases.append((f"ww:c:{client}", request_id, LEASE_SECONDS[feature])); lease_meaning.append("client")
+    held = [(key, member) for key, member, _ in leases]
+
+    async def release():
+        try:
+            await store.leave(held)
+        except Exception as error:      # the lease expires by itself; the request's own answer is not replaced
+            logger.warning("Concurrency lease not returned: feature=%s error=%s", feature, type(error).__name__)
+
+    try:
+        counts, sizes = await store.enter(counters, leases)
+    except usage_store.StoreError as error:
+        logger.error("Usage store failed, request refused: feature=%s error=%s", feature, error)
+        await release()
+        raise Refused(503, TEMPORARILY_UNAVAILABLE, retry_after=30)
+
+    seen, running = dict(zip(meaning, counts)), dict(zip(lease_meaning, sizes))
+    refusal = None
+    if "all" in running and running["all"] > current.concurrent:
+        refusal = Refused(429, BUSY, retry_after=5)
+    elif "client" in running and running["client"] > current.concurrent_per_client:
+        refusal = Refused(429, ONE_AT_A_TIME, retry_after=5)
+    elif "minute" in seen and seen["minute"] > current.per_minute:
+        refusal = Refused(429, TOO_MANY, retry_after=int(60 - now % 60) + 1)
+    elif "client_day" in seen and seen["client_day"] > current.per_client_day:
+        refusal = Refused(429, TOO_MANY_TODAY, retry_after=_seconds_to_midnight(now))
+    elif "feature_day" in seen and seen["feature_day"] > current.daily[feature]:
+        refusal = Refused(429, BUDGET_SPENT, retry_after=_seconds_to_midnight(now),
+                          limit_reached=feature if feature in ("transcription", "cleanup") else None)
+    if refusal:
+        logger.warning("Guarded request refused: feature=%s reason=%s", feature,
+                       {BUSY: "concurrent", ONE_AT_A_TIME: "concurrent_client", TOO_MANY: "minute",
+                        TOO_MANY_TODAY: "client_day", BUDGET_SPENT: "feature_day"}[refusal.detail])
+        await release()
+        raise refusal
+
+    try:
+        yield
+    finally:
+        await release()
+
+
+def guard_state() -> dict:
+    """For the startup log: which protections are in force. Names and booleans only."""
+    try:
+        current = limits()
+        valid = True
+    except ConfigurationError:
+        current, valid = None, False
+    return {"deployed": deployed(), "shared_store": bool(store_settings()), "limit_settings_valid": valid,
+            "daily_budgets": sorted(f for f, v in (current.daily.items() if current else []) if v is not None)}

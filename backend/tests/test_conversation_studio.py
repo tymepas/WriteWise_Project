@@ -761,7 +761,8 @@ def test_writing_studio_still_uses_its_own_client_model_and_json_mode(client, mo
     assert r.status_code == 200
     assert calls[0]["model"] == server.OPENAI_MODEL
     assert calls[0]["text"] == {"format": {"type": "json_object"}}
-    assert "store" not in calls[0] and "reasoning" not in calls[0]
+    # Phase 7: Writing Studio also asks the provider not to keep the request (store is False); still no reasoning setting.
+    assert calls[0]["store"] is False and "reasoning" not in calls[0]
 
 
 def test_no_runtime_module_uses_the_anthropic_sdk():

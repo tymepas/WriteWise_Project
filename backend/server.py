@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Request
+from fastapi import FastAPI, APIRouter, Depends, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
@@ -26,7 +26,9 @@ import conversation_studio
 import dictation
 import openai_structured
 import prompt_mode
+import request_security
 import transcription_provider
+import usage_guard
 import writing_integrity
 from secret_redaction import redact_secrets
 
@@ -76,7 +78,10 @@ app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+# No log line of this process carries a traceback's text or an obvious secret (request_security.py).
+request_security.install_safe_logging()
 logger = logging.getLogger(__name__)
+logger.info("Protection state: %s", usage_guard.guard_state())
 
 VALID_MODES = {
     "auto", "grammar", "email", "tone", "rewrite",
@@ -645,6 +650,8 @@ async def request_model(instructions: str, prompt: str, req: GenerateRequest) ->
         # The prompts already demand raw JSON; JSON mode guarantees it is well-formed.
         text={"format": {"type": "json_object"}},
         max_output_tokens=MAX_OUTPUT_TOKENS,
+        # Stateless, as for every other feature: the provider is asked not to keep the request or its answer.
+        store=False,
     )
 
     # A cut-off response is not valid JSON, so never show it as a result.
@@ -729,9 +736,49 @@ async def generate_prompt_mode(req: GenerateRequest) -> GenerateResponse:
                             unchanged=same_text(output, req.input) or None)
 
 
+REDACTED_FIELDS = ("input", "context", "experience", "target_role", "skills")
+
+
+def without_secrets(req: GenerateRequest):
+    """The request as it is sent to OpenAI: obvious keys, tokens and passwords replaced in every text field, in every
+    mode. Returns it with the kinds found. Only the kind and count are ever logged, never the values."""
+    changed, kinds = {}, []
+    for field in REDACTED_FIELDS:
+        value = getattr(req, field)
+        if value:
+            cleaned, found = redact_secrets(value)
+            if found:
+                changed[field] = cleaned
+                kinds += found
+    if kinds:
+        logger.warning("Redacted %d possible secret(s) before calling OpenAI: kinds=%s mode=%s",
+                       len(kinds), ",".join(sorted(set(kinds))), req.mode)
+    return (req.model_copy(update=changed) if changed else req), kinds
+
+
 @api_router.get("/")
 async def root():
     return {"message": "WriteWise API"}
+
+
+class ConversationStatus(BaseModel):
+    available: bool
+    mock: bool
+
+
+@api_router.get("/conversation/status", response_model=ConversationStatus)
+async def conversation_status():
+    """Whether Conversation Studio may be offered. Two booleans: no key, model name or setting is exposed.
+    The interface shows the workspace only when this says so."""
+    if usage_guard.feature_problem("conversation"):
+        return ConversationStatus(available=False, mock=False)
+    if conversation_studio.mock_enabled():
+        return ConversationStatus(available=True, mock=True)
+    try:
+        conversation_studio.configured_model()
+    except Exception:
+        return ConversationStatus(available=False, mock=False)
+    return ConversationStatus(available=openai_structured.has_credentials(), mock=False)
 
 
 @api_router.post("/generate", response_model=GenerateResponse)
@@ -756,7 +803,9 @@ async def generate_text(req: GenerateRequest):
         if req.mode == "prompt":
             return await generate_prompt_mode(req)
 
-        raw_response = await request_model(SYSTEM_MESSAGE, build_prompt(req), req)
+        # What OpenAI receives, and what the result is compared with: the request without obvious secrets.
+        sent, secret_kinds = without_secrets(req)
+        raw_response = await request_model(SYSTEM_MESSAGE, build_prompt(sent), req)
 
         try:
             data = parse_model_response(raw_response)
@@ -813,7 +862,8 @@ async def generate_text(req: GenerateRequest):
             detected_mode=detected_mode,
             why_good_fit=why_good_fit,
             evaluation=evaluation,
-            integrity_findings=integrity_findings(req.model_dump(), generated),
+            secrets_redacted=len(secret_kinds) or None,
+            integrity_findings=integrity_findings(sent.model_dump(), generated),
             unchanged=(not variations and same_text(output, req.input)) or None,
         )
 
@@ -858,15 +908,15 @@ api_router.include_router(conversation_studio.router)
 # Smart Dictation is off unless DICTATION_ENABLED is set; see backend/dictation.py.
 api_router.include_router(dictation.router)
 
-app.include_router(api_router)
+# Every AI endpoint passes the shared limits first (usage_guard.py); other routes are not touched by them.
+app.include_router(api_router, dependencies=[Depends(usage_guard.protect)])
+app.add_exception_handler(usage_guard.Refused, usage_guard.refused_response)
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# Size limit, time limit and security headers for every request. Added before CORS, so CORS stays outermost and
+# its headers are on these answers too.
+app.add_middleware(request_security.RequestSecurity)
+# Exact origins only, never "*", never credentials (request_security.cors_options).
+app.add_middleware(CORSMiddleware, **request_security.cors_options(usage_guard.deployed()))
 
 
 @app.on_event("shutdown")

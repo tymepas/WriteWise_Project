@@ -65,6 +65,12 @@ Integrated by content from `tymepas/WriteWise_Companion` at commit `418fb601a584
 - No human review, no validation on private cases and no real-microphone test of the integrated application yet.
 - No sign-in, per-user limits, provider budget alerts or widened firewall rule: the new endpoints must not be public before those exist.
 
+## Dec 2026: Phase 7 security and privacy hardening (local, not committed, not released)
+
+Details, settings, known limits and checklists: `SECURITY.md`. In short: shared-store limits on every AI endpoint (per minute, per day, daily budget per feature, concurrency) that fail closed; Conversation Studio and Smart Dictation closed on a deployed server until store and budget exist; demo flags refused there; the interface shows Conversation Studio only when the server confirms it; secret redaction in every Writing Studio mode; `store: false` on every text request; safe logging; measured recording length; request size and time limits; strict CORS; security headers for API answers and, through `vercel.json`, for pages. The theme, the branding and all integrated features are unchanged, and so are the reliability limits listed above.
+
+Open before any release: the owner's approval of a shared store, the widened firewall rule and a provider budget; verification on a protected preview; the evaluation framework brought up to date for the hardened backend.
+
 ## Deployment Status
 - Sep 2026: migrated off Emergent to a standalone React + FastAPI + OpenAI stack
 - Verified locally on Node 20.19.4 / npm 10.8.2 and Python 3.12

@@ -121,7 +121,8 @@ def test_stage_4_changes_no_model_no_limit_and_adds_no_request(client, fake):
     body = generate(client, fake, "The library closes at 4 pm on Friday.", mode="expand", input="Library closes 4 pm Friday.")
     assert len(fake.calls) == 1  # the findings come from rules: no second request
     call = fake.calls[0]
-    assert set(call) == {"model", "instructions", "input", "text", "max_output_tokens"}
+    # "store" (False) was added in Phase 7: the provider is asked not to keep the request.
+    assert set(call) == {"model", "instructions", "input", "text", "max_output_tokens", "store"} and call["store"] is False
     assert call["model"] == server.OPENAI_MODEL and call["max_output_tokens"] == 6000 and body["integrity_findings"] == []
 
 

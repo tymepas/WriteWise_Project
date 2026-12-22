@@ -281,7 +281,9 @@ def test_non_local_requests_cannot_reach_paid_dictation(live_local, stt, cleaner
 def test_live_dictation_is_never_local_on_vercel(live_local, stt, monkeypatch):
     monkeypatch.setenv("VERCEL", "1")
     assert call_as("GET", "/api/dictation/status").json()["available"] is False
-    assert local_upload().status_code == 403
+    # Phase 7: a deployed server without shared limits and a daily budget does not offer dictation at all (503).
+    # With them, the local-only gate still answers 403: test_security.py.
+    assert local_upload().status_code == 503
     assert stt.calls == []
 
 

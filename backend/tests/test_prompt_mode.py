@@ -442,13 +442,14 @@ def test_ordinary_text_is_not_redacted(text):
 
 
 @pytest.mark.parametrize("mode", sorted(server.VALID_MODES - {"prompt"}))
-def test_redaction_does_not_change_existing_modes(client, fake, mode):
-    # Scoped to Prompt mode in V1: other modes send the request exactly as before.
-    text = "config value AKIA" + "Z7QW3ER5TY2UI8OP here"
+def test_redaction_applies_in_every_mode(client, fake, mode):
+    # Phase 7: redaction is no longer scoped to Prompt mode. An obvious secret never reaches OpenAI in any mode.
+    secret = "AKIA" + "Z7QW3ER5TY2UI8OP"
+    text = f"config value {secret} here"
     fake.reply = FakeResult(json.dumps({"output": "Done.", "evaluation": None}))
     data = client.post("/api/generate", json={"mode": mode, "input": text}).json()
-    assert text in fake.calls[-1]["input"]
-    assert data["secrets_redacted"] is None
+    assert secret not in fake.calls[-1]["input"] and "[REDACTED SECRET]" in fake.calls[-1]["input"]
+    assert data["secrets_redacted"] == 1
 
 
 # ---------- Existing modes are unchanged ----------

@@ -29,9 +29,11 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+import audio_validation
 import openai_structured
 import transcript_cleanup
 import transcription_provider
+import usage_guard
 from openai_structured import ProviderError
 from transcription_provider import TranscriptionError
 
@@ -46,6 +48,8 @@ MAX_AUDIO_BYTES = 3_000_000
 # Enforced by the browser only. The server cannot measure duration without decoding the audio,
 # which this phase deliberately does not do; MAX_AUDIO_BYTES is the server-side bound.
 MAX_RECORDING_SECONDS = 90
+# The browser stops at the limit; the last chunk and rounding may run slightly past it.
+RECORDING_GRACE_SECONDS = 5
 MAX_TRANSCRIPT_CHARS = transcript_cleanup.MAX_TRANSCRIPT_CHARS
 
 # Recording MIME type -> (file name sent to the provider, container check).
@@ -72,6 +76,10 @@ LANGUAGES = {
 }
 
 DISABLED = "Smart Dictation is not enabled on this server."
+RECORDING_TOO_LONG = (f"The recording is longer than {MAX_RECORDING_SECONDS} seconds and was not transcribed. "
+                      "Record a shorter clip.")
+RECORDING_LENGTH_UNKNOWN = ("The length of this recording could not be read, so it was not transcribed. "
+                            "Try a current version of Chrome, Edge or Firefox.")
 MISCONFIGURED = "Smart Dictation is not configured correctly on the server."
 LOCAL_ONLY = ("Smart Dictation is limited to local use on this server until access controls are in place.")
 CLEANUP_DISABLED = "Transcript cleanup is not enabled on this server. You can still edit the transcript yourself."
@@ -268,6 +276,11 @@ def _require(request: Request, *, cleanup: bool = False) -> Settings:
         raise HTTPException(status_code=503, detail=DISABLED)
     if cleanup and not cfg.cleanup_enabled:
         raise HTTPException(status_code=503, detail=CLEANUP_DISABLED)
+    # On a deployed server dictation runs only with shared limits and a daily budget, and never with demo data.
+    problem = usage_guard.feature_problem("cleanup" if cleanup else "transcription")
+    if problem:
+        logger.warning("Dictation request refused: reason=%s", problem)
+        raise HTTPException(status_code=503, detail=DISABLED)
     if not _live_allowed(cfg, request):
         logger.warning("Live dictation request refused by the local-only gate: reason=%s",
                        local_request_problem(request))
@@ -297,11 +310,10 @@ async def dictation_status(request: Request):
     allowed = cfg.enabled and _live_allowed(cfg, request)
     # Transcription and cleanup are independent: a spent transcription cap or a missing OpenAI key
     # must not switch cleanup off (and the reverse). Each still has its own readiness and cap.
-    return DictationStatus(
-        available=allowed and _transcription_ready(cfg),
-        cleanup_available=allowed and _cleanup_ready(cfg),
-        mock=allowed and cfg.mock,
-    )
+    # Neither is offered where the deployment's own safeguards are missing (usage_guard.feature_problem).
+    transcription = allowed and usage_guard.feature_problem("transcription") is None and _transcription_ready(cfg)
+    cleanup = allowed and usage_guard.feature_problem("cleanup") is None and _cleanup_ready(cfg)
+    return DictationStatus(available=transcription, cleanup_available=cleanup, mock=(transcription or cleanup) and cfg.mock)
 
 
 # ---------- Transcription ----------
@@ -378,6 +390,15 @@ async def dictation_transcribe(request: Request, language: str = "auto"):
     filename, container = AUDIO_TYPES[mime_type]
     if sniff_container(audio) != container:
         raise HTTPException(status_code=415, detail="The recording does not look like valid audio. Record again.")
+    # Transcription is billed by the minute, and the size limit alone does not bound the length (audio_validation.py).
+    seconds = audio_validation.duration_seconds(audio, container)
+    logger.info("Recording received: container=%s bytes=%d seconds=%s", container, len(audio),
+                "unknown" if seconds is None else f"{seconds:.1f}")
+    if seconds is not None and seconds > MAX_RECORDING_SECONDS + RECORDING_GRACE_SECONDS:
+        raise HTTPException(status_code=413, detail=RECORDING_TOO_LONG)
+    if seconds is None and not cfg.mock and usage_guard.deployed():
+        # Where every transcription costs money and anyone may send one, a length that cannot be read is refused.
+        raise HTTPException(status_code=415, detail=RECORDING_LENGTH_UNKNOWN)
 
     try:
         if cfg.mock:

@@ -24,6 +24,9 @@ const test = base.test.extend({
     // without DICTATION_ENABLED; dictation tests override this route.
     await page.route("**/api/dictation/status", (route) =>
       route.fulfill({ json: { available: false, cleanup_available: false, mock: false } }));
+    // It also asks whether Conversation Studio is available. By default it is, as on a configured server;
+    // security.spec.js overrides this route.
+    await page.route("**/api/conversation/status", (route) => route.fulfill({ json: { available: true, mock: false } }));
     await use(page);
     // Every API call a test makes must have been mocked on purpose.
     base.expect(unmockedApiCalls, "unmocked /api requests").toEqual([]);

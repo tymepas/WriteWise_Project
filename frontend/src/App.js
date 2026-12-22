@@ -169,6 +169,26 @@ export default function App() {
   // every visit starts in Writing Studio.
   const [studio, setStudio] = useState("writing");
   const [conversationBusy, setConversationBusy] = useState(false);
+  // Conversation Studio is offered only when the server says it is available (GET /api/conversation/status).
+  // null: not known yet (the button keeps its place but is not shown). Any failure means "not available".
+  const [conversationAvailable, setConversationAvailable] = useState(null);
+  useEffect(() => {
+    let current = true;
+    (async () => {
+      let available = false;
+      try {
+        const response = await axios.get(`${BACKEND_URL}/api/conversation/status`, { timeout: 10_000 });
+        available = response?.data?.available === true;
+      } catch {
+        available = false;
+      }
+      if (current) setConversationAvailable(available);
+    })();
+    return () => { current = false; };
+  }, []);
+  useEffect(() => {
+    if (conversationAvailable === false) setStudio("writing");
+  }, [conversationAvailable]);
   const handleConversationBusy = useCallback((busy) => setConversationBusy(busy), []);
   const theme = useTheme();
 
@@ -386,8 +406,13 @@ export default function App() {
       <div className="shell">
         <header className="site-header">
           <WritewiseLogo iconSize={24} />
-          <div className="studio-switch" role="group" aria-label="Workspace" data-testid="studio-switch">
-            {STUDIOS.map(({ id, label, icon: Icon }) => (
+          <div
+            className={`studio-switch${conversationAvailable === null ? " is-pending" : ""}`}
+            role="group"
+            aria-label="Workspace"
+            data-testid="studio-switch"
+          >
+            {STUDIOS.filter(({ id }) => id !== "conversation" || conversationAvailable !== false).map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
@@ -395,6 +420,7 @@ export default function App() {
                 aria-pressed={studio === id}
                 aria-controls={`studio-panel-${id}`}
                 onClick={() => setStudio(id)}
+                data-studio={id}
                 data-testid={`studio-${id}`}
               >
                 <Icon size={14} strokeWidth={1.75} aria-hidden="true" />
@@ -627,9 +653,11 @@ export default function App() {
         </main>
         </div>
 
-        <div id="studio-panel-conversation" hidden={studio !== "conversation"} data-testid="studio-panel-conversation">
-          <ConversationStudio onBusyChange={handleConversationBusy} />
-        </div>
+        {conversationAvailable !== false && (
+          <div id="studio-panel-conversation" hidden={studio !== "conversation"} data-testid="studio-panel-conversation">
+            <ConversationStudio onBusyChange={handleConversationBusy} />
+          </div>
+        )}
       </div>
 
       <Toaster position="bottom-right" theme={theme.resolved} />

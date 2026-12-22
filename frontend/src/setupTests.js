@@ -34,7 +34,17 @@ global.ResizeObserver = class {
 window.HTMLElement.prototype.scrollIntoView = function scrollIntoView() {};
 window.HTMLElement.prototype.scrollTo = function scrollTo() {};
 
+// The application asks the server whether Conversation Studio is available. In tests that mock axios without
+// answering that question, the answer is "available", as on a configured server. A test file's own
+// axios.get mock (set in its own beforeEach) replaces this.
+const conversationStatus = (url) =>
+  (typeof url === "string" && url.endsWith("/api/conversation/status")
+    ? Promise.resolve({ data: { available: true, mock: false } })
+    : undefined);
+
 beforeEach(() => {
+  const axios = require("axios");
+  if (jest.isMockFunction(axios.get)) axios.get.mockImplementation(conversationStatus);
   systemDark = false;
   listeners.clear();
   window.localStorage.clear();

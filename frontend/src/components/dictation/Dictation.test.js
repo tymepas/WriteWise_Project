@@ -42,9 +42,12 @@ beforeEach(() => {
   posts = [];
   transcribeResult = () => Promise.resolve({ data: { transcript: RAW, mock: false, language: "auto" } });
   axios.get.mockReset();
-  axios.get.mockImplementation((url) => (url.endsWith("/api/dictation/status")
-    ? Promise.resolve({ data: STATUS })
-    : Promise.reject(new Error("Unexpected GET"))));
+  axios.get.mockImplementation((url) => {
+    if (url.endsWith("/api/dictation/status")) return Promise.resolve({ data: STATUS });
+    // Phase 7: the application also asks whether Conversation Studio is available.
+    if (url.endsWith("/api/conversation/status")) return Promise.resolve({ data: { available: true, mock: false } });
+    return Promise.reject(new Error("Unexpected GET"));
+  });
   axios.post.mockReset();
   axios.post.mockImplementation((url, body, config) => {
     posts.push({ url, body, config });

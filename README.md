@@ -317,12 +317,14 @@ The Python runtime version is pinned by `api/.python-version` (3.12), and the Py
 
 Both are **off** in a deployment until you add their settings, and they should stay off until the protections below exist:
 
-- **Conversation Studio** is enabled by setting `OPENAI_CONVERSATION_MODEL`. Once set, `POST /api/conversation/turn` is public and every request spends OpenAI credit. Before setting it in Production: widen the Firewall rate-limit rule below from `/api/generate` to every path under `/api/`, set a provider budget with alerts, and check the function's maximum duration (a turn can take up to about two minutes in the worst case: 60 seconds, one retry). Without the setting the endpoint answers 503; the Conversation Studio tab is still shown and reports that it is not configured.
+- **Conversation Studio** needs `OPENAI_CONVERSATION_MODEL`, and on a deployed server also the shared store and `GUARD_DAILY_CONVERSATION` ([SECURITY.md](SECURITY.md)); without all three it answers 503 and the interface does not show it. Once they are set, `POST /api/conversation/turn` is public and every request spends OpenAI credit. Before setting it in Production: widen the Firewall rate-limit rule below from `/api/generate` to every path under `/api/`, set a provider budget with alerts, and check the function's maximum duration (a turn can take up to about two minutes in the worst case: 60 seconds, one retry). `GET /api/conversation/status` tells the interface whether to show the workspace.
 - **Smart Dictation** stays off: do not set `DICTATION_ENABLED` in a deployment. Live dictation refuses every request on Vercel unless `DICTATION_ALLOW_REMOTE=1`, which must not be set before sign-in, per-user limits and a spending limit exist. `DICTATION_MAX_TRANSCRIPTIONS` and `DICTATION_MAX_CLEANUPS` are counted in the memory of one server process: on serverless functions they are **not** a spending or rate limit.
 - **Never** set `CONVERSATION_STUDIO_MOCK` or `DICTATION_MOCK` in a deployment.
 - Add model settings to the **Preview** environment first, and to Production only after a preview has been checked.
 
 ### Abuse and cost protection
+
+**See [SECURITY.md](SECURITY.md)** for the limits built into the application (requests per minute and day, daily budgets, concurrency, all counted in a shared store), the settings they need, what still needs your approval, the known limits, and the checklists for a protected preview and for production. The two platform controls below remain necessary.
 
 `/api/generate` is public and every request spends OpenAI credit. The same is true of `/api/conversation/turn` once `OPENAI_CONVERSATION_MODEL` is set; the rule below must then cover `/api/` as a whole. The app itself bounds the cost of a single request (the input limits above and the 6,000 output-token cap), but it does **not** rate limit: Vercel runs the API on many short-lived instances, so a counter in application memory would not be a real global limit. Use these two platform controls instead:
 
@@ -401,7 +403,7 @@ Generate writing output based on the selected mode.
 - `why_good_fit` is `null` unless the input is a job posting and the user supplied their own background.
 - `evaluation` is `null` if the model did not return valid 1-10 scores. `evaluation.personalization` is `null` when no `experience`, `target_role` or `skills` were sent. `evaluation.suggestion` may be `null`.
 - `detected_mode` is `email` or `rewrite` in Auto mode, otherwise `null`.
-- `secrets_redacted` (Prompt mode only) is the number of possible secrets (API keys, tokens, passwords) removed from the text before it was sent to OpenAI, or `null` when there were none.
+- `secrets_redacted` is the number of possible secrets (API keys, tokens, passwords) removed from the request before it was sent to OpenAI, or `null` when there were none. It applies to every mode and every text field.
 - `integrity_findings` (optional; older clients can ignore it) is what the server's word rules noticed when comparing the result with the user's text. `null`: the rules did not run. An empty list: they found nothing, which does **not** mean the meaning was checked; no client may present it as "verified". Each finding has `kind` (`figure`, `date_time`, `negation`, `condition`, `commitment`, `obligation`, `uncertainty`, `profile_claim`, `evidence_claim`, `placeholder`), `severity` (`high` or `medium`), `certainty` (`confirmed_difference`, `unsupported_addition` or `possible_change`), `message`, and optionally `output_quote`, `source_quote` and `variation`.
 - `unchanged` (optional) is `true` when the single result is the user's text as they wrote it, otherwise `null`.
 - In `prompt` mode, `context`, `experience`, `target_role`, `skills` and `variations` are ignored, and `variations`, `why_good_fit` and `evaluation` are always `null`.
@@ -412,7 +414,10 @@ Generate writing output based on the selected mode.
 |--------|------|
 | 400 | Invalid request: empty or too-long text, unknown mode or option, malformed JSON |
 | 422 | The result would be too long to generate in full (try shorter text or turn off variations), the text was declined by the AI service's filter, or the text was too long for the AI service. The last two answered 502 before the Writing Studio reliability update when the service rejected the request outright |
-| 429 | The OpenAI account is rate limited, or the Vercel Firewall rate limit was hit |
+| 413 | The request is larger than the route allows |
+| 429 | The OpenAI account is rate limited, the Vercel Firewall rate limit was hit, or one of the application's own limits refused the request (per minute, per day, daily budget, requests at once). A `Retry-After` header says when to try again |
+| 503 | A guarded feature is not available on this server, or the shared limits could not be checked |
+| 504 | The request ran into its time limit (240 seconds for Writing Studio) and was stopped |
 | 500 | The API key or model is not configured correctly, or an unexpected error |
 | 502 / 503 / 504 | The AI service failed, could not be reached, or timed out |
 
@@ -500,6 +505,8 @@ With dictation off, `transcribe` and `cleanup` answer 503. A live request that i
 | `CONVERSATION_STUDIO_MOCK`, `DICTATION_MOCK` | `1` returns labelled demo data and calls no AI service. Local use only; never set in a deployment |
 | `CORS_ORIGINS` | Allowed frontend origins (comma-separated), e.g. `http://localhost:3000` |
 
+The settings of the usage limits (`UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN`, `GUARD_*`, `WRITEWISE_DEPLOYED`) are described in [SECURITY.md](SECURITY.md). `CORS_ORIGINS` takes exact origins only; `*` is not accepted, and when it is unset a deployed server allows no other website while a local one allows local pages.
+
 `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT` and `DICTATION_CLEANUP_MODEL` are not used. If they are set, the server ignores them and logs their names, never their values.
 
 ### Frontend (`/frontend/.env`)
@@ -570,14 +577,14 @@ Limitations:
 - Links are validated deterministically (each one present once, none invented), but whether the sentence around a link describes it correctly depends on the model, which sees only the website.
 - A message whose links are mishandled twice in a row returns an error; trying again usually works.
 
-### Secret Redaction (Prompt mode)
+### Secret Redaction
 
-Before a Prompt mode request reaches OpenAI, the backend replaces obvious credentials with `[REDACTED SECRET]`:
+Before a request reaches OpenAI, in every mode and for every text field, the backend replaces obvious credentials with `[REDACTED SECRET]`:
 - OpenAI-style `sk-` keys, AWS access key IDs, GitHub, Google, Slack and Stripe keys, JWTs and `Bearer` tokens
 - Private key blocks
 - Assignments such as `OPENAI_API_KEY=...` or `password: ...` whose value contains a digit or is 16+ characters long
 
-The UI shows a warning when something was removed. Only the number and kind of secrets are logged, never the values. In this version the other modes are unchanged and do not redact. This is a basic safety net, not a complete secret scanner: unusual formats and secrets written as plain words are not detected, and the generic assignment rule skips text inside URLs so query strings are never altered.
+The UI shows a warning when something was removed. Only the number and kind of secrets are logged, never the values. Until December 2026 this applied to Prompt mode only. This is a basic safety net, not a complete secret scanner: unusual formats and secrets written as plain words are not detected, and the generic assignment rule skips text inside URLs so query strings are never altered.
 
 ---
 
