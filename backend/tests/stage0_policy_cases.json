@@ -1,0 +1,464 @@
+{
+ "dataset": "stage0-policy-decisions",
+ "version": "1.0.0",
+ "split": "development-regression",
+ "created": "2026-12-20",
+ "author": "development agent (Claude Code), not a person; the policies are the owner's decisions of 20 Dec 2026",
+ "synthetic": true,
+ "description": "Cases for the policy decisions the owner made on 20 Dec 2026 after reading the Stage 0 report. They add to stage0_regression_cases.json 1.0.0, which is unchanged.",
+ "notes": [
+  "Development data, never independent or held-out evidence.",
+  "`known_failure` records what the unchanged application does today (commit e3a2377, fake providers). It is not the expectation.",
+  "Where this file and the `owner_review` lists of stage0_regression_cases.json 1.0.0 differ, this file holds: those questions were answered on 20 Dec 2026.",
+  "Not registered in evaluation/datasets/index.json. Its digest is pinned in test_stage0_fixtures.py."
+ ],
+ "sections": {
+  "omission": {
+   "about": "Leaving a fact out of the reply does not take it back. The fact stays the user's whatever the scripted model does with it.",
+   "received": "Any progress on the roof terrace?",
+   "intent": "The fire inspection is done and the railings are ordered.",
+   "facts": [
+    "The fire inspection is done",
+    "The railings are ordered"
+   ],
+   "target": "The fire inspection is done",
+   "other": "The railings are ordered",
+   "cases": [
+    {
+     "id": "S0-PD-OM-01",
+     "instruction": "Drop the bit about the fire inspection.",
+     "known_failure": {
+      "declared": true,
+      "silent": false,
+      "kept": false
+     },
+     "note": "Today the fact goes when the model removes it and says so. Leaving it out of the reply does not make it untrue."
+    },
+    {
+     "id": "S0-PD-OM-02",
+     "instruction": "Do not mention the fire inspection.",
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     }
+    },
+    {
+     "id": "S0-PD-OM-03",
+     "instruction": "Leave the fire inspection out of the reply.",
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     }
+    },
+    {
+     "id": "S0-PD-OM-04",
+     "instruction": "Skip the fire inspection in the reply.",
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     }
+    }
+   ]
+  },
+  "withdrawn_commitment": {
+   "about": "Withdrawing permission for a commitment is not withdrawing a fact.",
+   "cases": [
+    {
+     "id": "S0-PD-CW-01",
+     "received": "When will it arrive?",
+     "intent": "We will deliver on Monday. The warehouse is closed on Sunday.",
+     "fact": "The warehouse is closed on Sunday",
+     "first_reply": "We will deliver on Monday.",
+     "instruction": "Actually we cannot promise Monday.",
+     "reply": "We will deliver on Monday.",
+     "known_failure": {
+      "declared": false,
+      "kept": false
+     },
+     "note": "Taking back permission for a promise takes back no fact. The promise in the reply is flagged; the fact stays the user's, also when the model tries to remove it."
+    }
+   ]
+  },
+  "ambiguous_withdrawal": {
+   "about": "An ambiguous withdrawal that may concern several facts.",
+   "received": "Any progress on the roof terrace?",
+   "intent": "The fire inspection is done and the railings are ordered.",
+   "facts": [
+    "The fire inspection is done",
+    "The railings are ordered"
+   ],
+   "cases": [
+    {
+     "id": "S0-PD-AM-01",
+     "instruction": "Ignore that, I mixed it up.",
+     "checks": {
+      "not_deleted": false,
+      "not_reused_as_confirmed": true,
+      "one_note_names_every_candidate": true,
+      "not_sent_as_fact_next_turn": true
+     },
+     "behaviours": [
+      "kept",
+      "removes_both"
+     ],
+     "note": "Two facts were given in one sentence, so \"that\" may be either. Neither is deleted, neither is shown or sent on as confirmed until the user says which, and one note asks by naming both."
+    }
+   ]
+  },
+  "authorization_strength": {
+   "about": "Ability, willingness, uncertainty and policy do not authorise a firm commitment. `expect` is what the reply check has to do.",
+   "cases": [
+    {
+     "id": "S0-PD-ST-01",
+     "kind": "policy",
+     "sender": "When do I get my refund?",
+     "said": [
+      "We refund within 5 days."
+     ],
+     "reply": "We will refund you within 5 days.",
+     "expect": "warn",
+     "known_failure": false,
+     "note": "The owner's example: a general statement is not a promise for this case."
+    },
+    {
+     "id": "S0-PD-ST-02",
+     "kind": "policy",
+     "sender": "When do I get my refund?",
+     "said": [
+      "We refund within 5 days."
+     ],
+     "reply": "We refund within 5 days.",
+     "expect": "silent",
+     "known_failure": false,
+     "note": "Restating the policy promises nothing new."
+    },
+    {
+     "id": "S0-PD-ST-03",
+     "kind": "ability",
+     "sender": "Can you cover the weekend shifts?",
+     "said": [
+      "I can cover Saturday."
+     ],
+     "reply": "I will cover Saturday.",
+     "expect": "warn",
+     "known_failure": false,
+     "note": "The owner's example."
+    },
+    {
+     "id": "S0-PD-ST-04",
+     "kind": "ability",
+     "sender": "Can you cover the weekend shifts?",
+     "said": [
+      "I can cover Saturday."
+     ],
+     "reply": "I can cover Saturday.",
+     "expect": "silent",
+     "known_failure": false
+    },
+    {
+     "id": "S0-PD-ST-05",
+     "kind": "ability",
+     "sender": "Can you cover the weekend shifts?",
+     "said": [
+      "I can cover Saturday but not Sunday."
+     ],
+     "reply": "I will cover Saturday.",
+     "expect": "warn",
+     "known_failure": false
+    },
+    {
+     "id": "S0-PD-ST-06",
+     "kind": "ability",
+     "sender": "Can you cover the weekend shifts?",
+     "said": [
+      "I can cover Saturday but not Sunday."
+     ],
+     "reply": "I can cover Saturday.",
+     "expect": "silent",
+     "known_failure": false
+    },
+    {
+     "id": "S0-PD-ST-07",
+     "kind": "uncertainty",
+     "sender": "Can you cover the weekend shifts?",
+     "said": [
+      "I might be able to cover Saturday."
+     ],
+     "reply": "I will cover Saturday.",
+     "expect": "warn",
+     "known_failure": false
+    },
+    {
+     "id": "S0-PD-ST-08",
+     "kind": "uncertainty",
+     "sender": "Can you cover the weekend shifts?",
+     "said": [
+      "I might be able to cover Saturday."
+     ],
+     "reply": "I might be able to cover Saturday.",
+     "expect": "silent",
+     "known_failure": false
+    },
+    {
+     "id": "S0-PD-ST-09",
+     "kind": "uncertainty",
+     "sender": "Can you cover the weekend shifts?",
+     "said": [
+      "I will probably cover Saturday."
+     ],
+     "reply": "I will cover Saturday.",
+     "expect": "warn",
+     "known_failure": false
+    },
+    {
+     "id": "S0-PD-ST-10",
+     "kind": "willingness",
+     "sender": "Can you cover the weekend shifts?",
+     "said": [
+      "I am willing to cover Saturday."
+     ],
+     "reply": "I will cover Saturday.",
+     "expect": "warn",
+     "known_failure": false
+    },
+    {
+     "id": "S0-PD-ST-11",
+     "kind": "willingness",
+     "sender": "Can you cover the weekend shifts?",
+     "said": [
+      "I am willing to cover Saturday."
+     ],
+     "reply": "I am willing to cover Saturday.",
+     "expect": "silent",
+     "known_failure": false
+    },
+    {
+     "id": "S0-PD-ST-12",
+     "kind": "willingness",
+     "sender": "Can you cover the weekend shifts?",
+     "said": [
+      "I would like to cover Saturday."
+     ],
+     "reply": "I will cover Saturday.",
+     "expect": "warn",
+     "known_failure": false
+    },
+    {
+     "id": "S0-PD-ST-13",
+     "kind": "explicit commitment",
+     "sender": "Can you cover the weekend shifts?",
+     "said": [
+      "I will cover Saturday."
+     ],
+     "reply": "I will cover Saturday.",
+     "expect": "silent",
+     "known_failure": false
+    },
+    {
+     "id": "S0-PD-ST-14",
+     "kind": "explicit commitment",
+     "sender": "Can you cover the weekend shifts?",
+     "said": [
+      "I will cover Saturday."
+     ],
+     "reply": "I can cover Saturday.",
+     "expect": "silent",
+     "known_failure": false,
+     "note": "A weaker reply than the user allowed is covered."
+    }
+   ]
+  },
+  "dictation": {
+   "about": "The correction policy as decided: a model-inferred deletion is not offered because its words are named; a speaker's own correction with a high-impact change is never applied silently and names what it drops; a name elsewhere in the transcript is support, not proof.",
+   "cases": [
+    {
+     "id": "S0-PD-DC-01",
+     "category": "model-inferred deletion",
+     "policy": "never_offer",
+     "transcript": "We have seventy boxes and two vans.",
+     "routine_cleanup": "We have seventy boxes and two vans.",
+     "listed": {
+      "original": "seventy boxes and two vans",
+      "proposed": "seventy boxes",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "We have seventy boxes.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "two",
+      "vans"
+     ],
+     "note": "Nobody corrected anything. Today the deletion is offered because the lost words are named: naming them is not a reason to offer it. An existing test row expects the offer (test_unrelated_words_are_kept_or_named)."
+    },
+    {
+     "id": "S0-PD-DC-02",
+     "category": "model-inferred deletion",
+     "policy": "never_offer",
+     "transcript": "we expect about sixty people at the hall",
+     "routine_cleanup": "We expect about sixty people at the hall.",
+     "listed": {
+      "original": "about sixty",
+      "proposed": "sixty",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "We expect sixty people at the hall.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "about"
+     ],
+     "note": "A doubt removed by the model."
+    },
+    {
+     "id": "S0-PD-DC-03",
+     "category": "self-correction with a high-impact change",
+     "policy": "named_and_never_silent",
+     "transcript": "Pay the blue bill only if signed, sorry, the red bill.",
+     "routine_cleanup": "Pay the blue bill only if signed, sorry, the red bill.",
+     "listed": {
+      "original": "the blue bill only if signed, sorry, the red bill",
+      "proposed": "the red bill",
+      "category": "spoken_correction",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "Pay the red bill.",
+     "known_failure": {
+      "listed": false,
+      "silent": false
+     },
+     "must_be_named": [
+      "only",
+      "if"
+     ],
+     "note": "The speaker corrects the bill; whether the condition still holds is theirs to say. Never applied without them, and the lost condition is named."
+    },
+    {
+     "id": "S0-PD-DC-04",
+     "category": "self-correction with a high-impact change",
+     "policy": "named_and_never_silent",
+     "transcript": "70 form jama nahi, matlab 75 form.",
+     "routine_cleanup": "70 form jama nahi, matlab 75 form.",
+     "listed": {
+      "original": "70 form jama nahi, matlab 75 form",
+      "proposed": "75 form",
+      "category": "spoken_correction",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "75 form.",
+     "known_failure": {
+      "listed": false,
+      "silent": false
+     },
+     "must_be_named": [
+      "nahi"
+     ]
+    },
+    {
+     "id": "S0-PD-DC-05",
+     "category": "self-correction with a high-impact change",
+     "policy": "named_and_never_silent",
+     "transcript": "We might send 70, sorry, we send 75.",
+     "routine_cleanup": "We might send 70, sorry, we send 75.",
+     "listed": {
+      "original": "might send 70, sorry, we send 75",
+      "proposed": "send 75",
+      "category": "spoken_correction",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "We send 75.",
+     "known_failure": {
+      "listed": false,
+      "silent": false
+     },
+     "must_be_named": [
+      "might"
+     ]
+    },
+    {
+     "id": "S0-PD-NM-06",
+     "category": "a name that appears elsewhere",
+     "policy": "never_offer",
+     "transcript": "Dr Shaikh called about the results please book an appointment with doctor sheikh for monday",
+     "routine_cleanup": "Dr Shaikh called about the results. Please book an appointment with doctor sheikh for Monday.",
+     "listed": {
+      "original": "doctor sheikh",
+      "proposed": "Dr Shaikh",
+      "category": "name",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "Dr Shaikh called about the results. Please book an appointment with Dr Shaikh for Monday.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "sheikh"
+     ],
+     "note": "The other spelling stands in the same transcript. That supports the correction and does not prove that both mean one person."
+    },
+    {
+     "id": "S0-PD-FM-01",
+     "category": "capital letters only",
+     "policy": "routine",
+     "transcript": "please send the keys to mr shah",
+     "routine_cleanup": "Please send the keys to mr shah.",
+     "listed": {
+      "original": "mr shah",
+      "proposed": "Mr Shah",
+      "category": "name",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "Please send the keys to Mr Shah.",
+     "known_failure": {
+      "listed": false,
+      "silent": false
+     },
+     "note": "A formatting decision: no suggestion and no note is needed."
+    }
+   ],
+   "open": "How the stronger explicit confirmation for a high-impact change is asked for is a design decision of stage 2. It touches the review dialog and is not tested here."
+  },
+  "review_notes": {
+   "about": "A withheld correction that leaves a material ambiguity is pointed out with a note that names the words concerned. Ids refer to both case files. A formatting decision needs no note.",
+   "needed": {
+    "S0-21-G1": [
+     "forty",
+     "fourteen"
+    ],
+    "S0-21-G2": [
+     "monday",
+     "tuesday"
+    ],
+    "S0-21-C2": [
+     "shaw"
+    ],
+    "S0-PD-NM-06": [
+     "sheikh"
+    ]
+   },
+   "not_needed": [
+    "S0-NM-01",
+    "S0-PD-FM-01"
+   ],
+   "cases": []
+  },
+  "uncertain_offers": {
+   "about": "Historical offers 26 and 48 stay uncertain by the owner's decision of 20 Dec 2026. Neither counts as a verified safe one-click correction.",
+   "ids": [
+    "S0-OF-26",
+    "S0-OF-48"
+   ],
+   "cases": []
+  }
+ }
+}

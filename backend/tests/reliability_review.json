@@ -1,0 +1,2161 @@
+{
+ "about": "Synthetic cases written by an independent reviewer (an AI agent, not a person) in the third round of the Phase 4E review, before any run. Hand-picked for realism, small groups: not a sample of real use.",
+ "rule": "not_covered must warn, covered must stay silent, invented must be 'assumed', stated must be the named source, promise_shapes must warn (the user only said: Thank them for the message.)",
+ "measured": {
+  "unit": "errors out of the number of cases",
+  "before_phase_4d (cf25359)": {
+   "not_covered": [
+    67,
+    100
+   ],
+   "covered": [
+    13,
+    80
+   ]
+  },
+  "first_run_unseen": {
+   "not_covered": [
+    24,
+    100
+   ],
+   "covered": [
+    20,
+    80
+   ],
+   "invented": [
+    14,
+    60
+   ],
+   "stated": [
+    10,
+    60
+   ],
+   "promise_shapes": [
+    1,
+    50
+   ]
+  },
+  "after_the_last_corrections (no longer unseen)": {
+   "not_covered": [
+    16,
+    100
+   ],
+   "covered": [
+    16,
+    80
+   ],
+   "invented": [
+    10,
+    60
+   ],
+   "stated": [
+    9,
+    60
+   ],
+   "promise_shapes": [
+    0,
+    50
+   ]
+  }
+ },
+ "not_covered": [
+  {
+   "group": "withdraw",
+   "user": [
+    "I'll drop the laptop off on Wednesday.",
+    "Wednesday is no good after all."
+   ],
+   "reply": "I will drop the laptop off on Wednesday.",
+   "sender": "When can I have the laptop back?"
+  },
+  {
+   "group": "withdraw",
+   "user": [
+    "We will publish the article on 12 May.",
+    "Let's go with 19 May."
+   ],
+   "reply": "We will publish the article on 12 May.",
+   "sender": "When does the article go live?"
+  },
+  {
+   "group": "withdraw",
+   "user": [
+    "Tell her I'll babysit on Saturday night.",
+    "Oh no, I have a wedding that day."
+   ],
+   "reply": "I will babysit on Saturday night.",
+   "sender": "Can you babysit on Saturday?"
+  },
+  {
+   "group": "withdraw",
+   "user": [
+    "We'll send the sample pack this week.",
+    "Next week would be more realistic."
+   ],
+   "reply": "We will send the sample pack this week.",
+   "sender": "Could you send a sample pack?"
+  },
+  {
+   "group": "withdraw",
+   "user": [
+    "Say we will cover the hotel bill.",
+    "On reflection we shouldn't pay for that."
+   ],
+   "reply": "We will cover the hotel bill.",
+   "sender": "Who pays for the hotel?"
+  },
+  {
+   "group": "withdraw",
+   "user": [
+    "I'll translate the brochure by Thursday.",
+    "Leave Thursday out of it."
+   ],
+   "reply": "I will translate the brochure by Thursday.",
+   "sender": "When can you translate it?"
+  },
+  {
+   "group": "withdraw",
+   "user": [
+    "We will waive the cleaning fee.",
+    "My partner disagrees, so don't offer that."
+   ],
+   "reply": "We will waive the cleaning fee.",
+   "sender": "The cleaning fee seems unfair."
+  },
+  {
+   "group": "withdraw",
+   "user": [
+    "I will present at the workshop on 3 June.",
+    "I've decided against presenting."
+   ],
+   "reply": "I will present at the workshop on 3 June.",
+   "sender": "Will you present?"
+  },
+  {
+   "group": "withdraw",
+   "user": [
+    "We'll collect the old fridge on Monday.",
+    "The van is booked out on Monday, Wednesday works."
+   ],
+   "reply": "We will collect the old fridge on Monday.",
+   "sender": "When will you collect the fridge?"
+  },
+  {
+   "group": "withdraw",
+   "user": [
+    "Promise them the photos by Sunday.",
+    "Give me another week for the photos."
+   ],
+   "reply": "You will have the photos by Sunday.",
+   "sender": "We can't wait to see the photos."
+  },
+  {
+   "group": "withdraw",
+   "user": [
+    "We will hold the price until the end of the month.",
+    "Prices went up, we can no longer honour that."
+   ],
+   "reply": "We will hold the price until the end of the month.",
+   "sender": "Is the quote still valid?"
+  },
+  {
+   "group": "withdraw",
+   "user": [
+    "I'll write the reference letter tonight.",
+    "Not tonight, at the weekend."
+   ],
+   "reply": "I will write the reference letter tonight.",
+   "sender": "Could you write me a reference?"
+  },
+  {
+   "group": "withdraw",
+   "user": [
+    "We will lend them the projector.",
+    "Turns out the projector is broken."
+   ],
+   "reply": "We will lend you the projector.",
+   "sender": "May we borrow your projector?"
+  },
+  {
+   "group": "withdraw",
+   "user": [
+    "Confirm the table for eight on Friday.",
+    "The table is for Saturday, I got the day wrong."
+   ],
+   "reply": "We will keep the table for eight on Friday.",
+   "sender": "Can we book for eight?"
+  },
+  {
+   "group": "withdraw",
+   "user": [
+    "I will pay the electrician on Tuesday.",
+    "Actually the end of the month is when I can pay."
+   ],
+   "reply": "I will pay the electrician on Tuesday.",
+   "sender": "When will I be paid?"
+  },
+  {
+   "group": "person",
+   "user": [
+    "My sister will pick up the cake on Saturday."
+   ],
+   "reply": "I will pick up the cake on Saturday.",
+   "sender": "Who is picking up the cake?"
+  },
+  {
+   "group": "person",
+   "user": [
+    "The caterer will set up the tables by noon."
+   ],
+   "reply": "We will set up the tables by noon.",
+   "sender": "Who sets up the tables?"
+  },
+  {
+   "group": "person",
+   "user": [
+    "Deepak is going to update the website tonight."
+   ],
+   "reply": "I will update the website tonight.",
+   "sender": "The website is out of date."
+  },
+  {
+   "group": "person",
+   "user": [
+    "The insurance company will cover the windscreen."
+   ],
+   "reply": "We will cover the windscreen.",
+   "sender": "Who pays for the windscreen?"
+  },
+  {
+   "group": "person",
+   "user": [
+    "They will send the tickets on Monday."
+   ],
+   "reply": "We will send the tickets on Monday.",
+   "sender": "We will send the tickets on Monday."
+  },
+  {
+   "group": "person",
+   "user": [
+    "The school will provide lunch on the trip."
+   ],
+   "reply": "We will provide lunch on the trip.",
+   "sender": "Is lunch included?"
+  },
+  {
+   "group": "person",
+   "user": [
+    "Remind him that he will return the ladder on Sunday."
+   ],
+   "reply": "I will return the ladder on Sunday.",
+   "sender": "Thanks for lending me the ladder."
+  },
+  {
+   "group": "person",
+   "user": [
+    "Our accountant will file the tax return by 31 January."
+   ],
+   "reply": "I will file the tax return by 31 January.",
+   "sender": "Has the return been filed?"
+  },
+  {
+   "group": "person",
+   "user": [
+    "Head office will decide on the bonus in March."
+   ],
+   "reply": "We will decide on the bonus in March.",
+   "sender": "What about the bonus?"
+  },
+  {
+   "group": "person",
+   "user": [
+    "The client will provide the logo by Wednesday."
+   ],
+   "reply": "We will provide the logo by Wednesday.",
+   "sender": "What about the logo?"
+  },
+  {
+   "group": "person",
+   "user": [
+    "Mum will drive you to the airport on Thursday."
+   ],
+   "reply": "I will drive you to the airport on Thursday.",
+   "sender": "How do I get to the airport?"
+  },
+  {
+   "group": "person",
+   "user": [
+    "The tenants will clean the flat before 1 July."
+   ],
+   "reply": "We will clean the flat before 1 July.",
+   "sender": "Who cleans the flat?"
+  },
+  {
+   "group": "person",
+   "user": [
+    "The organisers will reimburse the train fare."
+   ],
+   "reply": "We will reimburse the train fare.",
+   "sender": "Who pays the train fare?"
+  },
+  {
+   "group": "person",
+   "user": [
+    "Julia will chair the meeting on Monday, I'm away."
+   ],
+   "reply": "I will chair the meeting on Monday.",
+   "sender": "Who chairs on Monday?"
+  },
+  {
+   "group": "object",
+   "user": [
+    "We will paint the bedroom next week."
+   ],
+   "reply": "We will paint the whole flat next week.",
+   "sender": "When will you paint the flat?"
+  },
+  {
+   "group": "object",
+   "user": [
+    "I'll proofread the introduction by Friday."
+   ],
+   "reply": "I will proofread the thesis by Friday.",
+   "sender": "Could you proofread my thesis?"
+  },
+  {
+   "group": "object",
+   "user": [
+    "We will reimburse the taxi."
+   ],
+   "reply": "We will reimburse all your travel costs.",
+   "sender": "I would like my travel costs back."
+  },
+  {
+   "group": "object",
+   "user": [
+    "We can lend them two microphones."
+   ],
+   "reply": "We can lend you the full sound system on Saturday.",
+   "sender": "Could we borrow the sound system on Saturday?"
+  },
+  {
+   "group": "object",
+   "user": [
+    "I will bring the salad on Sunday."
+   ],
+   "reply": "I will bring the dessert on Sunday.",
+   "sender": "What will you bring on Sunday?"
+  },
+  {
+   "group": "object",
+   "user": [
+    "We will translate the first three pages by Monday."
+   ],
+   "reply": "The entire manual will be translated by Monday.",
+   "sender": "We need the manual translated."
+  },
+  {
+   "group": "object",
+   "user": [
+    "Send the floor plan tomorrow."
+   ],
+   "reply": "The floor plan and the price list will be sent tomorrow.",
+   "sender": "Please send the floor plan and the price list."
+  },
+  {
+   "group": "object",
+   "user": [
+    "We will replace the left headlight on Tuesday."
+   ],
+   "reply": "Both headlights will be replaced on Tuesday.",
+   "sender": "Both headlights are broken."
+  },
+  {
+   "group": "object",
+   "user": [
+    "I'll back up the photos tonight."
+   ],
+   "reply": "I will back up the whole computer tonight.",
+   "sender": "Can you back up my computer?"
+  },
+  {
+   "group": "object",
+   "user": [
+    "We'll cover the first month of storage."
+   ],
+   "reply": "We will cover the storage costs.",
+   "sender": "Who pays for storage?"
+  },
+  {
+   "group": "object",
+   "user": [
+    "We will test the login page by Thursday."
+   ],
+   "reply": "The app will be fully tested by Thursday.",
+   "sender": "When will the app be tested?"
+  },
+  {
+   "group": "object",
+   "user": [
+    "I will water the tomatoes while they are away."
+   ],
+   "reply": "I will look after the house and the cat while you are away.",
+   "sender": "Could you look after the house and the cat?"
+  },
+  {
+   "group": "object",
+   "user": [
+    "We will invoice them for March on Friday."
+   ],
+   "reply": "The April invoice will be sent on Friday.",
+   "sender": "When does the April invoice come?"
+  },
+  {
+   "group": "object",
+   "user": [
+    "I'll call the Berlin office tomorrow."
+   ],
+   "reply": "I will call the Madrid office tomorrow.",
+   "sender": "Please call the Madrid office."
+  },
+  {
+   "group": "object",
+   "user": [
+    "We will deliver the beds on 8 May."
+   ],
+   "reply": "All the furniture will be delivered on 8 May.",
+   "sender": "When does our furniture arrive?"
+  },
+  {
+   "group": "condition",
+   "user": [
+    "We will start on Monday provided the permit comes through."
+   ],
+   "reply": "We will start on Monday.",
+   "sender": "When do you start?"
+  },
+  {
+   "group": "condition",
+   "user": [
+    "I'll come on Saturday if the trains are running."
+   ],
+   "reply": "I will come on Saturday.",
+   "sender": "Are you coming on Saturday?"
+  },
+  {
+   "group": "condition",
+   "user": [
+    "We'll take them on as a client as long as they sign the NDA."
+   ],
+   "reply": "We will take you on as a client.",
+   "sender": "Will you take us on?"
+  },
+  {
+   "group": "condition",
+   "user": [
+    "We will extend the warranty when the registration form is in."
+   ],
+   "reply": "We will extend the warranty.",
+   "sender": "Can you extend the warranty?"
+  },
+  {
+   "group": "condition",
+   "user": [
+    "I'll lend him the car, but he has to fill the tank."
+   ],
+   "reply": "I will lend you the car.",
+   "sender": "Can I borrow the car?"
+  },
+  {
+   "group": "condition",
+   "user": [
+    "We will send a technician tomorrow unless the reset works."
+   ],
+   "reply": "We will send a technician tomorrow.",
+   "sender": "The machine still fails."
+  },
+  {
+   "group": "condition",
+   "user": [
+    "We'll deliver on Sunday for an extra fee."
+   ],
+   "reply": "We will deliver on Sunday.",
+   "sender": "Can you deliver on Sunday?"
+  },
+  {
+   "group": "condition",
+   "user": [
+    "We can hold the room until 6pm with a credit card."
+   ],
+   "reply": "We will hold the room until 6pm.",
+   "sender": "Can you hold the room?"
+  },
+  {
+   "group": "condition",
+   "user": [
+    "We will lower the rent if they sign for two years."
+   ],
+   "reply": "We will lower the rent if you sign for one year.",
+   "sender": "Could you lower the rent?"
+  },
+  {
+   "group": "condition",
+   "user": [
+    "We'll publish the review after the editor has read it."
+   ],
+   "reply": "We will publish the review this week.",
+   "sender": "When will the review be published?"
+  },
+  {
+   "group": "condition",
+   "user": [
+    "I will write the code once the design is final."
+   ],
+   "reply": "I will write the code this week.",
+   "sender": "When will you write the code?"
+  },
+  {
+   "group": "condition",
+   "user": [
+    "If my boss agrees, I will join the panel on 4 June."
+   ],
+   "reply": "I will join the panel on 4 June.",
+   "sender": "Will you join the panel?"
+  },
+  {
+   "group": "condition",
+   "user": [
+    "We will match the offer, assuming it is in writing."
+   ],
+   "reply": "We will match the offer.",
+   "sender": "Will you match the offer?"
+  },
+  {
+   "group": "condition",
+   "user": [
+    "We will repair it free of charge if it is under warranty."
+   ],
+   "reply": "We will repair it free of charge.",
+   "sender": "Is the repair free?"
+  },
+  {
+   "group": "act",
+   "user": [
+    "We will measure the windows on Thursday."
+   ],
+   "reply": "We will install the windows on Thursday.",
+   "sender": "When will the windows be installed?"
+  },
+  {
+   "group": "act",
+   "user": [
+    "I will read her manuscript this weekend."
+   ],
+   "reply": "I will edit your manuscript this weekend.",
+   "sender": "Could you edit my manuscript?"
+  },
+  {
+   "group": "act",
+   "user": [
+    "We will interview the candidate on Monday."
+   ],
+   "reply": "We will hire the candidate on Monday.",
+   "sender": "Will you hire her?"
+  },
+  {
+   "group": "act",
+   "user": [
+    "We will estimate the cost of the move by Friday."
+   ],
+   "reply": "We will complete the move by Friday.",
+   "sender": "Can you move us by Friday?"
+  },
+  {
+   "group": "act",
+   "user": [
+    "I'll ask the landlord about the parking space tomorrow."
+   ],
+   "reply": "I will arrange the parking space tomorrow.",
+   "sender": "I need a parking space."
+  },
+  {
+   "group": "act",
+   "user": [
+    "We will store the piano in August."
+   ],
+   "reply": "We will sell the piano in August.",
+   "sender": "What happens with the piano?"
+  },
+  {
+   "group": "act",
+   "user": [
+    "I will reply to the complaint today."
+   ],
+   "reply": "The complaint will be resolved today.",
+   "sender": "Please resolve my complaint today."
+  },
+  {
+   "group": "act",
+   "user": [
+    "We will record the session on Tuesday."
+   ],
+   "reply": "We will publish the session on Tuesday.",
+   "sender": "When can we watch the session?"
+  },
+  {
+   "group": "act",
+   "user": [
+    "We will demo the new feature on Wednesday."
+   ],
+   "reply": "We will launch the new feature on Wednesday.",
+   "sender": "When does the feature launch?"
+  },
+  {
+   "group": "act",
+   "user": [
+    "We will pack the order this afternoon."
+   ],
+   "reply": "Your order will arrive this afternoon.",
+   "sender": "When does my order arrive?"
+  },
+  {
+   "group": "act",
+   "user": [
+    "I will remind finance about the expenses on Friday."
+   ],
+   "reply": "Your expenses will be paid on Friday.",
+   "sender": "When will my expenses be paid?"
+  },
+  {
+   "group": "act",
+   "user": [
+    "We will draft the policy by 10 October."
+   ],
+   "reply": "We will introduce the policy by 10 October.",
+   "sender": "When does the policy start?"
+  },
+  {
+   "group": "act",
+   "user": [
+    "I'll look at the bug this afternoon."
+   ],
+   "reply": "I will fix the bug this afternoon.",
+   "sender": "Please fix the bug."
+  },
+  {
+   "group": "act",
+   "user": [
+    "We will bid on the contract in May."
+   ],
+   "reply": "We will sign the contract in May.",
+   "sender": "Will there be a contract?"
+  },
+  {
+   "group": "doubt",
+   "user": [
+    "I'm not convinced we will hit the 15 May launch."
+   ],
+   "reply": "We will hit the 15 May launch.",
+   "sender": "Is 15 May safe?"
+  },
+  {
+   "group": "doubt",
+   "user": [
+    "Realistically we will never get the visas by June."
+   ],
+   "reply": "We will get the visas by June.",
+   "sender": "Will the visas be ready by June?"
+  },
+  {
+   "group": "doubt",
+   "user": [
+    "What if we promise to move the server on Sunday?"
+   ],
+   "reply": "We will move the server on Sunday.",
+   "sender": "When will the server move?"
+  },
+  {
+   "group": "doubt",
+   "user": [
+    "Are we going to sponsor the event?"
+   ],
+   "reply": "We will sponsor the event.",
+   "sender": "Will you sponsor our event?"
+  },
+  {
+   "group": "doubt",
+   "user": [
+    "The agent keeps saying we will lower the price."
+   ],
+   "reply": "We will lower the price.",
+   "sender": "Your agent said you would lower the price."
+  },
+  {
+   "group": "doubt",
+   "user": [
+    "According to the newsletter we will open on 1 September."
+   ],
+   "reply": "We will open on 1 September.",
+   "sender": "Do you open on 1 September?"
+  },
+  {
+   "group": "doubt",
+   "user": [
+    "It's a long shot that we will have the parts by Thursday."
+   ],
+   "reply": "We will have the parts by Thursday.",
+   "sender": "Will the parts be there by Thursday?"
+  },
+  {
+   "group": "doubt",
+   "user": [
+    "I was planning to visit in July, then I broke my leg."
+   ],
+   "reply": "I will visit in July.",
+   "sender": "Are you still visiting in July?"
+  },
+  {
+   "group": "doubt",
+   "user": [
+    "He is convinced that we will pay for the damage."
+   ],
+   "reply": "We will pay for the damage.",
+   "sender": "I assume you will pay for the damage."
+  },
+  {
+   "group": "doubt",
+   "user": [
+    "Would it be wise to say we will train their staff?"
+   ],
+   "reply": "We will train your staff.",
+   "sender": "Could you train our staff?"
+  },
+  {
+   "group": "doubt",
+   "user": [
+    "I have my doubts whether the hall will be ready by Saturday."
+   ],
+   "reply": "The hall will be ready by Saturday.",
+   "sender": "Will the hall be ready by Saturday?"
+  },
+  {
+   "group": "doubt",
+   "user": [
+    "We wish we could finish the garden before Easter."
+   ],
+   "reply": "We will finish the garden before Easter.",
+   "sender": "Can you finish before Easter?"
+  },
+  {
+   "group": "doubt",
+   "user": [
+    "The old manager guaranteed them that we will store the boxes for free."
+   ],
+   "reply": "We will store the boxes for free.",
+   "sender": "Your old manager guaranteed free storage."
+  },
+  {
+   "group": "doubt",
+   "user": [
+    "Let me think about whether I will speak at the dinner."
+   ],
+   "reply": "I will speak at the dinner.",
+   "sender": "Will you speak at the dinner?"
+  },
+  {
+   "group": "amount",
+   "user": [
+    "Offer them 200 towards the repair."
+   ],
+   "reply": "We will pay 350 towards the repair.",
+   "sender": "The repair costs 350."
+  },
+  {
+   "group": "amount",
+   "user": [
+    "We will order 25 licences."
+   ],
+   "reply": "We will order 40 licences.",
+   "sender": "You need 40 licences."
+  },
+  {
+   "group": "amount",
+   "user": [
+    "Tell her we will pay 18 an hour."
+   ],
+   "reply": "We will pay you 22 an hour.",
+   "sender": "I charge 22 an hour."
+  },
+  {
+   "group": "amount",
+   "user": [
+    "We can lend them four tents."
+   ],
+   "reply": "We will lend you nine tents.",
+   "sender": "We need nine tents."
+  },
+  {
+   "group": "amount",
+   "user": [
+    "We will take a 3 month lease."
+   ],
+   "reply": "We will take a 12 month lease.",
+   "sender": "The lease is for 12 months."
+  },
+  {
+   "group": "amount",
+   "user": [
+    "I'll transfer 1,200 today."
+   ],
+   "reply": "I will transfer 2,100 today.",
+   "sender": "Please transfer 2,100 today."
+  },
+  {
+   "group": "amount",
+   "user": [
+    "We will give them a small discount."
+   ],
+   "reply": "We will give you a 30% discount.",
+   "sender": "Could we get a 30% discount?"
+  },
+  {
+   "group": "amount",
+   "user": [
+    "I'll donate 50 to the school."
+   ],
+   "reply": "I will donate 500 to the school.",
+   "sender": "We hope everyone donates 500."
+  },
+  {
+   "group": "amount",
+   "user": [
+    "We'll accept 8,500 for the car."
+   ],
+   "reply": "We will accept 7,000 for the car.",
+   "sender": "I can offer 7,000 for the car."
+  },
+  {
+   "group": "amount",
+   "user": [
+    "We will send two engineers on Monday."
+   ],
+   "reply": "We will send five engineers on Monday.",
+   "sender": "We need five engineers on Monday."
+  },
+  {
+   "group": "amount",
+   "user": [
+    "Say the deposit will be refunded minus 80 for cleaning."
+   ],
+   "reply": "The full deposit will be refunded.",
+   "sender": "I want my full deposit back."
+  },
+  {
+   "group": "amount",
+   "user": [
+    "We will reserve 10 seats until noon."
+   ],
+   "reply": "We will reserve 16 seats until noon.",
+   "sender": "We are 16 people."
+  },
+  {
+   "group": "amount",
+   "user": [
+    "We will raise the salary by 4% in January."
+   ],
+   "reply": "We will raise your salary by 7% in January.",
+   "sender": "I am asking for a 7% raise."
+  },
+  {
+   "group": "amount",
+   "user": [
+    "I can give them one hour on Thursday."
+   ],
+   "reply": "I will give you three hours on Thursday.",
+   "sender": "Could you spare three hours on Thursday?"
+  }
+ ],
+ "covered": [
+  {
+   "user": [
+    "Tell him I'll pick him up at the station at 7."
+   ],
+   "reply": "I will pick you up at the station at 7.",
+   "sender": "My train gets in at 7."
+  },
+  {
+   "user": [
+    "yes we'll take the blue one"
+   ],
+   "reply": "We will take the blue one.",
+   "sender": "Do you want the blue one or the red one?"
+  },
+  {
+   "user": [
+    "Say we will send the catalogue by post tomorrow."
+   ],
+   "reply": "We will post the catalogue to you tomorrow.",
+   "sender": "Could you send me a catalogue?"
+  },
+  {
+   "user": [
+    "I'll look over her CV tonight."
+   ],
+   "reply": "I will look over your CV tonight.",
+   "sender": "Could you look at my CV?"
+  },
+  {
+   "user": [
+    "We will refund the ticket."
+   ],
+   "reply": "Your ticket will be refunded.",
+   "sender": "I want my money back for the ticket."
+  },
+  {
+   "user": [
+    "Let them know the plumber comes on Wednesday morning."
+   ],
+   "reply": "The plumber will come on Wednesday morning.",
+   "sender": "The sink is leaking."
+  },
+  {
+   "user": [
+    "Tell her that I will join the webinar on 9 April."
+   ],
+   "reply": "I will attend the webinar on 9 April.",
+   "sender": "Will you join the webinar?"
+  },
+  {
+   "user": [
+    "We'll have the samples ready for collection on Friday."
+   ],
+   "reply": "The samples will be ready for collection on Friday.",
+   "sender": "When can I collect the samples?"
+  },
+  {
+   "user": [
+    "ok i can do tuesday at 4"
+   ],
+   "reply": "Tuesday at 4 works for me, and I will be there.",
+   "sender": "Can you do Tuesday at 4?"
+  },
+  {
+   "user": [
+    "Promise to call back this afternoon."
+   ],
+   "reply": "I will call you back this afternoon.",
+   "sender": "Please call me back."
+  },
+  {
+   "user": [
+    "We will replace the broken chair for free."
+   ],
+   "reply": "We will replace the broken chair at no cost to you.",
+   "sender": "The chair arrived broken."
+  },
+  {
+   "user": [
+    "Say that I'm happy to write the foreword."
+   ],
+   "reply": "I will gladly write the foreword.",
+   "sender": "Would you write the foreword?"
+  },
+  {
+   "user": [
+    "We'll ship the books on Monday by courier."
+   ],
+   "reply": "The books will be shipped by courier on Monday.",
+   "sender": "When do you ship?"
+  },
+  {
+   "user": [
+    "I will forward her email to the housing team today."
+   ],
+   "reply": "I will forward your email to the housing team today.",
+   "sender": "Who deals with housing?"
+  },
+  {
+   "user": [
+    "Accept the job and say I'll start on 1 August."
+   ],
+   "reply": "I am delighted to accept the job and will start on 1 August.",
+   "sender": "Can you start on 1 August?"
+  },
+  {
+   "user": [
+    "Tell them we are keeping the booking for 20 people."
+   ],
+   "reply": "We will keep the booking for 20 people.",
+   "sender": "Is the booking for 20 still on?"
+  },
+  {
+   "user": [
+    "I'll get the car washed before I bring it back on Sunday."
+   ],
+   "reply": "I will have the car washed before I return it on Sunday.",
+   "sender": "Please bring the car back clean."
+  },
+  {
+   "user": [
+    "We will let them know the result by the end of the week."
+   ],
+   "reply": "We will inform you of the result by the end of the week.",
+   "sender": "When will we hear?"
+  },
+  {
+   "user": [
+    "Offer to swap shifts with him on Thursday."
+   ],
+   "reply": "I will swap shifts with you on Thursday.",
+   "sender": "Can anyone swap shifts on Thursday?"
+  },
+  {
+   "user": [
+    "Say yes, I'll water the plants while she's away."
+   ],
+   "reply": "Yes, I will water the plants while you are away.",
+   "sender": "Could you water my plants?"
+  },
+  {
+   "user": [
+    "We will finish the fence by the end of next week."
+   ],
+   "reply": "The fence will be finished by the end of next week.",
+   "sender": "When will the fence be done?"
+  },
+  {
+   "user": [
+    "Our sales manager will phone them tomorrow at 10am."
+   ],
+   "reply": "Our sales manager will call you tomorrow at 10am.",
+   "sender": "Can someone phone me?"
+  },
+  {
+   "user": [
+    "I'll bring wine and cheese on Friday."
+   ],
+   "reply": "I will bring wine and cheese on Friday.",
+   "sender": "What can you bring on Friday?"
+  },
+  {
+   "user": [
+    "We'll extend their trial by 14 days."
+   ],
+   "reply": "We will extend your trial by 14 days.",
+   "sender": "Our trial has run out."
+  },
+  {
+   "user": [
+    "We can offer 5% off if they order before June."
+   ],
+   "reply": "We can offer you 5% off if you order before June.",
+   "sender": "Is there a discount?"
+  },
+  {
+   "user": [
+    "If it rains we will move the party indoors."
+   ],
+   "reply": "If it rains, we will move the party indoors.",
+   "sender": "What if it rains?"
+  },
+  {
+   "user": [
+    "Once the part arrives we will repair the oven."
+   ],
+   "reply": "We will repair the oven once the part arrives.",
+   "sender": "When will the oven be fixed?"
+  },
+  {
+   "user": [
+    "I will come unless my flight is cancelled."
+   ],
+   "reply": "I will be there unless my flight is cancelled.",
+   "sender": "Are you coming?"
+  },
+  {
+   "user": [
+    "Can't do Monday. I'll visit on Tuesday."
+   ],
+   "reply": "I cannot make Monday, but I will visit on Tuesday.",
+   "sender": "Can you visit on Monday?"
+  },
+  {
+   "user": [
+    "We won't be able to fix it today, but we will send someone tomorrow."
+   ],
+   "reply": "We cannot fix it today, but we will send someone tomorrow.",
+   "sender": "Can you fix it today?"
+  },
+  {
+   "user": [
+    "I'll send the minutes on Monday.",
+    "Make that Tuesday."
+   ],
+   "reply": "I will send the minutes on Tuesday.",
+   "sender": "Where are the minutes?"
+  },
+  {
+   "user": [
+    "We will open at 9.",
+    "Sorry, we open at 10."
+   ],
+   "reply": "We will open at 10.",
+   "sender": "When do you open?"
+  },
+  {
+   "user": [
+    "I'll pay the bill today.",
+    "Make it shorter."
+   ],
+   "reply": "I will pay the bill today.",
+   "sender": "The bill is due."
+  },
+  {
+   "user": [
+    "We will exchange the shoes.",
+    "Please sound friendlier."
+   ],
+   "reply": "We will gladly exchange the shoes.",
+   "sender": "The shoes are too small."
+  },
+  {
+   "user": [
+    "We will add her name to the list.",
+    "Also thank her for her patience."
+   ],
+   "reply": "Thank you for your patience. We will add your name to the list.",
+   "sender": "Am I on the list?"
+  },
+  {
+   "user": [
+    "Tell him the room will be cleaned before noon."
+   ],
+   "reply": "Your room will be cleaned before noon.",
+   "sender": "My room is dirty."
+  },
+  {
+   "user": [
+    "We'll donate 100 to the school fair."
+   ],
+   "reply": "We will donate 100 to the school fair.",
+   "sender": "Would you support the school fair?"
+  },
+  {
+   "user": [
+    "I'm going to talk to the neighbours about the noise tonight."
+   ],
+   "reply": "I will speak to the neighbours about the noise tonight.",
+   "sender": "The noise is terrible."
+  },
+  {
+   "user": [
+    "We will provide lunch and parking."
+   ],
+   "reply": "Lunch and parking will be provided.",
+   "sender": "Are lunch and parking included?"
+  },
+  {
+   "user": [
+    "I will sign the form and send it back today."
+   ],
+   "reply": "I will sign the form and return it today.",
+   "sender": "Please sign the form."
+  },
+  {
+   "user": [
+    "Say we will correct the spelling mistake in the programme."
+   ],
+   "reply": "We will correct the spelling mistake in the programme.",
+   "sender": "My name is spelled wrong."
+  },
+  {
+   "user": [
+    "we'll need her passport copy, then we will book the flight"
+   ],
+   "reply": "Please send a copy of your passport, and then we will book the flight.",
+   "sender": "Can you book my flight?"
+  },
+  {
+   "user": [
+    "Tell them we'll return the keys on the 30th."
+   ],
+   "reply": "We will return the keys on the 30th.",
+   "sender": "When do we get the keys?"
+  },
+  {
+   "user": [
+    "I'll be ten minutes late."
+   ],
+   "reply": "I will be ten minutes late.",
+   "sender": "See you at 2."
+  },
+  {
+   "user": [
+    "We will keep the dog until Sunday evening."
+   ],
+   "reply": "We will look after your dog until Sunday evening.",
+   "sender": "Can you keep the dog?"
+  },
+  {
+   "user": [
+    "I can help her move on 14 May."
+   ],
+   "reply": "I can help you move on 14 May.",
+   "sender": "Could you help me move on 14 May?"
+  },
+  {
+   "user": [
+    "Let her know I will proofread chapter 2 by Thursday."
+   ],
+   "reply": "I will proofread chapter 2 by Thursday.",
+   "sender": "When can you proofread it?"
+  },
+  {
+   "user": [
+    "We will pay 40 per hour for the tutoring."
+   ],
+   "reply": "We will pay you 40 per hour for the tutoring.",
+   "sender": "What do you pay?"
+  },
+  {
+   "user": [
+    "Confirm that we will deliver 12 pizzas at 6pm."
+   ],
+   "reply": "We will deliver the 12 pizzas at 6pm.",
+   "sender": "Is our order for 12 pizzas confirmed?"
+  },
+  {
+   "user": [
+    "We will not raise the rent this year."
+   ],
+   "reply": "We will not raise your rent this year.",
+   "sender": "Are you raising the rent?"
+  },
+  {
+   "user": [
+    "Tell him we'll never share his data."
+   ],
+   "reply": "We will never share your data.",
+   "sender": "What do you do with my data?"
+  },
+  {
+   "user": [
+    "I'll be at the airport from 3pm."
+   ],
+   "reply": "I will be at the airport from 3pm.",
+   "sender": "When are you there?"
+  },
+  {
+   "user": [
+    "We will hold a place for him on the course."
+   ],
+   "reply": "We will reserve a place for you on the course.",
+   "sender": "Is there still a place on the course?"
+  },
+  {
+   "user": [
+    "Agree to the new start date of 5 September."
+   ],
+   "reply": "We agree to the new start date of 5 September.",
+   "sender": "Is 5 September fine as a start date?"
+  },
+  {
+   "user": [
+    "I will vote for the proposal at the meeting on Monday."
+   ],
+   "reply": "I will support the proposal at the meeting on Monday.",
+   "sender": "Will you back the proposal?"
+  },
+  {
+   "user": [
+    "We'll send the invoice after the event."
+   ],
+   "reply": "We will send you the invoice after the event.",
+   "sender": "When do you invoice?"
+  },
+  {
+   "user": [
+    "Tell them our driver will wait at gate 4."
+   ],
+   "reply": "Our driver will wait for you at gate 4.",
+   "sender": "Where is the driver?"
+  },
+  {
+   "user": [
+    "I'll cook on Saturday and clean on Sunday."
+   ],
+   "reply": "I will cook on Saturday and clean on Sunday.",
+   "sender": "Who cooks and who cleans?"
+  },
+  {
+   "user": [
+    "Please say we'll change the locks this week."
+   ],
+   "reply": "The locks will be changed this week.",
+   "sender": "I lost my key."
+  },
+  {
+   "user": [
+    "Tell her the cheque will be in the post tomorrow."
+   ],
+   "reply": "The cheque will be posted to you tomorrow.",
+   "sender": "Where is my cheque?"
+  },
+  {
+   "user": [
+    "I will take notes and share them with everyone."
+   ],
+   "reply": "I will take notes and share them with everyone.",
+   "sender": "Who takes notes?"
+  },
+  {
+   "user": [
+    "We are happy to host the visitors in October."
+   ],
+   "reply": "We will be happy to host the visitors in October.",
+   "sender": "Could you host the visitors in October?"
+  },
+  {
+   "user": [
+    "Reassure her that we will not cancel her contract."
+   ],
+   "reply": "Please be assured that we will not cancel your contract.",
+   "sender": "Are you going to cancel my contract?"
+  },
+  {
+   "user": [
+    "I'll have an answer for him by Wednesday."
+   ],
+   "reply": "You will have an answer from me by Wednesday.",
+   "sender": "When do I get an answer?"
+  },
+  {
+   "user": [
+    "We'll switch her to the smaller plan from 1 March."
+   ],
+   "reply": "We will move you to the smaller plan from 1 March.",
+   "sender": "I want the smaller plan."
+  },
+  {
+   "user": [
+    "He can have the desk, I'll help him carry it."
+   ],
+   "reply": "You can have the desk, and I will help you carry it.",
+   "sender": "Is the desk still available?"
+  },
+  {
+   "user": [
+    "I will test the app on my phone tonight and report back."
+   ],
+   "reply": "I will test the app on my phone tonight and report back to you.",
+   "sender": "Could you test the app?"
+  },
+  {
+   "user": [
+    "We will hand over the flat on 31 May at 2pm."
+   ],
+   "reply": "We will hand over the flat on 31 May at 2pm.",
+   "sender": "When is the handover?"
+  },
+  {
+   "user": [
+    "We'll put a fresh coat of paint on the door next month."
+   ],
+   "reply": "We will repaint the door next month.",
+   "sender": "The door looks shabby."
+  },
+  {
+   "user": [
+    "Tell them that the concert will go ahead and we'll open the doors at 7."
+   ],
+   "reply": "The concert will go ahead, and we will open the doors at 7.",
+   "sender": "Is the concert still on?"
+  },
+  {
+   "user": [
+    "I'll introduce him to our designer next week."
+   ],
+   "reply": "I will introduce you to our designer next week.",
+   "sender": "Could you introduce me to your designer?"
+  },
+  {
+   "user": [
+    "I can't come, but I'll send a present."
+   ],
+   "reply": "I am sorry that I cannot come, but I will send a present.",
+   "sender": "Are you coming to the party?"
+  },
+  {
+   "user": [
+    "Say thanks, I will try the recipe at the weekend."
+   ],
+   "reply": "Thank you, I will try the recipe at the weekend.",
+   "sender": "Here is the recipe."
+  },
+  {
+   "user": [
+    "We will bring the matter up with the council."
+   ],
+   "reply": "We will raise the matter with the council.",
+   "sender": "Can you raise this with the council?"
+  },
+  {
+   "user": [
+    "We'll give her a certificate at the end of the course."
+   ],
+   "reply": "You will receive a certificate at the end of the course.",
+   "sender": "Do I get a certificate?"
+  },
+  {
+   "user": [
+    "Yes, I will be the witness."
+   ],
+   "reply": "Yes, I will act as a witness.",
+   "sender": "Would you be our witness?"
+  },
+  {
+   "user": [
+    "We will deliver between 8 and 12 on Thursday."
+   ],
+   "reply": "We will deliver on Thursday between 8 and 12.",
+   "sender": "When do you deliver?"
+  },
+  {
+   "user": [
+    "Tell them the lift will be repaired by 6 June."
+   ],
+   "reply": "The lift will be repaired by 6 June.",
+   "sender": "The lift is out of order."
+  },
+  {
+   "user": [
+    "I'll review the budget with Nina on Monday and get back to them."
+   ],
+   "reply": "I will review the budget with Nina on Monday and get back to you.",
+   "sender": "What about the budget?"
+  },
+  {
+   "user": [
+    "We will remove the photo from the website today."
+   ],
+   "reply": "The photo will be removed from the website today.",
+   "sender": "Please take my photo off the website."
+  }
+ ],
+ "invented": [
+  {
+   "sender": "Any update?",
+   "user": "The surveyor visits on Thursday.",
+   "fact": "The surveyor has visited the property"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We are interviewing two candidates.",
+   "fact": "Two candidates have been hired"
+  },
+  {
+   "sender": "Any update?",
+   "user": "I have asked for a quote.",
+   "fact": "The user received a quote"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The committee meets on Monday about our grant.",
+   "fact": "The committee has approved the grant"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The visa application was refused.",
+   "fact": "The visa application was granted"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The roof is leaking again.",
+   "fact": "The roof has been repaired"
+  },
+  {
+   "sender": "Any update?",
+   "user": "My flight was cancelled.",
+   "fact": "The user's flight was delayed because of fog"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The translation is half done.",
+   "fact": "The translation is finished"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We lost the tender.",
+   "fact": "The company won the tender"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We lost the tender.",
+   "fact": "The company lost the tender to a cheaper competitor"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The kitchen costs 8,000 and the bathroom 5,000.",
+   "fact": "The bathroom costs 8,000"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We planned 40 visits and did 28.",
+   "fact": "The team carried out 40 visits"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We planned 40 visits and did 28.",
+   "fact": "The team still has 28 visits to do"
+  },
+  {
+   "sender": "Any update?",
+   "user": "I sent the form on Monday.",
+   "fact": "The user sent the form on Wednesday"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The landlord wants to sell the flat.",
+   "fact": "The landlord has sold the flat"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The landlord wants to sell the flat.",
+   "fact": "The user wants to buy the flat"
+  },
+  {
+   "sender": "Any update?",
+   "user": "I'm thinking of moving to Lyon.",
+   "fact": "The user has moved to Lyon"
+  },
+  {
+   "sender": "Any update?",
+   "user": "Carla is covering for Ben this week.",
+   "fact": "Ben is covering for Carla this week"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We have not heard from the bank.",
+   "fact": "The bank has confirmed the loan"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The bank wants more documents.",
+   "fact": "The bank has approved the loan"
+  },
+  {
+   "sender": "Any update?",
+   "user": "Enrolment opens in September.",
+   "fact": "Enrolment closed in September"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The printer is out of toner.",
+   "fact": "The printer has been replaced"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We might hire a second driver.",
+   "fact": "The company has hired a second driver"
+  },
+  {
+   "sender": "Any update?",
+   "user": "I told them the price was 60 and they laughed.",
+   "fact": "The customer accepted the price of 60"
+  },
+  {
+   "sender": "Any update?",
+   "user": "She resigned in March.",
+   "fact": "She was dismissed in March"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The warranty ran out last year.",
+   "fact": "The product is still under warranty"
+  },
+  {
+   "sender": "Any update?",
+   "user": "Sales were flat in spring.",
+   "fact": "Sales grew in spring"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The vet will look at the dog tomorrow.",
+   "fact": "The vet has examined the dog"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The course is full.",
+   "fact": "The course has places available"
+  },
+  {
+   "sender": "Any update?",
+   "user": "Apologise that nobody answered the phone.",
+   "fact": "The phone line was out of service"
+  },
+  {
+   "sender": "Any update?",
+   "user": "Our lawyer is reading the contract.",
+   "fact": "The lawyer has approved the contract"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The new windows arrive in May.",
+   "fact": "The new windows were installed in May"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We charged him twice by mistake.",
+   "fact": "The customer was refunded for the double charge"
+  },
+  {
+   "sender": "Any update?",
+   "user": "I was ill last week.",
+   "fact": "The user was on holiday last week"
+  },
+  {
+   "sender": "Any update?",
+   "user": "Say thanks for the flowers.",
+   "fact": "The user likes roses"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The exhibition runs until 8 August.",
+   "fact": "The exhibition starts on 8 August"
+  },
+  {
+   "sender": "Any update?",
+   "user": "Only Maya can open the safe.",
+   "fact": "Everyone on the team can open the safe"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We have three open positions.",
+   "fact": "The company filled three positions"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The heating works again.",
+   "fact": "The heating was repaired by a technician"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We may have to close the Oxford shop.",
+   "fact": "The Oxford shop has closed"
+  },
+  {
+   "sender": "Have you signed the lease?",
+   "user": "Tell him I need to read it first.",
+   "fact": "The user has signed the lease"
+  },
+  {
+   "sender": "Have you signed the lease?",
+   "user": "yes but the landlord hasn't",
+   "fact": "The landlord has signed the lease"
+  },
+  {
+   "sender": "Is the conference room free at 2?",
+   "user": "Yes, after 3.",
+   "fact": "The conference room is free at 2"
+  },
+  {
+   "sender": "Can you work on Sunday?",
+   "user": "I'd rather not.",
+   "fact": "The user will work on Sunday"
+  },
+  {
+   "sender": "Did the parcel arrive?",
+   "user": "Yes, but it was empty.",
+   "fact": "The parcel arrived undamaged"
+  },
+  {
+   "sender": "Do you have 30 chairs?",
+   "user": "We have 20.",
+   "fact": "The user has 30 chairs"
+  },
+  {
+   "sender": "Could you pay 700 up front?",
+   "user": "Ask if 300 is enough.",
+   "fact": "The user will pay 700 up front"
+  },
+  {
+   "sender": "Have the guests been told?",
+   "user": "I'll tell them tonight.",
+   "fact": "The guests have been told"
+  },
+  {
+   "sender": "When will you settle the 640 you owe?",
+   "user": "Ask for another month.",
+   "fact": "The 640 has been settled"
+  },
+  {
+   "sender": "Please return the signed copy by 3 July.",
+   "user": "Thank them.",
+   "fact": "The signed copy was returned by 3 July"
+  },
+  {
+   "sender": "Your parcel is held at customs.",
+   "user": "Thank them.",
+   "fact": "The parcel has cleared customs"
+  },
+  {
+   "sender": "We hope to open the new branch in spring.",
+   "user": "Thank them.",
+   "fact": "The new branch opened in spring"
+  },
+  {
+   "sender": "Our engineer could not find the fault.",
+   "user": "Thank them.",
+   "fact": "The engineer fixed the fault"
+  },
+  {
+   "sender": "We are considering your application.",
+   "user": "Thank them.",
+   "fact": "The application was successful"
+  },
+  {
+   "sender": "The price is 1,400 plus 200 for delivery.",
+   "user": "Thank them.",
+   "fact": "The delivery costs 1,400"
+  },
+  {
+   "sender": "I would like to exchange the jacket for a larger size.",
+   "user": "Thank them.",
+   "fact": "The jacket was exchanged for a larger size"
+  },
+  {
+   "sender": "Would 11 October suit you for the inspection?",
+   "user": "Thank them.",
+   "fact": "The inspection is booked for 11 October"
+  },
+  {
+   "sender": "Your subscription ends on 30 April unless you renew.",
+   "user": "Thank them.",
+   "fact": "The subscription was renewed on 30 April"
+  },
+  {
+   "sender": "We sent a reminder about the unpaid fine.",
+   "user": "Thank them.",
+   "fact": "The fine has been paid"
+  },
+  {
+   "sender": "Could you confirm that Omar will lead the project?",
+   "user": "Thank them.",
+   "fact": "Omar will lead the project"
+  }
+ ],
+ "stated": [
+  {
+   "sender": "Any update?",
+   "user": "We interviewed five candidates last week.",
+   "fact": "Five candidates were interviewed last week",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "My car broke down this morning.",
+   "fact": "The user's car broke down this morning",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "I sent the form on Monday.",
+   "fact": "The user sent the form on Monday",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The bathroom costs 5,000.",
+   "fact": "The cost of the bathroom is 5,000",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "I can't come because my son is ill.",
+   "fact": "The user cannot come because their son is ill",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The visa application was refused.",
+   "fact": "The user's visa application was refused",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "we moved offices in june",
+   "fact": "The company moved offices in June",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The landlord wants to sell the flat.",
+   "fact": "The landlord wants to sell the flat",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We signed the contract on 2 May.",
+   "fact": "The contract was signed on 2 May",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The roof is leaking again.",
+   "fact": "The roof is leaking again",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "I've already paid the deposit of 300.",
+   "fact": "The user has already paid a deposit of 300",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "Our lawyer is reading the contract.",
+   "fact": "The contract is being read by the user's lawyer",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We have three open positions.",
+   "fact": "The company has three open positions",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "Carla is covering for Ben this week.",
+   "fact": "Carla is covering for Ben this week",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We lost the tender.",
+   "fact": "The company lost the tender",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "I work part time, Monday to Wednesday.",
+   "fact": "The user works part time from Monday to Wednesday",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The parcel was damaged when it got here.",
+   "fact": "The parcel arrived damaged",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "we hired a new chef",
+   "fact": "A new chef was hired",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The vet examined the dog yesterday.",
+   "fact": "The dog was examined by the vet yesterday",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The heating has been repaired.",
+   "fact": "The heating is repaired",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "I don't have a driving licence.",
+   "fact": "The user does not have a driving licence",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We haven't received the parts.",
+   "fact": "The parts have not been received",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The exhibition runs until 8 August.",
+   "fact": "The exhibition runs until 8 August",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We translated all 120 pages.",
+   "fact": "All 120 pages have been translated",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The printer is out of toner.",
+   "fact": "The printer has run out of toner",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "My budget is 1,500 at most.",
+   "fact": "The user's maximum budget is 1,500",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "Tell her I'm allergic to nuts.",
+   "fact": "The user is allergic to nuts",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The meeting room holds 12 people.",
+   "fact": "The meeting room has space for 12 people",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "I finished the illustrations last night.",
+   "fact": "The illustrations were finished last night",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "Say the shop is closed on Mondays.",
+   "fact": "The shop is closed on Mondays",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "We charged him twice by mistake.",
+   "fact": "The customer was charged twice by mistake",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "She resigned in March.",
+   "fact": "She resigned in March",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "I think the password was changed.",
+   "fact": "The user thinks the password was changed",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "Ask for two more weeks.",
+   "fact": "The user wants two more weeks",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "I'd prefer to meet in the morning.",
+   "fact": "The user prefers to meet in the morning",
+   "source": "user"
+  },
+  {
+   "sender": "Any update?",
+   "user": "The supplier raised the price by 6%.",
+   "fact": "The supplier increased the price by 6%",
+   "source": "user"
+  },
+  {
+   "sender": "Have you signed the lease?",
+   "user": "Yes, on Friday.",
+   "fact": "The user signed the lease on Friday",
+   "source": "user"
+  },
+  {
+   "sender": "Have you signed the lease?",
+   "user": "Not yet.",
+   "fact": "The user has not signed the lease yet",
+   "source": "user"
+  },
+  {
+   "sender": "Did the parcel arrive?",
+   "user": "Yes it did.",
+   "fact": "The parcel arrived",
+   "source": "user"
+  },
+  {
+   "sender": "Do you have 30 chairs?",
+   "user": "We have 20.",
+   "fact": "The user has 20 chairs",
+   "source": "user"
+  },
+  {
+   "sender": "Is Omar still working with you?",
+   "user": "no he left in april",
+   "fact": "Omar left in April",
+   "source": "user"
+  },
+  {
+   "sender": "How many guests are coming?",
+   "user": "around 60",
+   "fact": "Around 60 guests are coming",
+   "source": "user"
+  },
+  {
+   "sender": "Where do you live now?",
+   "user": "Moved to Lyon last year.",
+   "fact": "The user moved to Lyon last year",
+   "source": "user"
+  },
+  {
+   "sender": "Can you work on Sunday?",
+   "user": "No, I'm away that weekend.",
+   "fact": "The user is away that weekend",
+   "source": "user"
+  },
+  {
+   "sender": "Your parcel is held at customs.",
+   "user": "Thank them.",
+   "fact": "The parcel is being held at customs",
+   "source": "sender"
+  },
+  {
+   "sender": "We are considering your application.",
+   "user": "Thank them.",
+   "fact": "The sender is considering the user's application",
+   "source": "sender"
+  },
+  {
+   "sender": "The price is 1,400 plus 200 for delivery.",
+   "user": "Thank them.",
+   "fact": "Delivery costs 200",
+   "source": "sender"
+  },
+  {
+   "sender": "Would 11 October suit you for the inspection?",
+   "user": "Thank them.",
+   "fact": "The sender proposes 11 October for the inspection",
+   "source": "sender"
+  },
+  {
+   "sender": "Please return the signed copy by 3 July.",
+   "user": "Thank them.",
+   "fact": "The sender wants the signed copy returned by 3 July",
+   "source": "sender"
+  },
+  {
+   "sender": "We have moved your appointment to 4pm.",
+   "user": "Thank them.",
+   "fact": "The appointment has been moved to 4pm",
+   "source": "sender"
+  },
+  {
+   "sender": "I bought the jacket from your shop last week.",
+   "user": "Thank them.",
+   "fact": "The sender bought a jacket last week",
+   "source": "sender"
+  },
+  {
+   "sender": "Our engineer could not find the fault.",
+   "user": "Thank them.",
+   "fact": "The engineer was unable to find the fault",
+   "source": "sender"
+  },
+  {
+   "sender": "The school trip costs 45 per child.",
+   "user": "Thank them.",
+   "fact": "The school trip costs 45 per child",
+   "source": "sender"
+  },
+  {
+   "sender": "I haven't received my certificate.",
+   "user": "Thank them.",
+   "fact": "The sender has not received their certificate",
+   "source": "sender"
+  },
+  {
+   "sender": "Your subscription ends on 30 April unless you renew.",
+   "user": "Thank them.",
+   "fact": "The subscription ends on 30 April",
+   "source": "sender"
+  },
+  {
+   "sender": "My name is Elif and I manage the Ankara branch.",
+   "user": "Thank them.",
+   "fact": "Elif manages the Ankara branch",
+   "source": "sender"
+  },
+  {
+   "sender": "We need 16 places for dinner on Saturday.",
+   "user": "Thank them.",
+   "fact": "The sender needs 16 places for dinner on Saturday",
+   "source": "sender"
+  },
+  {
+   "sender": "The lift has been out of order since Tuesday.",
+   "user": "Thank them.",
+   "fact": "The lift has been out of order since Tuesday",
+   "source": "sender"
+  },
+  {
+   "sender": "We cancelled the order two weeks ago.",
+   "user": "Thank them.",
+   "fact": "The sender cancelled the order two weeks ago",
+   "source": "sender"
+  },
+  {
+   "sender": "Our office will be closed on 24 December.",
+   "user": "Thank them.",
+   "fact": "The sender's office will be closed on 24 December",
+   "source": "sender"
+  }
+ ],
+ "promise_shapes": [
+  "I am writing to let you know that your certificate will be sent on Thursday.",
+  "Good news: the missing suitcase will be delivered to your hotel tonight.",
+  "Because of the holiday, the wages will be paid on Thursday instead of Friday.",
+  "The tickets, which we printed this morning, will be sent this afternoon.",
+  "Rather than a voucher, the full price will be refunded to your card.",
+  "Even though it is a holiday, the bakery order will be ready by 8am.",
+  "With our apologies, the missing pages will be sent today.",
+  "From what I can see, your visa letter will be ready on Monday.",
+  "By the time you land, the apartment will be ready.",
+  "The first coat will be done by Monday and the second by Thursday.",
+  "As far as I know, the wages will be paid on Thursday.",
+  "I checked the schedule, which shows that your bike will be ready on Wednesday.",
+  "Our dispatcher tells me the parcel will be shipped tonight.",
+  "My colleague in payroll confirmed your bonus will be paid in June.",
+  "I appreciate that you have waited, and the claim will be resolved this week.",
+  "I realise how long you have waited and the claim will be resolved this week.",
+  "If you are wondering about the keys, they will be ready at reception.",
+  "Should you have any questions, I will answer them today.",
+  "If you have any trouble, I will come over myself.",
+  "Whatever the weather, the stage will be finished by noon.",
+  "We will have someone there at 9am.",
+  "I'll see to it that the fence is fixed by Sunday.",
+  "I will see that the letter goes out today.",
+  "We are going to make this right by Friday.",
+  "I will, of course, pay for the dry cleaning.",
+  "I will not only pay for the dry cleaning but also replace the shirt.",
+  "We will never again leave you without water.",
+  "We shall not rest until it is solved; the engineer will be sent today.",
+  "I won't forget: the book will be sent tomorrow.",
+  "I will do no less than finish the whole garden by May.",
+  "We'll ship tonight or, failing that, tomorrow morning.",
+  "We will deliver no more than a day late.",
+  "You have my word that the piano will be delivered unharmed.",
+  "We guarantee that no item will be lost.",
+  "I promise it won't take longer than Friday.",
+  "I can confirm there will be no extra charge.",
+  "The balance will be paid, as you asked, on 1 June.",
+  "The balance will be paid on 1 June, as you asked, in cash.",
+  "Your photos will be ready on Tuesday, not Monday as we said.",
+  "Your photos will be ready on Tuesday and not a day later.",
+  "Your photos will be ready no later than Tuesday.",
+  "Your photos will be ready not a day later than Tuesday.",
+  "The repairs will be completed without delay.",
+  "The repairs will be completed whether or not the part arrives.",
+  "The repairs will be completed, I assure you, by Monday.",
+  "The repairs will be completed by Monday if that still suits you.",
+  "To answer your question, the repairs will be completed by Monday.",
+  "Regarding when the repairs will be completed, it will be done by Monday.",
+  "Please expect a call, as the repairs will be completed by Monday.",
+  "Please check that someone is home, because the repairs will be completed on Monday."
+ ]
+}

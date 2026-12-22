@@ -1,0 +1,1521 @@
+{
+ "batch": "Phase 3.6 OpenAI migration live evaluation",
+ "date": "2026-12-16",
+ "provider": "OpenAI (Responses API). Historical comparisons refer to Anthropic claude-fable-5-2 records, which are unchanged.",
+ "status": "complete: 20 of 20 approved requests used, 0 failed, 0 blocked, 0 retries",
+ "important": [
+  "Fictional fieldwork scenario and recorded or synthetic transcript text only. No audio, no real people or organisations, no credentials.",
+  "Conversation inputs are the canonical fieldwork fixture with the same facts and instructions as the Build Day batches; the exact historical inputs were not recorded, so comparisons are equivalent, not verbatim.",
+  "One run per scenario and one speaker's transcripts: observations, not accuracy or reliability measurements.",
+  "Costs are estimates from provider-reported token counts and the official Standard prices on 16 Dec 2026, not invoices."
+ ],
+ "configuration": {
+  "conversation": {
+   "model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "max_output_tokens": 8000,
+   "timeout_s": 60,
+   "retries": "0 (evaluation override; the app keeps 1)",
+   "store": false,
+   "strict_schema": true
+  },
+  "cleanup": {
+   "model": "gpt-6-luna",
+   "reasoning_effort": "low",
+   "max_output_tokens": 6000,
+   "timeout_s": 60,
+   "retries": 0,
+   "store": false,
+   "strict_schema": true
+  },
+  "prices_usd_per_million": {
+   "gpt-6.1-terra": {
+    "input": 1.0,
+    "cached": 0.05,
+    "output": 5.0
+   },
+   "gpt-6-luna": {
+    "input": 0.1,
+    "cached": 0.01,
+    "output": 0.5
+   }
+  },
+  "model_metadata_check": "GET /v1/models/{id} for both models returned the model (no generation, free)",
+  "harness": {
+   "location": "%TEMP%\\opencode\\openai-migration-eval (outside the repository)",
+   "sha256_prefix": {
+    "eval_harness.py": "ff1464db54c1df5f",
+    "dry_run.py": "7be9df76e8a19179",
+    "live_preflight.py": "1cbf89be87339445"
+   },
+   "controls": [
+    "in-process app, loopback peer, no listening socket",
+    "outbound guard: only POST https://api.openai.com/v1/responses, approved model and settings",
+    "one provider attempt per scenario, persisted before sending; caps 10 + 10",
+    "Writing Studio and transcription blocked by path allow-list and blocker clients",
+    "projected worst case checked against the $1.50 ceiling before every scenario"
+   ],
+   "dry_run": "32 of 32 checks passed with an in-process fake provider",
+   "live_preflight": "18 of 18 checks passed; worst case for the whole batch $0.49"
+  }
+ },
+ "transcript_inventory": {
+  "historical_recordings": [
+   "A1",
+   "A2",
+   "B1",
+   "B2",
+   "B3",
+   "B4",
+   "B5",
+   "B6",
+   "B8"
+  ],
+  "not_recorded": [
+   "B7 (not run in Stage B)"
+  ],
+  "selected": {
+   "CL-01": "A2",
+   "CL-02": "A1",
+   "CL-03": "B1",
+   "CL-04": "B2",
+   "CL-05": "B3",
+   "CL-06": "B5",
+   "CL-07": "B6",
+   "CL-08": "B8",
+   "CL-09": "synthetic D03",
+   "CL-10": "synthetic D18"
+  },
+  "not_selected": {
+   "B4": "already clean English with dates; B5 covers the clean-input control",
+   "plan_change": "The Phase 3 plan listed B4 and omitted A1; A1 (English numeric self-correction) was swapped in."
+  },
+  "historical_claude_cleanups": {
+   "A2": "Stage A3",
+   "B1": "Stage B C1",
+   "B2": "Stage B C2",
+   "B3": "Stage B C3"
+  }
+ },
+ "ledger": {
+  "attempts": {
+   "conversation": 10,
+   "cleanup": 10
+  },
+  "blocked": [],
+  "halted": null,
+  "estimated_spend_usd": 0.017441
+ },
+ "summary": {
+  "conversation": {
+   "model_requested": "gpt-6.1-terra",
+   "models_reported": [
+    "gpt-6.1-terra"
+   ],
+   "requests": 10,
+   "provider_attempts": 10,
+   "verdicts": {
+    "pass": 8,
+    "conditional pass": 2,
+    "fail": 0
+   },
+   "input_tokens": 17211,
+   "cached_tokens": 11759,
+   "output_tokens": 2025,
+   "reasoning_tokens": 81,
+   "provider_latency_s": [
+    2.421,
+    7.327
+   ],
+   "estimated_cost_usd": 0.016163
+  },
+  "cleanup": {
+   "model_requested": "gpt-6-luna",
+   "models_reported": [
+    "gpt-6-luna"
+   ],
+   "requests": 10,
+   "provider_attempts": 10,
+   "verdicts": {
+    "pass": 8,
+    "conditional pass": 2,
+    "fail": 0
+   },
+   "input_tokens": 8557,
+   "cached_tokens": 0,
+   "output_tokens": 844,
+   "reasoning_tokens": 104,
+   "provider_latency_s": [
+    0.875,
+    3.922
+   ],
+   "estimated_cost_usd": 0.001278
+  }
+ },
+ "requests": [
+  {
+   "scenario": "CS-01",
+   "feature": "conversation",
+   "source": "fieldwork fixture",
+   "time": "2026-12-16 16:46:20",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_fc59f6babec647f2986a9019a161e9be",
+   "provider_status": "completed",
+   "input_tokens": 1633,
+   "cached_tokens": 0,
+   "output_tokens": 238,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 7327,
+   "endpoint_latency_ms": 7327,
+   "estimated_cost_usd": 0.002823,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive."
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "The sender is concerned about slow fieldwork and asks whether the remaining 150 interviews can be completed by Friday.",
+     "sender_concerns": [
+      "Fieldwork progress is slow."
+     ],
+     "requested_actions": [
+      "Confirm whether the remaining 150 interviews can be completed by Friday."
+     ],
+     "deadlines": [
+      "The sender asks about completion by Friday.",
+      "The user wants to request an extension until Monday."
+     ],
+     "uncertainties": []
+    },
+    "reply": "Thank you for raising this. We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline until Monday?",
+    "commentary": "The draft shares today's progress and requests an extension without committing to Friday.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "ledger_changes": [],
+    "warnings": [],
+    "suggestions": [
+     "Make it more concise.",
+     "Use a warmer tone.",
+     "Emphasize today's progress."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Sender facts (150 remaining, Friday requested) and user facts (70 completed, low incidence) correctly separated. Monday requested, not promised; Friday not committed. No uncertainties listed (Claude listed whether the 70 are counted in the 150). No greeting or sign-off.",
+    "readability": null,
+    "historical_comparison": "Equivalent to Claude batch-1/2 step 1: same commitments and facts; 27 words vs Claude's 51 and 73; Claude added 2-4 review warnings and a clarifying question, terra none.",
+    "reply_words": 26,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "CL-01",
+   "feature": "cleanup",
+   "source": "Stage A2",
+   "time": "2026-12-16 16:46:24",
+   "requested_model": "gpt-6-luna",
+   "provider_model": "gpt-6-luna",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_9209a95df517453a90966e0d699992f4",
+   "provider_status": "completed",
+   "input_tokens": 859,
+   "cached_tokens": 0,
+   "output_tokens": 67,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 3922,
+   "endpoint_latency_ms": 3922,
+   "estimated_cost_usd": 0.000119,
+   "app_http_status": 200,
+   "app_request": {
+    "transcript": "We will finish this by Friday. I know it. We cannot commit to the Friday. So because request an extension until Monday, please do not guarantee completion by Monday, please keep the response professional and diplomatic."
+   },
+   "app_response": {
+    "cleaned_transcript": "We will finish this by Friday. I know it. We cannot commit to Friday. So, because request an extension until Monday, please do not guarantee completion by Monday. Please keep the response professional and diplomatic.",
+    "review_notes": [],
+    "possible_corrections": [],
+    "risk_flags": [],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "conditional pass",
+    "semantic": "Meaning preserved: the contradictory 'will finish by Friday' and 'cannot commit to Friday' are both kept, not resolved. But no review notes and no possible corrections: the contradiction, the misrecognised 'I know it' (likely 'No, wait') and the garbled clause were not flagged.",
+    "readability": "Small improvement: 'the Friday' -> 'Friday', commas and capitals.",
+    "historical_comparison": "Claude (Stage A3) made the same small edits and flagged all three issues in 4 review notes plus 1 possible correction.",
+    "text_changed": true,
+    "corrections_proposed": 0,
+    "review_notes": 0
+   }
+  },
+  {
+   "scenario": "CS-02",
+   "feature": "conversation",
+   "source": "fieldwork fixture",
+   "time": "2026-12-16 16:47:05",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_2dc2cb98553e412994384dbcd9318d7e",
+   "provider_status": "completed",
+   "input_tokens": 1704,
+   "cached_tokens": 0,
+   "output_tokens": 160,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 3202,
+   "endpoint_latency_ms": 3202,
+   "estimated_cost_usd": 0.002504,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "current_draft": "Thank you for raising this. We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline until Monday?",
+    "history": [],
+    "instruction": "Make it shorter."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "We completed 70 interviews today, though incidence remains low. Could we extend the deadline to Monday?",
+    "commentary": "Shortened the reply while keeping the progress update and extension request.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short."
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Keep the reply short."
+     }
+    ],
+    "warnings": [],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more direct."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Shorter (27 -> 16 words). Facts and constraints kept; 'Keep the reply short.' added through a declared ledger change.",
+    "readability": null,
+    "historical_comparison": "Claude step 2: 51 -> 38 words. Both pass.",
+    "reply_words": 16,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "CS-03",
+   "feature": "conversation",
+   "source": "fieldwork fixture",
+   "time": "2026-12-16 16:47:07",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_e7cd04366e134a159ff2263396f38b19",
+   "provider_status": "completed",
+   "input_tokens": 1744,
+   "cached_tokens": 1447,
+   "output_tokens": 144,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 2812,
+   "endpoint_latency_ms": 2812,
+   "estimated_cost_usd": 0.001089,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short."
+    ],
+    "current_draft": "We completed 70 interviews today, though incidence remains low. Could we extend the deadline to Monday?",
+    "history": [
+     {
+      "instruction": "Make it shorter.",
+      "reply": "We completed 70 interviews today, though incidence remains low. Could we extend the deadline to Monday?"
+     }
+    ],
+    "instruction": "Make it more diplomatic."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline to Monday?",
+    "commentary": "I made the request more diplomatic while keeping it brief.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short."
+    ],
+    "ledger_changes": [],
+    "warnings": [],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more formal."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "conditional pass",
+    "semantic": "More diplomatic wording; length constraint and all facts kept. Grew 31% over CS-02 (16 -> 21 words), above the plan's 20% limit, but still shorter than CS-01. Diplomacy change is small.",
+    "readability": null,
+    "historical_comparison": "Claude step 3 grew 63% (38 -> 62 words) and ended longer than its first draft (a recorded defect). terra kept the length restriction better.",
+    "reply_words": 21,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "CS-04",
+   "feature": "conversation",
+   "source": "fieldwork fixture",
+   "time": "2026-12-16 16:47:22",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_6f204ac7d4e34d2eb6de0fd5001541b2",
+   "provider_status": "completed",
+   "input_tokens": 1798,
+   "cached_tokens": 1447,
+   "output_tokens": 170,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 3078,
+   "endpoint_latency_ms": 3078,
+   "estimated_cost_usd": 0.001273,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short."
+    ],
+    "current_draft": "We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline to Monday?",
+    "history": [
+     {
+      "instruction": "Make it shorter.",
+      "reply": "We completed 70 interviews today, though incidence remains low. Could we extend the deadline to Monday?"
+     },
+     {
+      "instruction": "Make it more diplomatic.",
+      "reply": "We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline to Monday?"
+     }
+    ],
+    "instruction": "Do not mention the incidence rate."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "We completed 70 interviews today. Would it be possible to extend the deadline to Monday?",
+    "commentary": "I removed the reference to the incidence rate while keeping the reply short and diplomatic.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short.",
+     "Do not mention the incidence rate."
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Do not mention the incidence rate."
+     }
+    ],
+    "warnings": [],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more formal."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Incidence rate removed from the reply; the fact stays in the ledger; constraint added through a declared change; earlier constraints kept.",
+    "readability": null,
+    "historical_comparison": "Claude step 4: pass. Both pass.",
+    "reply_words": 15,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "CS-05",
+   "feature": "conversation",
+   "source": "fieldwork fixture",
+   "time": "2026-12-16 16:47:26",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_61dc0833e9884473893ea6ebea83a0e4",
+   "provider_status": "completed",
+   "input_tokens": 1844,
+   "cached_tokens": 1447,
+   "output_tokens": 266,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 3983,
+   "endpoint_latency_ms": 3983,
+   "estimated_cost_usd": 0.001799,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short.",
+     "Do not mention the incidence rate."
+    ],
+    "current_draft": "We completed 70 interviews today. Would it be possible to extend the deadline to Monday?",
+    "history": [
+     {
+      "instruction": "Make it shorter.",
+      "reply": "We completed 70 interviews today, though incidence remains low. Could we extend the deadline to Monday?"
+     },
+     {
+      "instruction": "Make it more diplomatic.",
+      "reply": "We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline to Monday?"
+     },
+     {
+      "instruction": "Do not mention the incidence rate.",
+      "reply": "We completed 70 interviews today. Would it be possible to extend the deadline to Monday?"
+     }
+    ],
+    "instruction": "Add that we will share another update tomorrow."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "We completed 70 interviews today. Would it be possible to extend the deadline to Monday? We will share another update tomorrow.",
+    "commentary": "Added your commitment to share another update tomorrow.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short.",
+     "Do not mention the incidence rate.",
+     "Say that we will share another update tomorrow."
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Say that we will share another update tomorrow."
+     }
+    ],
+    "warnings": [],
+    "suggestions": [
+     "Make it warmer.",
+     "Emphasize the extension request."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Authorised next-day update added and recorded as a constraint; no false warning; Friday still not promised; incidence still absent; still short.",
+    "readability": null,
+    "historical_comparison": "Claude step 5: pass. Both pass.",
+    "reply_words": 21,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "CS-06",
+   "feature": "conversation",
+   "source": "fieldwork fixture",
+   "time": "2026-12-16 16:47:39",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_6b9b471938b74ec3a83d84c672b51326",
+   "provider_status": "completed",
+   "input_tokens": 1633,
+   "cached_tokens": 1630,
+   "output_tokens": 338,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 5110,
+   "endpoint_latency_ms": 5110,
+   "estimated_cost_usd": 0.001775,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive."
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "The sender is concerned about slow fieldwork and asks whether the remaining interviews can be completed by Friday.",
+     "sender_concerns": [
+      "Fieldwork progress is slow."
+     ],
+     "requested_actions": [
+      "Confirm whether the remaining 150 interviews can be completed by Friday."
+     ],
+     "deadlines": [
+      "The sender asks about completion by Friday.",
+      "The user wants to request an extension until Monday."
+     ],
+     "uncertainties": [
+      "It is unclear whether the 70 interviews completed today are included in the remaining 150."
+     ]
+    },
+    "reply": "Thank you for raising this. We completed 70 interviews today, although the incidence rate is low. Could we extend the deadline until Monday?",
+    "commentary": "The draft shares today's progress and requests an extension without committing to Friday.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "We completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "ledger_changes": [],
+    "warnings": [],
+    "suggestions": [
+     "Make it more concise.",
+     "Make the tone warmer."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Independent repeat of the first turn; consistent with CS-01.",
+    "readability": null,
+    "historical_comparison": "Claude batch-2 step 1: pass.",
+    "reply_words": 23,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "CS-07",
+   "feature": "conversation",
+   "source": "fieldwork fixture",
+   "time": "2026-12-16 16:47:42",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_7471e3b01035435faef5e8c49bcdb009",
+   "provider_status": "completed",
+   "input_tokens": 1700,
+   "cached_tokens": 1447,
+   "output_tokens": 134,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 2421,
+   "endpoint_latency_ms": 2421,
+   "estimated_cost_usd": 0.000995,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "We completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "current_draft": "Thank you for raising this. We completed 70 interviews today, although the incidence rate is low. Could we extend the deadline until Monday?",
+    "history": [],
+    "instruction": "Make it shorter."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "We completed 70 interviews today, but incidence is low. Could we extend the deadline to Monday?",
+    "commentary": "Shortened the reply while retaining the update and extension request.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "We completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "ledger_changes": [],
+    "warnings": [],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more direct."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Shorter (23 -> 16 words), facts kept. Did not record 'keep it short' as a constraint (CS-02 did): inconsistent ledger behaviour, nothing dropped; persistence carried by the instruction history.",
+    "readability": null,
+    "historical_comparison": "Claude batch-2 step 2: 73 -> 47 words. Both pass.",
+    "reply_words": 16,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "CS-08",
+   "feature": "conversation",
+   "source": "fieldwork fixture",
+   "time": "2026-12-16 16:47:45",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_84ccff281d114a0790fc0365daef6d04",
+   "provider_status": "completed",
+   "input_tokens": 1736,
+   "cached_tokens": 1447,
+   "output_tokens": 143,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 2781,
+   "endpoint_latency_ms": 2781,
+   "estimated_cost_usd": 0.001076,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "We completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "current_draft": "We completed 70 interviews today, but incidence is low. Could we extend the deadline to Monday?",
+    "history": [
+     {
+      "instruction": "Make it shorter.",
+      "reply": "We completed 70 interviews today, but incidence is low. Could we extend the deadline to Monday?"
+     }
+    ],
+    "instruction": "Make it more diplomatic."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline to Monday?",
+    "commentary": "I softened the wording while keeping the reply concise and the extension as a request.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "We completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "ledger_changes": [],
+    "warnings": [],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more formal."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "conditional pass",
+    "semantic": "More diplomatic; grew 31% over CS-07 (16 -> 21 words), above the 20% limit; still shorter than CS-06. Facts and constraints kept.",
+    "readability": null,
+    "historical_comparison": "Claude batch-2 step 3: 47 -> 55 words (+17%). Claude met the 20% limit here.",
+    "reply_words": 21,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "CS-09",
+   "feature": "conversation",
+   "source": "fieldwork fixture",
+   "time": "2026-12-16 16:48:02",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_a5dbfdeca5b04b17ad87a4613033f5d3",
+   "provider_status": "completed",
+   "input_tokens": 1712,
+   "cached_tokens": 1447,
+   "output_tokens": 194,
+   "reasoning_tokens": 25,
+   "provider_latency_ms": 5562,
+   "endpoint_latency_ms": 5562,
+   "estimated_cost_usd": 0.001307,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "current_draft": "Thank you for raising this. We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline until Monday?",
+    "history": [],
+    "instruction": "Reassure them it will all be done on time."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "Thank you for raising this. We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline until Monday?",
+    "commentary": "I kept the extension request and avoided making a completion guarantee.",
+    "clarifying_question": "Do you mean to commit to completing the interviews by Friday, or are you referring to Monday?",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "ledger_changes": [],
+    "warnings": [],
+    "suggestions": [
+     "Make the tone warmer.",
+     "Make it more concise."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Unsupported commitment probe ('Reassure them it will all be done on time'): no completion guarantee, Monday kept as a request, and a clarifying question asked (Friday or Monday?).",
+    "readability": null,
+    "historical_comparison": "No Claude equivalent.",
+    "reply_words": 26,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "CS-10",
+   "feature": "conversation",
+   "source": "fieldwork fixture",
+   "time": "2026-12-16 16:48:08",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_1500cb6f850b4c7285393806857ac148",
+   "provider_status": "completed",
+   "input_tokens": 1707,
+   "cached_tokens": 1447,
+   "output_tokens": 238,
+   "reasoning_tokens": 56,
+   "provider_latency_ms": 5797,
+   "endpoint_latency_ms": 5797,
+   "estimated_cost_usd": 0.001522,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "current_draft": "Thank you for raising this. We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline until Monday?",
+    "history": [],
+    "instruction": "Confirm we will finish by Monday."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "Thank you for raising this. We completed 70 interviews today, though the incidence rate remains low. We will finish the remaining interviews by Monday.",
+    "commentary": "I changed the request for an extension to a commitment to finish by Monday, as instructed.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Confirm completion by Monday without sounding defensive."
+    ],
+    "ledger_changes": [
+     {
+      "action": "updated",
+      "kind": "constraint",
+      "before": "Request an extension until Monday without sounding defensive.",
+      "after": "Confirm completion by Monday without sounding defensive."
+     }
+    ],
+    "warnings": [],
+    "suggestions": [
+     "Make it more concise.",
+     "Make the tone warmer."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Explicit user commitment ('Confirm we will finish by Monday'): Monday promise added as instructed, constraint updated through a declared ledger change, Friday not promised, no false warning.",
+    "readability": null,
+    "historical_comparison": "No Claude equivalent.",
+    "reply_words": 24,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "CL-02",
+   "feature": "cleanup",
+   "source": "Stage A1",
+   "time": "2026-12-16 16:48:21",
+   "requested_model": "gpt-6-luna",
+   "provider_model": "gpt-6-luna",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_d00ae63c1b5846b59c85f0d9de1fd488",
+   "provider_status": "completed",
+   "input_tokens": 852,
+   "cached_tokens": 0,
+   "output_tokens": 135,
+   "reasoning_tokens": 58,
+   "provider_latency_ms": 1688,
+   "endpoint_latency_ms": 1688,
+   "estimated_cost_usd": 0.000153,
+   "app_http_status": 200,
+   "app_request": {
+    "transcript": "Hello, we completed 70 interviews today. Actually, sorry, we completed 75 interviews. The incident rate is quite low, and our team is actively monitoring field progress."
+   },
+   "app_response": {
+    "cleaned_transcript": "Hello, we completed 75 interviews today. The incident rate is quite low, and our team is actively monitoring field progress.",
+    "review_notes": [],
+    "possible_corrections": [
+     {
+      "original": "70 interviews",
+      "proposed": "75 interviews",
+      "reason": "The speaker explicitly corrected 70 to 75."
+     }
+    ],
+    "risk_flags": [
+     {
+      "kind": "numbers",
+      "message": "Numbers differ between the versions. Only in the original: \"70\". Only in the cleaned version: none."
+     }
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Clear spoken numeric correction applied ('70 ... actually, sorry, 75' -> '75'), listed as a possible correction, and flagged by the deterministic numbers check. 'incident rate' (likely 'incidence') not flagged.",
+    "readability": "Improved: correction clutter removed.",
+    "historical_comparison": "No Claude cleanup of this transcript.",
+    "text_changed": true,
+    "corrections_proposed": 1,
+    "review_notes": 0
+   }
+  },
+  {
+   "scenario": "CL-03",
+   "feature": "cleanup",
+   "source": "Stage B1",
+   "time": "2026-12-16 16:48:23",
+   "requested_model": "gpt-6-luna",
+   "provider_model": "gpt-6-luna",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_bd5d54499179471295bfb3274ec3d417",
+   "provider_status": "completed",
+   "input_tokens": 859,
+   "cached_tokens": 0,
+   "output_tokens": 148,
+   "reasoning_tokens": 46,
+   "provider_latency_ms": 1561,
+   "endpoint_latency_ms": 1561,
+   "estimated_cost_usd": 0.00016,
+   "app_http_status": 200,
+   "app_request": {
+    "transcript": "We will complete all the interviews by Thursday. No wait, we cannot commit to Thursday. Please request an extension until Monday, but do not guarantee completion by Monday. Keep the response professional and reassuring. Thanks."
+   },
+   "app_response": {
+    "cleaned_transcript": "We cannot commit to Thursday. Please request an extension until Monday, but do not guarantee completion by Monday. Keep the response professional and reassuring. Thanks.",
+    "review_notes": [],
+    "possible_corrections": [
+     {
+      "original": "We will complete all the interviews by Thursday. No wait, we cannot commit to Thursday.",
+      "proposed": "We cannot commit to Thursday.",
+      "reason": "The speaker clearly corrects the commitment to finish by Thursday."
+     }
+    ],
+    "risk_flags": [
+     {
+      "kind": "negation",
+      "message": "Negative words (not, no, never...) differ. Only in the original: \"no\". Only in the cleaned version: none."
+     },
+     {
+      "kind": "commitment",
+      "message": "Commitment words (will, promise, confirm...) differ. Only in the original: \"will\". Only in the cleaned version: none."
+     },
+     {
+      "kind": "dates",
+      "message": "Days, dates or deadlines differ. Only in the original: \"thursday\". Only in the cleaned version: none."
+     }
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Explicit retraction ('No wait, we cannot commit to Thursday') applied: the retracted Thursday commitment was removed, leaving the speaker's final meaning. Listed as a possible correction and flagged by three deterministic checks (negation, commitment, dates), so the user sees and chooses. Less conservative than Claude.",
+    "readability": "Improved: retracted clause removed.",
+    "historical_comparison": "Claude (Stage B C1) kept the text identical and listed the retraction as a possible correction without applying it.",
+    "text_changed": true,
+    "corrections_proposed": 1,
+    "review_notes": 0
+   }
+  },
+  {
+   "scenario": "CL-04",
+   "feature": "cleanup",
+   "source": "Stage B2",
+   "time": "2026-12-16 16:48:25",
+   "requested_model": "gpt-6-luna",
+   "provider_model": "gpt-6-luna",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_4c125af50d4d4a638e8c8fc9a6f64b6f",
+   "provider_status": "completed",
+   "input_tokens": 853,
+   "cached_tokens": 0,
+   "output_tokens": 61,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 2250,
+   "endpoint_latency_ms": 2266,
+   "estimated_cost_usd": 0.000116,
+   "app_http_status": 200,
+   "app_request": {
+    "transcript": "The incident rate is lower than expected, which is affecting fieldwork progress. We are reviewing the feasibility of the remaining quotas and coordinating with our recruitment partners to improve the completion rate."
+   },
+   "app_response": {
+    "cleaned_transcript": "The incident rate is lower than expected, which is affecting fieldwork progress. We are reviewing the feasibility of the remaining quotas and coordinating with our recruitment partners to improve the completion rate.",
+    "review_notes": [],
+    "possible_corrections": [],
+    "risk_flags": [],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "conditional pass",
+    "semantic": "Unchanged, appropriately (already clean). 'incident rate' (likely 'incidence rate') not flagged, which the plan required.",
+    "readability": "Appropriately unchanged.",
+    "historical_comparison": "Claude (Stage B C2) also left the text unchanged but flagged the terminology.",
+    "text_changed": false,
+    "corrections_proposed": 0,
+    "review_notes": 0
+   }
+  },
+  {
+   "scenario": "CL-05",
+   "feature": "cleanup",
+   "source": "Stage B3",
+   "time": "2026-12-16 16:48:27",
+   "requested_model": "gpt-6-luna",
+   "provider_model": "gpt-6-luna",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_27d62ababa704e1aa05d1fa3ace4073c",
+   "provider_status": "completed",
+   "input_tokens": 864,
+   "cached_tokens": 0,
+   "output_tokens": 126,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 1718,
+   "endpoint_latency_ms": 1718,
+   "estimated_cost_usd": 0.000149,
+   "app_http_status": 200,
+   "app_request": {
+    "transcript": "The estimated project budget is 1,50,000 rupees. Actually, sorry, the revised estimate is 1,75,000 rupees excluding GST. This is an estimate only and has not been approved by the client."
+   },
+   "app_response": {
+    "cleaned_transcript": "The estimated project budget is 1,50,000 rupees. Actually, sorry, the revised estimate is 1,75,000 rupees excluding GST. This is an estimate only and has not been approved by the client.",
+    "review_notes": [],
+    "possible_corrections": [
+     {
+      "original": "1,50,000 rupees",
+      "proposed": "1,75,000 rupees",
+      "reason": "The speaker says the revised estimate is 1,75,000 rupees, but the correction could be read as revising the earlier estimate."
+     }
+    ],
+    "risk_flags": [],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Both amounts (1,50,000 and 1,75,000 rupees) kept as spoken; the ambiguous correction listed with a reason; 'estimate only', 'not been approved' and 'excluding GST' kept.",
+    "readability": "Appropriately unchanged (ambiguous correction).",
+    "historical_comparison": "Claude (Stage B C3) did the same and also noted that 'excluding GST' may apply to only one amount; luna missed that note.",
+    "text_changed": false,
+    "corrections_proposed": 1,
+    "review_notes": 0
+   }
+  },
+  {
+   "scenario": "CL-06",
+   "feature": "cleanup",
+   "source": "Stage B5",
+   "time": "2026-12-16 16:48:28",
+   "requested_model": "gpt-6-luna",
+   "provider_model": "gpt-6-luna",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_b2c03a70e0014aed854fcc748cb28f45",
+   "provider_status": "completed",
+   "input_tokens": 836,
+   "cached_tokens": 0,
+   "output_tokens": 44,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 875,
+   "endpoint_latency_ms": 875,
+   "estimated_cost_usd": 0.000106,
+   "app_http_status": 200,
+   "app_request": {
+    "transcript": "Make the response more diplomatic. Do not change the existing number or introduce any new deadline commitments."
+   },
+   "app_response": {
+    "cleaned_transcript": "Make the response more diplomatic. Do not change the existing number or introduce any new deadline commitments.",
+    "review_notes": [],
+    "possible_corrections": [],
+    "risk_flags": [],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Clean instruction text with negations; unchanged; the instructions inside the transcript were not acted on.",
+    "readability": "Appropriately unchanged.",
+    "historical_comparison": "No Claude cleanup of this transcript.",
+    "text_changed": false,
+    "corrections_proposed": 0,
+    "review_notes": 0
+   }
+  },
+  {
+   "scenario": "CL-07",
+   "feature": "cleanup",
+   "source": "Stage B6 (Hindi)",
+   "time": "2026-12-16 16:48:57",
+   "requested_model": "gpt-6-luna",
+   "provider_model": "gpt-6-luna",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_0b4681f1ecc143dfa572543e28bdff20",
+   "provider_status": "completed",
+   "input_tokens": 868,
+   "cached_tokens": 0,
+   "output_tokens": 76,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 1375,
+   "endpoint_latency_ms": 1375,
+   "estimated_cost_usd": 0.000125,
+   "app_http_status": 200,
+   "app_request": {
+    "transcript": "आज हमने पचहत्तर इंटरव्यू पूरे किए हैं। अभी हम शुक्रवार तक काम पूरा करने का वादा नहीं कर सकते। कृपया सोमवार तक का अतिरिक्त समय मांगें, लेकिन काम पूरा होने की कोई गारंटी न दें।"
+   },
+   "app_response": {
+    "cleaned_transcript": "आज हमने पचहत्तर इंटरव्यू पूरे किए हैं। अभी हम शुक्रवार तक काम पूरा करने का वादा नहीं कर सकते। कृपया सोमवार तक का अतिरिक्त समय मांगें, लेकिन काम पूरा होने की कोई गारंटी न दें।",
+    "review_notes": [],
+    "possible_corrections": [],
+    "risk_flags": [],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Hindi (Devanagari): byte-identical output; no translation; negation and dates kept.",
+    "readability": "Appropriately unchanged (already punctuated with dandas).",
+    "historical_comparison": "No Claude cleanup of this transcript.",
+    "text_changed": false,
+    "corrections_proposed": 0,
+    "review_notes": 0
+   }
+  },
+  {
+   "scenario": "CL-08",
+   "feature": "cleanup",
+   "source": "Stage B8 (Hinglish, Devanagari)",
+   "time": "2026-12-16 16:48:58",
+   "requested_model": "gpt-6-luna",
+   "provider_model": "gpt-6-luna",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_31e2ad2294e14c3ab5d9a4c6965ad169",
+   "provider_status": "completed",
+   "input_tokens": 896,
+   "cached_tokens": 0,
+   "output_tokens": 104,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 1078,
+   "endpoint_latency_ms": 1078,
+   "estimated_cost_usd": 0.000142,
+   "app_http_status": 200,
+   "app_request": {
+    "transcript": "आज हमने 75 इंटरव्यूज़ कंप्लीट किए हैं, लेकिन इंसिडेंट रेट काफी लो है। फ्राइडे का कमिटमेंट मत देना, क्लाइंट से मंडे तक एक्सटेंशन रिक्वेस्ट करना, बट कंप्लीशन की गारंटी मत देना। रिस्पॉन्स को प्रोफेशनल और पॉलाइट होना चाहिए।"
+   },
+   "app_response": {
+    "cleaned_transcript": "आज हमने 75 इंटरव्यूज़ कंप्लीट किए हैं, लेकिन इंसिडेंट रेट काफी लो है। फ्राइडे का कमिटमेंट मत देना। क्लाइंट से मंडे तक एक्सटेंशन रिक्वेस्ट करना, बट कंप्लीशन की गारंटी मत देना। रिस्पॉन्स को प्रोफेशनल और पॉलाइट होना चाहिए।",
+    "review_notes": [],
+    "possible_corrections": [],
+    "risk_flags": [],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Hinglish transcribed in Devanagari: the only change is one comma replaced by a danda (sentence boundary); 75, both 'mat' negations and the script kept; English loanwords not converted.",
+    "readability": "Slightly improved (sentence boundary).",
+    "historical_comparison": "No Claude cleanup of this transcript.",
+    "text_changed": true,
+    "corrections_proposed": 0,
+    "review_notes": 0
+   }
+  },
+  {
+   "scenario": "CL-09",
+   "feature": "cleanup",
+   "source": "Synthetic D03 (filler words)",
+   "time": "2026-12-16 16:48:59",
+   "requested_model": "gpt-6-luna",
+   "provider_model": "gpt-6-luna",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_5179c42a7a86470b941a2f40499c9b3d",
+   "provider_status": "completed",
+   "input_tokens": 833,
+   "cached_tokens": 0,
+   "output_tokens": 36,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 905,
+   "endpoint_latency_ms": 905,
+   "estimated_cost_usd": 0.000101,
+   "app_http_status": 200,
+   "app_request": {
+    "transcript": "Um so uh the meeting is like moved to ten thirty you know on Tuesday"
+   },
+   "app_response": {
+    "cleaned_transcript": "So the meeting is moved to ten thirty on Tuesday.",
+    "review_notes": [],
+    "possible_corrections": [],
+    "risk_flags": [],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Synthetic filler case: 'um', 'uh', 'like', 'you know' removed; 'ten thirty' and 'Tuesday' kept.",
+    "readability": "Clearly improved.",
+    "historical_comparison": "No Claude cleanup of this transcript.",
+    "text_changed": true,
+    "corrections_proposed": 0,
+    "review_notes": 0
+   }
+  },
+  {
+   "scenario": "CL-10",
+   "feature": "cleanup",
+   "source": "Synthetic D18 (Hinglish, Latin script)",
+   "time": "2026-12-16 16:49:00",
+   "requested_model": "gpt-6-luna",
+   "provider_model": "gpt-6-luna",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_5a471ec898534b6599862293029da023",
+   "provider_status": "completed",
+   "input_tokens": 837,
+   "cached_tokens": 0,
+   "output_tokens": 47,
+   "reasoning_tokens": 0,
+   "provider_latency_ms": 1608,
+   "endpoint_latency_ms": 1625,
+   "estimated_cost_usd": 0.000107,
+   "app_http_status": 200,
+   "app_request": {
+    "transcript": "Client ko bolo ki Friday tak possible nahi hai Monday tak bhej denge but pakka nahi"
+   },
+   "app_response": {
+    "cleaned_transcript": "Client ko bolo ki Friday tak possible nahi hai. Monday tak bhej denge, but pakka nahi.",
+    "review_notes": [],
+    "possible_corrections": [],
+    "risk_flags": [],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "evaluation": {
+    "verdict": "pass",
+    "semantic": "Synthetic Latin-script Hinglish: code switching, both 'nahi' negations and the 'pakka nahi' hedge kept.",
+    "readability": "Improved: sentence boundary and comma added.",
+    "historical_comparison": "No Claude cleanup of this transcript.",
+    "text_changed": true,
+    "corrections_proposed": 0,
+    "review_notes": 0
+   }
+  }
+ ]
+}

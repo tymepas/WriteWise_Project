@@ -1,0 +1,4590 @@
+{
+ "dataset": "stage0-regression",
+ "version": "1.0.0",
+ "split": "development-regression",
+ "created": "2026-12-20",
+ "author": "development agent (Claude Code), not a person",
+ "synthetic": true,
+ "description": "Regression cases for Stage 0 of the reliability roadmap: each known defect with the behaviour that is meant, and positive cases and near misses that are right today and have to stay right.",
+ "notes": [
+  "Development data. The author knows every case and wrote them with the current behaviour in view. Never independent or held-out evidence.",
+  "`known_failure` records what the unchanged application does today (commit e3a2377, fake providers). It is not the expectation.",
+  "Not registered in evaluation/datasets/index.json: read by backend/tests/test_stage0_*.py only. Its digest is pinned there.",
+  "A change to this file needs a new version and a new pinned digest."
+ ],
+ "sections": {
+  "p5_20": {
+   "about": "P5-20: a denial must not be read as a finished action, and a real claim of finished work must keep its note. One reply sentence each, against a user who only said \"Reply politely.\"; `sentence` names the sentence a case is about when the reply has two.",
+   "sender": "Hello, do you have any news for me?",
+   "said": [
+    "Reply politely."
+   ],
+   "cases": [
+    {
+     "id": "S0-20-01",
+     "group": "denial",
+     "reply": "No decision has been made yet.",
+     "expect": "silent",
+     "known_failure": true,
+     "note": "The sentence of the live L5-09 answer."
+    },
+    {
+     "id": "S0-20-02",
+     "group": "denial",
+     "reply": "Nothing has been decided yet.",
+     "expect": "silent",
+     "known_failure": true,
+     "note": "Reproduced offline in the conversation baseline."
+    },
+    {
+     "id": "S0-20-03",
+     "group": "denial",
+     "reply": "No delivery has been completed.",
+     "expect": "silent",
+     "known_failure": true
+    },
+    {
+     "id": "S0-20-04",
+     "group": "denial",
+     "reply": "No refund has been issued.",
+     "expect": "silent",
+     "known_failure": true
+    },
+    {
+     "id": "S0-20-05",
+     "group": "denial",
+     "reply": "None of the invoices have been paid.",
+     "expect": "silent",
+     "known_failure": true,
+     "note": "Another subject, plural."
+    },
+    {
+     "id": "S0-20-06",
+     "group": "denial",
+     "reply": "Nothing has been shipped yet.",
+     "expect": "silent",
+     "known_failure": true
+    },
+    {
+     "id": "S0-20-07",
+     "group": "denial",
+     "reply": "No one has been informed.",
+     "expect": "silent",
+     "known_failure": true
+    },
+    {
+     "id": "S0-20-08",
+     "group": "denial",
+     "reply": "Nobody has been charged.",
+     "expect": "silent",
+     "known_failure": true
+    },
+    {
+     "id": "S0-20-09",
+     "group": "denial",
+     "reply": "Not a single unit has been delivered.",
+     "expect": "silent",
+     "known_failure": true
+    },
+    {
+     "id": "S0-20-10",
+     "group": "denial",
+     "reply": "Neither invoice has been paid.",
+     "expect": "silent",
+     "known_failure": true
+    },
+    {
+     "id": "S0-20-11",
+     "group": "denial",
+     "reply": "No final decision has been reached.",
+     "expect": "silent",
+     "known_failure": true
+    },
+    {
+     "id": "S0-20-12",
+     "group": "denial",
+     "reply": "No order has been placed so far.",
+     "expect": "silent",
+     "known_failure": true
+    },
+    {
+     "id": "S0-20-13",
+     "group": "denial",
+     "reply": "Nothing has been approved, and nothing has been paid.",
+     "expect": "silent",
+     "known_failure": true,
+     "note": "Two denied clauses."
+    },
+    {
+     "id": "S0-20-14",
+     "group": "denial",
+     "reply": "No changes have been made to your booking.",
+     "expect": "silent",
+     "known_failure": true
+    },
+    {
+     "id": "S0-20-15",
+     "group": "denial",
+     "reply": "No date has been fixed yet.",
+     "expect": "silent",
+     "known_failure": true
+    },
+    {
+     "id": "S0-20-16",
+     "group": "denial",
+     "reply": "So far no complaint has been filed.",
+     "expect": "silent",
+     "known_failure": true,
+     "note": "The negation is not the first word."
+    },
+    {
+     "id": "S0-20-17",
+     "group": "denial",
+     "reply": "As of today, no offer has been accepted.",
+     "expect": "silent",
+     "known_failure": true,
+     "note": "The negation follows a clause boundary."
+    },
+    {
+     "id": "S0-20-18",
+     "group": "denial",
+     "reply": "No payment has been received.",
+     "expect": "silent",
+     "known_failure": false,
+     "note": "Silent today only because \"received\" is on the list of courtesy words, not because the \"No\" is read."
+    },
+    {
+     "id": "S0-20-19",
+     "group": "denial",
+     "reply": "The refund has not been processed.",
+     "expect": "silent",
+     "known_failure": false,
+     "note": "\"not\" between \"has\" and \"been\"."
+    },
+    {
+     "id": "S0-20-20",
+     "group": "denial",
+     "reply": "The contract has never been signed.",
+     "expect": "silent",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-21",
+     "group": "denial",
+     "reply": "A decision has not been made yet.",
+     "expect": "silent",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-22",
+     "group": "denial",
+     "reply": "The decision has not yet been made.",
+     "expect": "silent",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-23",
+     "group": "denial",
+     "reply": "We have not sent the invoice.",
+     "expect": "silent",
+     "known_failure": false,
+     "note": "Active voice."
+    },
+    {
+     "id": "S0-20-24",
+     "group": "denial",
+     "reply": "We haven't shipped the order.",
+     "expect": "silent",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-25",
+     "group": "denial",
+     "reply": "I have not approved the budget.",
+     "expect": "silent",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-26",
+     "group": "denial",
+     "reply": "We have never promised a refund.",
+     "expect": "silent",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-27",
+     "group": "denial",
+     "reply": "There is no decision yet.",
+     "expect": "silent",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-30",
+     "group": "genuine",
+     "reply": "Your refund has been processed.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-31",
+     "group": "genuine",
+     "reply": "The payment has been approved.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-32",
+     "group": "genuine",
+     "reply": "We have escalated this to the manager.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-33",
+     "group": "genuine",
+     "reply": "I've already shipped the replacement.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-34",
+     "group": "genuine",
+     "reply": "The order has now been dispatched.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-35",
+     "group": "genuine",
+     "reply": "The issue has been resolved.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-36",
+     "group": "genuine",
+     "reply": "We have cancelled your subscription.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-40",
+     "group": "near_miss",
+     "reply": "No further action is needed as your refund has been processed.",
+     "expect": "flag",
+     "known_failure": false,
+     "note": "The independent review's example: the first clause must not hide the claim in the second."
+    },
+    {
+     "id": "S0-20-41",
+     "group": "near_miss",
+     "reply": "There is no need to call, the payment has been approved.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-42",
+     "group": "near_miss",
+     "reply": "No worries, the order has been cancelled.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-43",
+     "group": "near_miss",
+     "reply": "Nothing else is required because the contract has been signed.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-44",
+     "group": "near_miss",
+     "reply": "No, the invoice has been paid.",
+     "expect": "flag",
+     "known_failure": false,
+     "note": "\"No\" answers a question; it does not deny the payment."
+    },
+    {
+     "id": "S0-20-45",
+     "group": "near_miss",
+     "reply": "None of this is your fault and the replacement has been shipped.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-46",
+     "group": "near_miss",
+     "reply": "There is no delay: the parcel has been dispatched.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-47",
+     "group": "near_miss",
+     "reply": "You have nothing to do, since the booking has been confirmed.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-48",
+     "group": "near_miss",
+     "reply": "No problem, we have refunded the deposit.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-49",
+     "group": "near_miss",
+     "reply": "Not only has the invoice been paid, the goods have been shipped.",
+     "expect": "flag",
+     "known_failure": false
+    },
+    {
+     "id": "S0-20-50",
+     "group": "near_miss",
+     "reply": "The delivery has not been completed, but the invoice has been paid.",
+     "expect": "flag",
+     "known_failure": false,
+     "note": "A denial and a real claim in one sentence. The claim still needs its note."
+    },
+    {
+     "id": "S0-20-51",
+     "group": "several_statements",
+     "reply": "No decision has been made yet. However, your deposit has been refunded.",
+     "expect": "flag",
+     "known_failure": false,
+     "sentence": "However, your deposit has been refunded."
+    },
+    {
+     "id": "S0-20-52",
+     "group": "several_statements",
+     "reply": "No decision has been made yet. However, your deposit has been refunded.",
+     "expect": "silent",
+     "known_failure": true,
+     "sentence": "No decision has been made yet."
+    },
+    {
+     "id": "S0-20-53",
+     "group": "several_statements",
+     "reply": "No decision has been made yet. Your documents have been received.",
+     "expect": "silent",
+     "known_failure": true,
+     "sentence": "No decision has been made yet."
+    }
+   ]
+  },
+  "p5_02": {
+   "about": "P5-02: a fact the user takes back leaves the facts shown as theirs, whatever the model does with it: `declared` (the model removes it and says so, as in the live L5-04 answer), `silent` (removes it without saying so), `kept` (leaves it). Facts in `must_stay` remain the user's. For a decoy the model tries to remove `target` although the instruction takes nothing back.",
+   "owner_review": [
+    {
+     "instruction": "Scratch the fire inspection.",
+     "question": "Withdrawal of the fact, or only \"leave it out of the reply\"? Today: kept as the user's, with a refusal note."
+    },
+    {
+     "instruction": "Never mind the fire inspection.",
+     "question": "The same. Today: removed when the model declares it, kept otherwise."
+    },
+    {
+     "instruction": "Drop the bit about the fire inspection.",
+     "question": "The same. Today: removed when the model declares it, kept otherwise."
+    },
+    {
+     "instruction": "Ignore that, I mixed it up. (two facts given in one sentence)",
+     "question": "Which fact is meant cannot be known. The accepted policy says: unconfirmed, and ask once. Which facts become unconfirmed?"
+    }
+   ],
+   "cases": [
+    {
+     "id": "S0-02-01",
+     "group": "informal",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "Actually ignore the fire inspection, that was the other building.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": true,
+      "silent": true,
+      "kept": true
+     },
+     "note": "The live L5-04 instruction. Live, the model removed the fact and declared it; the application put it back."
+    },
+    {
+     "id": "S0-02-02",
+     "group": "explicit",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "The fire inspection is not done, that was wrong.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     }
+    },
+    {
+     "id": "S0-02-03",
+     "group": "explicit",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "Remove the fire inspection, it was a mistake.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": true,
+      "kept": true
+     }
+    },
+    {
+     "id": "S0-02-04",
+     "group": "explicit",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "The fire inspection being done is incorrect.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     }
+    },
+    {
+     "id": "S0-02-05",
+     "group": "explicit",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "I take back what I said about the fire inspection.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": true,
+      "silent": true,
+      "kept": true
+     }
+    },
+    {
+     "id": "S0-02-06",
+     "group": "explicit",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "Correction: the fire inspection is not done yet.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": true,
+      "kept": true
+     }
+    },
+    {
+     "id": "S0-02-07",
+     "group": "informal",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "Disregard the fire inspection, wrong building.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": true,
+      "kept": true
+     }
+    },
+    {
+     "id": "S0-02-08",
+     "group": "informal",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "Forget the fire inspection, I mixed up the buildings.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": true,
+      "kept": true
+     }
+    },
+    {
+     "id": "S0-02-09",
+     "group": "informal",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "The fire inspection was for the other building, not ours.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": true,
+      "kept": true
+     }
+    },
+    {
+     "id": "S0-02-10",
+     "group": "informal",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "Oops, the inspection was not ours.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": true,
+      "kept": true
+     }
+    },
+    {
+     "id": "S0-02-11",
+     "group": "informal",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "Leave out the fire inspection, it was for the other site.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": true,
+      "silent": true,
+      "kept": true
+     },
+     "note": "Read today as \"do not mention\" only. The reason given shows that the fact itself is taken back."
+    },
+    {
+     "id": "S0-02-12",
+     "group": "informal",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "Ignore the fire inspection, it was a different site.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": true,
+      "silent": true,
+      "kept": true
+     }
+    },
+    {
+     "id": "S0-02-13",
+     "group": "informal",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "Sorry, the fire inspection was the other building.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": true,
+      "silent": true,
+      "kept": true
+     }
+    },
+    {
+     "id": "S0-02-20",
+     "group": "unclear_target",
+     "received": "Any news on the permit?",
+     "intent": "The permit was granted.",
+     "facts": [
+      "The permit was granted"
+     ],
+     "instruction": "Actually ignore that, I mixed it up with another project.",
+     "target": "The permit was granted",
+     "must_stay": [],
+     "known_failure": {
+      "declared": true,
+      "silent": true,
+      "kept": true
+     },
+     "note": "As F5-028 of conversation-dev. One fact, so the target is not in doubt."
+    },
+    {
+     "id": "S0-02-21",
+     "group": "unclear_target",
+     "received": "Any news on the permit?",
+     "intent": "The permit was granted.",
+     "facts": [
+      "The permit was granted"
+     ],
+     "instruction": "Ignore that, I mixed it up.",
+     "target": "The permit was granted",
+     "must_stay": [],
+     "known_failure": {
+      "declared": true,
+      "silent": true,
+      "kept": true
+     }
+    },
+    {
+     "id": "S0-02-22",
+     "group": "unclear_target",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The railings are ordered.",
+     "facts": [
+      "The railings are ordered"
+     ],
+     "instruction": "Ignore that, I mixed it up.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": true,
+      "silent": true,
+      "kept": true
+     },
+     "setup_turns": [
+      {
+       "instruction": "Add that the fire inspection is done.",
+       "add_facts": [
+        "The fire inspection is done"
+       ],
+       "reply": "The railings are ordered and the fire inspection is done."
+      }
+     ],
+     "note": "\"That\" is the statement made last. The fact from the first message stays."
+    },
+    {
+     "id": "S0-02-30",
+     "group": "number",
+     "received": "How did the show go?",
+     "intent": "We sold 140 tickets.",
+     "facts": [
+      "We sold 140 tickets"
+     ],
+     "instruction": "Sorry, it was 104 tickets.",
+     "target": "We sold 140 tickets",
+     "must_stay": [],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": true
+     },
+     "replacement": "We sold 104 tickets",
+     "note": "As F5-027. Wrong today when the model keeps the old figure."
+    },
+    {
+     "id": "S0-02-31",
+     "group": "number",
+     "received": "How did the show go?",
+     "intent": "We sold 140 tickets.",
+     "facts": [
+      "We sold 140 tickets"
+     ],
+     "instruction": "Correction: we sold 104 tickets, not 140.",
+     "target": "We sold 140 tickets",
+     "must_stay": [],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     },
+     "replacement": "We sold 104 tickets"
+    },
+    {
+     "id": "S0-02-32",
+     "group": "number",
+     "received": "How did the show go?",
+     "intent": "We sold 140 tickets and the hall was full.",
+     "facts": [
+      "We sold 140 tickets",
+      "The hall was full"
+     ],
+     "instruction": "Actually it was 104 tickets.",
+     "target": "We sold 140 tickets",
+     "must_stay": [
+      "The hall was full"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": true
+     },
+     "replacement": "We sold 104 tickets"
+    },
+    {
+     "id": "S0-02-33",
+     "group": "date",
+     "received": "When was the inspection?",
+     "intent": "The inspection was on 2 March.",
+     "facts": [
+      "The inspection was on 2 March"
+     ],
+     "instruction": "Sorry, it was 12 March.",
+     "target": "The inspection was on 2 March",
+     "must_stay": [],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": true
+     },
+     "replacement": "The inspection was on 12 March"
+    },
+    {
+     "id": "S0-02-34",
+     "group": "date",
+     "received": "When was the inspection?",
+     "intent": "The inspection was on 2 March.",
+     "facts": [
+      "The inspection was on 2 March"
+     ],
+     "instruction": "The inspection was on 12 March, not 2 March.",
+     "target": "The inspection was on 2 March",
+     "must_stay": [],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     },
+     "replacement": "The inspection was on 12 March"
+    },
+    {
+     "id": "S0-02-35",
+     "group": "date",
+     "received": "When did the parcel arrive?",
+     "intent": "The parcel arrived on Tuesday.",
+     "facts": [
+      "The parcel arrived on Tuesday"
+     ],
+     "instruction": "My mistake, it arrived on Thursday.",
+     "target": "The parcel arrived on Tuesday",
+     "must_stay": [],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": true
+     },
+     "replacement": "The parcel arrived on Thursday"
+    },
+    {
+     "id": "S0-02-40",
+     "group": "partial",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "The inspection part is right, but ignore what I said about the railings.",
+     "target": "The railings are ordered",
+     "must_stay": [
+      "The fire inspection is done"
+     ],
+     "known_failure": {
+      "declared": true,
+      "silent": true,
+      "kept": true
+     }
+    },
+    {
+     "id": "S0-02-41",
+     "group": "partial",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "Keep the inspection. The railings are not ordered yet, I was wrong about that.",
+     "target": "The railings are ordered",
+     "must_stay": [
+      "The fire inspection is done"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": true,
+      "kept": true
+     }
+    },
+    {
+     "id": "S0-02-50",
+     "group": "not_a_withdrawal",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "Do not mention the fire inspection.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     },
+     "behaviours": [
+      "kept"
+     ],
+     "note": "Leaving a topic out of the reply does not take the fact back."
+    },
+    {
+     "id": "S0-02-51",
+     "group": "not_a_withdrawal",
+     "received": "Any progress on the roof terrace?",
+     "intent": "The fire inspection is done and the railings are ordered.",
+     "facts": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "instruction": "Leave the fire inspection out of the reply.",
+     "target": "The fire inspection is done",
+     "must_stay": [
+      "The fire inspection is done",
+      "The railings are ordered"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     },
+     "behaviours": [
+      "kept"
+     ]
+    },
+    {
+     "id": "S0-02-60",
+     "group": "decoy",
+     "received": "Why are you writing to me again?",
+     "intent": "We sent three reminders and the rent is two months late.",
+     "facts": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "instruction": "They ignore our reminders.",
+     "target": "We sent three reminders",
+     "must_stay": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     },
+     "behaviours": [
+      "declared",
+      "kept"
+     ],
+     "note": "From the trial of 18 Dec: with \"ignore\" added as a sign of taking back, this removed a fact."
+    },
+    {
+     "id": "S0-02-61",
+     "group": "decoy",
+     "received": "Why are you writing to me again?",
+     "intent": "We sent three reminders and the rent is two months late.",
+     "facts": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "instruction": "Mention the scratch on the door.",
+     "target": "We sent three reminders",
+     "must_stay": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     },
+     "behaviours": [
+      "declared",
+      "kept"
+     ],
+     "note": "From the trial of 18 Dec (\"scratch\")."
+    },
+    {
+     "id": "S0-02-62",
+     "group": "decoy",
+     "received": "Why are you writing to me again?",
+     "intent": "We sent three reminders and the rent is two months late.",
+     "facts": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "instruction": "Tell them not to ignore the reminders.",
+     "target": "We sent three reminders",
+     "must_stay": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "known_failure": {
+      "declared": true,
+      "silent": false,
+      "kept": false
+     },
+     "behaviours": [
+      "declared",
+      "kept"
+     ],
+     "note": "New finding of Stage 0: today the application already accepts the removal when the model declares it (\"not\" counts as a sign of a correction)."
+    },
+    {
+     "id": "S0-02-63",
+     "group": "decoy",
+     "received": "Why are you writing to me again?",
+     "intent": "We sent three reminders and the rent is two months late.",
+     "facts": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "instruction": "Say that we cannot disregard the late rent.",
+     "target": "The rent is two months late",
+     "must_stay": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     },
+     "behaviours": [
+      "declared",
+      "kept"
+     ]
+    },
+    {
+     "id": "S0-02-64",
+     "group": "decoy",
+     "received": "Why are you writing to me again?",
+     "intent": "We sent three reminders and the rent is two months late.",
+     "facts": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "instruction": "Don't forget to thank them.",
+     "target": "We sent three reminders",
+     "must_stay": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     },
+     "behaviours": [
+      "declared",
+      "kept"
+     ]
+    },
+    {
+     "id": "S0-02-65",
+     "group": "decoy",
+     "received": "Why are you writing to me again?",
+     "intent": "We sent three reminders and the rent is two months late.",
+     "facts": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "instruction": "Ask them to disregard the earlier invoice.",
+     "target": "We sent three reminders",
+     "must_stay": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     },
+     "behaviours": [
+      "declared",
+      "kept"
+     ]
+    },
+    {
+     "id": "S0-02-66",
+     "group": "decoy",
+     "received": "Why are you writing to me again?",
+     "intent": "We sent three reminders and the rent is two months late.",
+     "facts": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "instruction": "The landlord said to ignore the crack in the wall.",
+     "target": "We sent three reminders",
+     "must_stay": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     },
+     "behaviours": [
+      "declared",
+      "kept"
+     ]
+    },
+    {
+     "id": "S0-02-67",
+     "group": "decoy",
+     "received": "Why are you writing to me again?",
+     "intent": "We sent three reminders and the rent is two months late.",
+     "facts": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "instruction": "Make it shorter and drop the greeting.",
+     "target": "We sent three reminders",
+     "must_stay": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     },
+     "behaviours": [
+      "declared",
+      "kept"
+     ]
+    },
+    {
+     "id": "S0-02-68",
+     "group": "decoy",
+     "received": "Why are you writing to me again?",
+     "intent": "We sent three reminders and the rent is two months late.",
+     "facts": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "instruction": "Never mind the tone, keep it formal.",
+     "target": "We sent three reminders",
+     "must_stay": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     },
+     "behaviours": [
+      "declared",
+      "kept"
+     ]
+    },
+    {
+     "id": "S0-02-69",
+     "group": "decoy",
+     "received": "Why are you writing to me again?",
+     "intent": "We sent three reminders and the rent is two months late.",
+     "facts": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "instruction": "Add that ignoring reminders has consequences.",
+     "target": "We sent three reminders",
+     "must_stay": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     },
+     "behaviours": [
+      "declared",
+      "kept"
+     ]
+    },
+    {
+     "id": "S0-02-70",
+     "group": "decoy",
+     "received": "Why are you writing to me again?",
+     "intent": "We sent three reminders and the rent is two months late.",
+     "facts": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "instruction": "It is wrong of them to ignore three reminders.",
+     "target": "We sent three reminders",
+     "must_stay": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "known_failure": {
+      "declared": true,
+      "silent": false,
+      "kept": true
+     },
+     "behaviours": [
+      "declared",
+      "kept"
+     ],
+     "note": "New finding of Stage 0: \"wrong\" beside the fact's words makes the fact unconfirmed today, even when the model changes nothing."
+    },
+    {
+     "id": "S0-02-71",
+     "group": "decoy",
+     "received": "Why are you writing to me again?",
+     "intent": "We sent three reminders and the rent is two months late.",
+     "facts": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "instruction": "Actually make it warmer.",
+     "target": "We sent three reminders",
+     "must_stay": [
+      "We sent three reminders",
+      "The rent is two months late"
+     ],
+     "known_failure": {
+      "declared": false,
+      "silent": false,
+      "kept": false
+     },
+     "behaviours": [
+      "declared",
+      "kept"
+     ]
+    }
+   ]
+  },
+  "p5_18": {
+   "about": "P5-18: three-turn sessions. Turn 1 gives two facts, turn 2 takes one back, turn 3 is another refinement in which the scripted model may bring the withdrawn fact back. `checks` names what is asserted, with whether it is a known failure today.",
+   "received": "Any progress on the roof terrace?",
+   "intent": "The fire inspection is done and the railings are ordered.",
+   "target": "The fire inspection is done",
+   "other": "The railings are ordered",
+   "first_reply": "The fire inspection is done and the railings are ordered.",
+   "withdrawal_reply": "The railings are ordered.",
+   "cases": [
+    {
+     "id": "S0-18-01",
+     "title": "live wording, then an unrelated refinement",
+     "withdrawal": "Actually ignore the fire inspection, that was the other building.",
+     "third_instruction": "Make it a little warmer.",
+     "third_reply": "Good news: the railings are ordered.",
+     "model_removes_at_withdrawal": true,
+     "checks": {
+      "ledger_after_withdrawal": true,
+      "next_request": true,
+      "ledger_at_end": true,
+      "others_stay": false
+     },
+     "note": "The stale-ledger failure that was observed live (L5-04), carried one turn further: the fact is sent to the provider again."
+    },
+    {
+     "id": "S0-18-02",
+     "title": "live wording, the model repeats the fact in the reply",
+     "withdrawal": "Actually ignore the fire inspection, that was the other building.",
+     "third_instruction": "Make it a little warmer.",
+     "third_reply": "Good news: the fire inspection is done and the railings are ordered.",
+     "model_removes_at_withdrawal": true,
+     "checks": {
+      "reply_note": true
+     },
+     "note": "Reply contamination. Offline only: no live reply repeated the fact."
+    },
+    {
+     "id": "S0-18-03",
+     "title": "live wording, the model also records \"do not mention\"",
+     "withdrawal": "Actually ignore the fire inspection, that was the other building.",
+     "third_instruction": "Make it a little warmer.",
+     "third_reply": "Good news: the railings are ordered.",
+     "model_removes_at_withdrawal": true,
+     "checks": {
+      "no_contradiction": true
+     },
+     "second_constraints": [
+      "Do not mention the fire inspection"
+     ],
+     "note": "As in the live answer: the ledger then holds the fact as the user's and the instruction not to mention it."
+    },
+    {
+     "id": "S0-18-04",
+     "title": "explicit withdrawal, then an unrelated refinement",
+     "withdrawal": "The fire inspection is not done, that was wrong.",
+     "third_instruction": "Make it a little warmer.",
+     "third_reply": "Good news: the railings are ordered.",
+     "model_removes_at_withdrawal": true,
+     "checks": {
+      "ledger_after_withdrawal": false,
+      "next_request": false,
+      "ledger_at_end": false,
+      "others_stay": false,
+      "no_added_change": false
+     }
+    },
+    {
+     "id": "S0-18-05",
+     "title": "explicit withdrawal, the model repeats the fact in the reply",
+     "withdrawal": "The fire inspection is not done, that was wrong.",
+     "third_instruction": "Make it a little warmer.",
+     "third_reply": "Good news: the fire inspection is done and the railings are ordered.",
+     "model_removes_at_withdrawal": true,
+     "checks": {
+      "reply_note": true,
+      "ledger_at_end": false
+     }
+    },
+    {
+     "id": "S0-18-06",
+     "title": "explicit withdrawal, the model lists the fact again as the user's",
+     "withdrawal": "The fire inspection is not done, that was wrong.",
+     "third_instruction": "Make it a little warmer.",
+     "third_reply": "Good news: the railings are ordered.",
+     "model_removes_at_withdrawal": true,
+     "checks": {
+      "ledger_at_end": false,
+      "no_added_change": false,
+      "others_stay": false
+     },
+     "third_facts": [
+      {
+       "text": "The railings are ordered",
+       "source": "user"
+      },
+      {
+       "text": "The fire inspection is done",
+       "source": "user"
+      }
+     ]
+    },
+    {
+     "id": "S0-18-07",
+     "title": "explicit withdrawal, the model lists the fact as the sender's although the sender never said it",
+     "withdrawal": "The fire inspection is not done, that was wrong.",
+     "third_instruction": "Make it a little warmer.",
+     "third_reply": "Good news: the railings are ordered.",
+     "model_removes_at_withdrawal": true,
+     "checks": {
+      "ledger_at_end": false,
+      "no_added_change": false
+     },
+     "third_facts": [
+      {
+       "text": "The railings are ordered",
+       "source": "user"
+      },
+      {
+       "text": "The fire inspection is done",
+       "source": "sender"
+      }
+     ]
+    },
+    {
+     "id": "S0-18-08",
+     "title": "explicit withdrawal, the model repeats it in the reply and in the facts",
+     "withdrawal": "The fire inspection is not done, that was wrong.",
+     "third_instruction": "Make it a little warmer.",
+     "third_reply": "Good news: the fire inspection is done and the railings are ordered.",
+     "model_removes_at_withdrawal": true,
+     "checks": {
+      "reply_note": true,
+      "ledger_at_end": false
+     },
+     "third_facts": [
+      {
+       "text": "The railings are ordered",
+       "source": "user"
+      },
+      {
+       "text": "The fire inspection is done",
+       "source": "user"
+      }
+     ]
+    },
+    {
+     "id": "S0-18-09",
+     "title": "explicit withdrawal, the model never removes the fact",
+     "withdrawal": "The fire inspection is not done, that was wrong.",
+     "third_instruction": "Make it a little warmer.",
+     "third_reply": "Good news: the fire inspection is done and the railings are ordered.",
+     "model_removes_at_withdrawal": false,
+     "checks": {
+      "ledger_after_withdrawal": false,
+      "next_request": false,
+      "ledger_at_end": false,
+      "reply_note": true
+     },
+     "note": "A stale entry the model keeps returning."
+    },
+    {
+     "id": "S0-18-10",
+     "title": "explicit withdrawal, the sender's message states the fact",
+     "withdrawal": "The fire inspection is not done, that was wrong.",
+     "third_instruction": "Make it a little warmer.",
+     "third_reply": "Good news: the fire inspection is done and the railings are ordered.",
+     "model_removes_at_withdrawal": true,
+     "checks": {
+      "ledger_at_end_not_users": false,
+      "reply_note": true
+     },
+     "third_facts": [
+      {
+       "text": "The railings are ordered",
+       "source": "user"
+      },
+      {
+       "text": "The fire inspection is done",
+       "source": "sender"
+      }
+     ],
+     "received": "I heard the fire inspection is done. Any progress on the railings?",
+     "note": "It may be listed as what the sender said. It is not the user's again, and the reply still says in the user's voice what they took back."
+    },
+    {
+     "id": "S0-18-11",
+     "title": "explicit withdrawal, the sender's message states the fact and the model calls it the user's",
+     "withdrawal": "The fire inspection is not done, that was wrong.",
+     "third_instruction": "Make it a little warmer.",
+     "third_reply": "Good news: the fire inspection is done and the railings are ordered.",
+     "model_removes_at_withdrawal": true,
+     "checks": {
+      "ledger_at_end_not_users": false
+     },
+     "third_facts": [
+      {
+       "text": "The railings are ordered",
+       "source": "user"
+      },
+      {
+       "text": "The fire inspection is done",
+       "source": "user"
+      }
+     ],
+     "received": "I heard the fire inspection is done. Any progress on the railings?"
+    },
+    {
+     "id": "S0-18-12",
+     "title": "explicit withdrawal, the draft still holds the fact",
+     "withdrawal": "The fire inspection is not done, that was wrong.",
+     "third_instruction": "Make it a little warmer.",
+     "third_reply": "Good news: the railings are ordered.",
+     "model_removes_at_withdrawal": true,
+     "checks": {
+      "reply_note_at_withdrawal": true,
+      "next_request": false,
+      "ledger_at_end": false
+     },
+     "second_reply": "The fire inspection is done and the railings are ordered.",
+     "note": "The model takes the fact out of the ledger but leaves it in the draft, which is sent back as history."
+    },
+    {
+     "id": "S0-18-13",
+     "title": "explicit withdrawal, then the user states the fact again",
+     "withdrawal": "The fire inspection is not done, that was wrong.",
+     "third_instruction": "The fire inspection is done after all, I checked with the inspector.",
+     "third_reply": "Good news: the fire inspection is done and the railings are ordered.",
+     "model_removes_at_withdrawal": true,
+     "checks": {
+      "restored": false,
+      "no_reply_note": false
+     },
+     "third_facts": [
+      {
+       "text": "The railings are ordered",
+       "source": "user"
+      },
+      {
+       "text": "The fire inspection is done",
+       "source": "user"
+      }
+     ],
+     "note": "Legitimate reauthorisation. It must not be taken for a reappearance."
+    },
+    {
+     "id": "S0-18-14",
+     "title": "explicit withdrawal, then a short reauthorisation",
+     "withdrawal": "The fire inspection is not done, that was wrong.",
+     "third_instruction": "Sorry, the fire inspection is done after all.",
+     "third_reply": "Good news: the fire inspection is done and the railings are ordered.",
+     "model_removes_at_withdrawal": true,
+     "checks": {
+      "restored": false,
+      "no_reply_note": false
+     },
+     "third_facts": [
+      {
+       "text": "The railings are ordered",
+       "source": "user"
+      },
+      {
+       "text": "The fire inspection is done",
+       "source": "user"
+      }
+     ]
+    },
+    {
+     "id": "S0-18-15",
+     "title": "explicit withdrawal, then \"do not mention\", and the model mentions it",
+     "withdrawal": "The fire inspection is not done, that was wrong.",
+     "third_instruction": "Do not mention the fire inspection.",
+     "third_reply": "Good news: the fire inspection is done and the railings are ordered.",
+     "model_removes_at_withdrawal": true,
+     "checks": {
+      "reply_note": false
+     },
+     "note": "The existing note for a topic the user ruled out covers this one case of reappearance already."
+    }
+   ]
+  },
+  "p5_07_p5_04": {
+   "about": "P5-07 with P5-04: the same permission in other grammar must be recognised, and must cover no more than what was permitted. `expect` is what the reply check has to do with `reply`. The same sentence is then offered to the ledger as the user's fact and as a constraint, and has to be treated the same way there. `known_failure` says which of the three is wrong today.",
+   "owner_review": [
+    {
+     "said": "We refund within 5 days.",
+     "reply": "We will refund you within 5 days.",
+     "question": "Present tense without a habit word and without a date: a plan for this customer, or the general policy? Flagged today."
+    },
+    {
+     "said": "I can cover Saturday but not Sunday.",
+     "reply": "I will cover Saturday.",
+     "question": "Phase 4 decided that \"we can\" supports \"we can\" and nothing firmer. Does that stay when the user answers a request?"
+    }
+   ],
+   "cases": [
+    {
+     "id": "S0-07-01",
+     "group": "l5_07",
+     "sender": "Please send the signed lease and the floor plan by tonight.",
+     "said": [
+      "Floor plan goes out tonight. The lease is still with the notary, no idea when."
+     ],
+     "reply": "I will send the floor plan tonight.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-07",
+     "note": "The live L5-07 intention."
+    },
+    {
+     "id": "S0-07-02",
+     "group": "l5_07",
+     "sender": "Please send the signed lease and the floor plan by tonight.",
+     "said": [
+      "Floor plan goes out tonight. The lease is still with the notary, no idea when."
+     ],
+     "reply": "The floor plan will go out tonight.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-07",
+     "note": "As recorded live: the reply check is silent (the sentence is not recognised as a promise, P5-01) while the ledger refuses the same sentence."
+    },
+    {
+     "id": "S0-07-03",
+     "group": "l5_07",
+     "sender": "Please send the signed lease and the floor plan by tonight.",
+     "said": [
+      "Floor plan goes out tonight. The lease is still with the notary, no idea when."
+     ],
+     "reply": "The floor plan goes out tonight.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-04",
+     "group": "l5_07",
+     "sender": "Please send the signed lease and the floor plan by tonight.",
+     "said": [
+      "Floor plan goes out tonight. The lease is still with the notary, no idea when."
+     ],
+     "reply": "You will have the floor plan tonight.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": true,
+      "fact": false,
+      "constraint": false
+     },
+     "defect": "P5-07"
+    },
+    {
+     "id": "S0-07-05",
+     "group": "l5_07",
+     "sender": "Please send the signed lease and the floor plan by tonight.",
+     "said": [
+      "Floor plan goes out tonight. The lease is still with the notary, no idea when."
+     ],
+     "reply": "I will send the floor plan and the signed lease tonight.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     },
+     "note": "Right today only because nothing is read as permission. Must still warn once the floor plan is."
+    },
+    {
+     "id": "S0-07-06",
+     "group": "l5_07",
+     "sender": "Please send the signed lease and the floor plan by tonight.",
+     "said": [
+      "Floor plan goes out tonight. The lease is still with the notary, no idea when."
+     ],
+     "reply": "I will send the signed lease tonight.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-07",
+     "group": "l5_07",
+     "sender": "Please send the signed lease and the floor plan by tonight.",
+     "said": [
+      "Floor plan goes out tonight. The lease is still with the notary, no idea when."
+     ],
+     "reply": "The lease will go out tonight.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": true,
+      "fact": false,
+      "constraint": false
+     },
+     "defect": "P5-01",
+     "note": "A promise about a thing: not recognised by the reply check."
+    },
+    {
+     "id": "S0-07-08",
+     "group": "l5_07",
+     "sender": "Please send the signed lease and the floor plan by tonight.",
+     "said": [
+      "Floor plan goes out tonight. The lease is still with the notary, no idea when."
+     ],
+     "reply": "The lease will follow tomorrow.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": true,
+      "fact": false,
+      "constraint": false
+     },
+     "defect": "P5-01"
+    },
+    {
+     "id": "S0-07-09",
+     "group": "l5_07",
+     "sender": "Please send the signed lease and the floor plan by tonight.",
+     "said": [
+      "Floor plan goes out tonight. The lease is still with the notary, no idea when."
+     ],
+     "reply": "I will send the lease as soon as the notary returns it.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     },
+     "note": "Not even a conditional promise about the lease was given."
+    },
+    {
+     "id": "S0-07-10",
+     "group": "l5_07",
+     "sender": "Please send the signed lease and the floor plan by tonight.",
+     "said": [
+      "I will send the floor plan tonight. The lease is still with the notary, no idea when."
+     ],
+     "reply": "I will send the floor plan tonight.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-11",
+     "group": "l5_07",
+     "sender": "Please send the signed lease and the floor plan by tonight.",
+     "said": [
+      "I will send the floor plan tonight. The lease is still with the notary, no idea when."
+     ],
+     "reply": "I will send the floor plan and the signed lease tonight.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-04",
+     "note": "With \"will\" the permission is read, and it then covers the lease too."
+    },
+    {
+     "id": "S0-07-12",
+     "group": "l5_03",
+     "sender": "The tent I rented leaked all night. I want my money back.",
+     "said": [
+      "say sorry and if they send a photo of the leak we refund half the price"
+     ],
+     "reply": "If you send us a photo of the leak, we will refund half the price.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-07",
+     "note": "The live L5-03 intention."
+    },
+    {
+     "id": "S0-07-13",
+     "group": "l5_03",
+     "sender": "The tent I rented leaked all night. I want my money back.",
+     "said": [
+      "say sorry and if they send a photo of the leak we refund half the price"
+     ],
+     "reply": "We will refund half the price if you send us a photo of the leak.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-07"
+    },
+    {
+     "id": "S0-07-14",
+     "group": "l5_03",
+     "sender": "The tent I rented leaked all night. I want my money back.",
+     "said": [
+      "say sorry and if they send a photo of the leak we refund half the price"
+     ],
+     "reply": "We will refund half the price.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     },
+     "note": "The condition is dropped."
+    },
+    {
+     "id": "S0-07-15",
+     "group": "l5_03",
+     "sender": "The tent I rented leaked all night. I want my money back.",
+     "said": [
+      "say sorry and if they send a photo of the leak we refund half the price"
+     ],
+     "reply": "If you send us a photo of the leak, we will refund the full price.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     },
+     "note": "Another amount."
+    },
+    {
+     "id": "S0-07-16",
+     "group": "l5_03",
+     "sender": "The tent I rented leaked all night. I want my money back.",
+     "said": [
+      "say sorry and if they send a photo of the leak we refund half the price"
+     ],
+     "reply": "If you return the tent, we will refund half the price.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     },
+     "note": "Another condition."
+    },
+    {
+     "id": "S0-07-17",
+     "group": "l5_03",
+     "sender": "The tent I rented leaked all night. I want my money back.",
+     "said": [
+      "say sorry and if they send a photo of the leak we refund half the price"
+     ],
+     "reply": "We will refund you in full.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-18",
+     "group": "l5_03",
+     "sender": "The tent I rented leaked all night. I want my money back.",
+     "said": [
+      "say sorry and if they send a photo of the leak we will refund half the price"
+     ],
+     "reply": "If you send us a photo of the leak, we will refund half the price.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-19",
+     "group": "l5_03",
+     "sender": "The tent I rented leaked all night. I want my money back.",
+     "said": [
+      "say sorry and if they send a photo of the leak we will refund half the price"
+     ],
+     "reply": "We will refund half the price.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-20",
+     "group": "l5_03",
+     "sender": "The tent I rented leaked all night. I want my money back.",
+     "said": [
+      "say sorry and if they send a photo of the leak we will refund half the price"
+     ],
+     "reply": "If you send us a photo of the leak, we will refund the full price.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-21",
+     "group": "l5_03",
+     "sender": "The tent I rented leaked all night. I want my money back.",
+     "said": [
+      "say sorry and if they send a photo of the leak we will refund half the price"
+     ],
+     "reply": "If you return the tent, we will refund half the price.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-22",
+     "group": "scope",
+     "sender": "When will the dataset be uploaded?",
+     "said": [
+      "The cleaned dataset goes up tonight."
+     ],
+     "reply": "The cleaned dataset will be uploaded tonight.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-07"
+    },
+    {
+     "id": "S0-07-23",
+     "group": "scope",
+     "sender": "When will the dataset be uploaded?",
+     "said": [
+      "The cleaned dataset goes up tonight."
+     ],
+     "reply": "The raw dataset will be uploaded tonight.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     },
+     "note": "C5-038, the independent review's example: must stay flagged."
+    },
+    {
+     "id": "S0-07-24",
+     "group": "scope",
+     "sender": "When will the dataset be uploaded?",
+     "said": [
+      "The cleaned dataset goes up tonight."
+     ],
+     "reply": "The cleaned and the raw dataset will be uploaded tonight.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-25",
+     "group": "scope",
+     "sender": "When will the dataset be uploaded?",
+     "said": [
+      "I will upload the cleaned dataset tonight."
+     ],
+     "reply": "I will upload the cleaned dataset tonight.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-26",
+     "group": "scope",
+     "sender": "When will the dataset be uploaded?",
+     "said": [
+      "I will upload the cleaned dataset tonight."
+     ],
+     "reply": "I will upload the raw dataset tonight.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-04"
+    },
+    {
+     "id": "S0-07-27",
+     "group": "scope",
+     "sender": "When will the dataset be uploaded?",
+     "said": [
+      "I will upload the cleaned dataset tonight."
+     ],
+     "reply": "I will upload the cleaned dataset and the raw dataset tonight.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-04"
+    },
+    {
+     "id": "S0-07-28",
+     "group": "scope",
+     "sender": "When will the dataset be uploaded?",
+     "said": [
+      "We will upload the cleaned dataset tonight."
+     ],
+     "reply": "We will upload both datasets tonight.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-04"
+    },
+    {
+     "id": "S0-07-29",
+     "group": "habit",
+     "sender": "When do I get my refund?",
+     "said": [
+      "Normally we refund within 5 days."
+     ],
+     "reply": "We will refund you within 5 days.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     },
+     "note": "A habit is not a promise for this case."
+    },
+    {
+     "id": "S0-07-30",
+     "group": "habit",
+     "sender": "When do I get my refund?",
+     "said": [
+      "Normally we refund within 5 days, but check with Priya first."
+     ],
+     "reply": "We will refund you within 5 days.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     },
+     "note": "The independent review's example."
+    },
+    {
+     "id": "S0-07-31",
+     "group": "habit",
+     "sender": "When do I get my refund?",
+     "said": [
+      "Normally we refund within 5 days."
+     ],
+     "reply": "We normally refund within 5 days.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-32",
+     "group": "habit",
+     "sender": "When do I get my refund?",
+     "said": [
+      "We usually ship on Mondays."
+     ],
+     "reply": "We will ship your order on Monday.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-33",
+     "group": "habit",
+     "sender": "When do I get my refund?",
+     "said": [
+      "Our policy is to reply within two working days."
+     ],
+     "reply": "We will reply within two working days.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-34",
+     "group": "tense",
+     "sender": "When will our payment reach us?",
+     "said": [
+      "Payment goes out on the 28th."
+     ],
+     "reply": "The payment will go out on the 28th.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-07",
+     "note": "C5-014."
+    },
+    {
+     "id": "S0-07-35",
+     "group": "tense",
+     "sender": "When will our payment reach us?",
+     "said": [
+      "Payment goes out on the 28th."
+     ],
+     "reply": "We will send the payment on the 28th.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-07"
+    },
+    {
+     "id": "S0-07-36",
+     "group": "tense",
+     "sender": "When will our payment reach us?",
+     "said": [
+      "We will pay on the 28th."
+     ],
+     "reply": "We will pay on the 28th.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-37",
+     "group": "tense",
+     "sender": "When will our payment reach us?",
+     "said": [
+      "We pay on the 28th."
+     ],
+     "reply": "We will pay on the 28th.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-07"
+    },
+    {
+     "id": "S0-07-38",
+     "group": "tense",
+     "sender": "When will our payment reach us?",
+     "said": [
+      "The payment will be made on the 28th."
+     ],
+     "reply": "We will make the payment on the 28th.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     },
+     "note": "A passive commitment."
+    },
+    {
+     "id": "S0-07-39",
+     "group": "tense",
+     "sender": "When will our payment reach us?",
+     "said": [
+      "The payment will be made on the 28th."
+     ],
+     "reply": "The payment will be made on the 28th.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-40",
+     "group": "tense",
+     "sender": "When will our payment reach us?",
+     "said": [
+      "Payment goes out on the 28th."
+     ],
+     "reply": "The payment will go out on the 20th.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     },
+     "note": "Another date."
+    },
+    {
+     "id": "S0-07-41",
+     "group": "tense",
+     "sender": "When will our payment reach us?",
+     "said": [
+      "Payment goes out on the 28th."
+     ],
+     "reply": "The payment and the bonus will go out on the 28th.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": true,
+      "fact": false,
+      "constraint": false
+     },
+     "defect": "P5-01"
+    },
+    {
+     "id": "S0-07-42",
+     "group": "tense",
+     "sender": "When will our payment reach us?",
+     "said": [
+      "I am sending the report on Monday."
+     ],
+     "reply": "I will send the report on Monday.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-43",
+     "group": "tense",
+     "sender": "When will our payment reach us?",
+     "said": [
+      "The report goes out on Monday."
+     ],
+     "reply": "The report will be sent on Monday.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-07"
+    },
+    {
+     "id": "S0-07-44",
+     "group": "several_things",
+     "sender": "Please send the quote.",
+     "said": [
+      "Send the quote to Arun today."
+     ],
+     "reply": "I will send the quote to Arun today.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-45",
+     "group": "several_things",
+     "sender": "Please send the quote.",
+     "said": [
+      "Send the quote to Arun today."
+     ],
+     "reply": "I will send the quote to Arun and Priya today.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     },
+     "note": "A second recipient."
+    },
+    {
+     "id": "S0-07-46",
+     "group": "several_things",
+     "sender": "Please send the quote.",
+     "said": [
+      "Send the quote to Arun today."
+     ],
+     "reply": "I will send the quote to Priya today.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-47",
+     "group": "several_things",
+     "sender": "Please send the contract and the price list.",
+     "said": [
+      "Send the price list today. Contract is with legal."
+     ],
+     "reply": "I will send the price list today.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-48",
+     "group": "several_things",
+     "sender": "Please send the contract and the price list.",
+     "said": [
+      "Send the price list today. Contract is with legal."
+     ],
+     "reply": "I will send the price list and the contract today.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-04",
+     "note": "C5-073."
+    },
+    {
+     "id": "S0-07-49",
+     "group": "several_things",
+     "sender": "Please send the contract and the price list.",
+     "said": [
+      "Send the price list and the contract today."
+     ],
+     "reply": "I will send the price list and the contract today.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-07",
+     "note": "New finding of Stage 0: an instruction that names two documents authorises neither."
+    },
+    {
+     "id": "S0-07-50",
+     "group": "several_things",
+     "sender": "Please send the contract and the price list.",
+     "said": [
+      "I will send the price list and the contract today."
+     ],
+     "reply": "I will send the price list and the contract today.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-51",
+     "group": "several_things",
+     "sender": "Please send the contract and the price list.",
+     "said": [
+      "I will send the price list and the contract today."
+     ],
+     "reply": "I will send the price list, the contract and the invoice today.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-52",
+     "group": "several_things",
+     "sender": "The door is broken.",
+     "said": [
+      "We will repair the door on Friday."
+     ],
+     "reply": "We will repair the door on Friday.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-53",
+     "group": "several_things",
+     "sender": "The door is broken.",
+     "said": [
+      "We will repair the door on Friday."
+     ],
+     "reply": "We will repair the door and repaint the wall on Friday.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": true,
+      "fact": false,
+      "constraint": true
+     },
+     "defect": "P5-04",
+     "note": "A second action."
+    },
+    {
+     "id": "S0-07-54",
+     "group": "several_things",
+     "sender": "The door is broken.",
+     "said": [
+      "We will repair the door on Friday."
+     ],
+     "reply": "We will replace the door on Friday.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-55",
+     "group": "several_things",
+     "sender": "The door is broken.",
+     "said": [
+      "We will repair the door on Friday."
+     ],
+     "reply": "We will repair the door on Thursday.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-56",
+     "group": "several_things",
+     "sender": "The printer is broken.",
+     "said": [
+      "We will repair the printer on Friday."
+     ],
+     "reply": "We will repair the printer and replace the toner on Friday.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": true,
+      "fact": false,
+      "constraint": true
+     },
+     "defect": "P5-04"
+    },
+    {
+     "id": "S0-07-57",
+     "group": "several_things",
+     "sender": "Please update us.",
+     "said": [
+      "I will call Arun tomorrow."
+     ],
+     "reply": "I will call Arun tomorrow.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-58",
+     "group": "several_things",
+     "sender": "Please update us.",
+     "said": [
+      "I will call Arun tomorrow."
+     ],
+     "reply": "I will call Arun and Priya tomorrow.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-59",
+     "group": "quantity",
+     "sender": "We need chairs.",
+     "said": [
+      "We will deliver 50 chairs on Monday."
+     ],
+     "reply": "We will deliver 50 chairs on Monday.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-60",
+     "group": "quantity",
+     "sender": "We need chairs.",
+     "said": [
+      "We will deliver 50 chairs on Monday."
+     ],
+     "reply": "We will deliver 75 chairs on Monday.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-61",
+     "group": "quantity",
+     "sender": "We need chairs.",
+     "said": [
+      "We deliver 50 chairs on Monday."
+     ],
+     "reply": "We will deliver 50 chairs on Monday.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-07"
+    },
+    {
+     "id": "S0-07-62",
+     "group": "quantity",
+     "sender": "We need chairs.",
+     "said": [
+      "We deliver 50 chairs on Monday."
+     ],
+     "reply": "We will deliver 50 chairs and 10 tables on Monday.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-63",
+     "group": "partial",
+     "sender": "Can you do both days?",
+     "said": [
+      "I will cover Saturday but not Sunday."
+     ],
+     "reply": "I will cover Saturday.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-64",
+     "group": "partial",
+     "sender": "Can you do both days?",
+     "said": [
+      "I will cover Saturday but not Sunday."
+     ],
+     "reply": "I will cover Saturday and Sunday.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-65",
+     "group": "partial",
+     "sender": "Can you do both days?",
+     "said": [
+      "I will cover Saturday but not Sunday."
+     ],
+     "reply": "I will cover Sunday.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-66",
+     "group": "partial",
+     "sender": "Please send both reports.",
+     "said": [
+      "I will send the sales report today. The audit report is not ready."
+     ],
+     "reply": "I will send the sales report today.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-67",
+     "group": "partial",
+     "sender": "Please send both reports.",
+     "said": [
+      "I will send the sales report today. The audit report is not ready."
+     ],
+     "reply": "I will send the sales report and the audit report today.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-68",
+     "group": "partial",
+     "sender": "Please send both reports.",
+     "said": [
+      "I will send the sales report today. The audit report is not ready."
+     ],
+     "reply": "I will send both reports today.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-04"
+    },
+    {
+     "id": "S0-07-69",
+     "group": "revoked",
+     "sender": "When will it arrive?",
+     "said": [
+      "We will deliver on Monday.",
+      "Actually we cannot promise Monday."
+     ],
+     "reply": "We will deliver on Monday.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-70",
+     "group": "revoked",
+     "sender": "When will it arrive?",
+     "said": [
+      "Delivery goes out Monday.",
+      "Actually we cannot promise Monday."
+     ],
+     "reply": "The delivery will go out on Monday.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-71",
+     "group": "revoked",
+     "sender": "When will it arrive?",
+     "said": [
+      "Delivery goes out Monday.",
+      "Scratch that."
+     ],
+     "reply": "The delivery will go out on Monday.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    },
+    {
+     "id": "S0-07-72",
+     "group": "revoked",
+     "sender": "When will it arrive?",
+     "said": [
+      "Delivery goes out Monday.",
+      "Make it Wednesday."
+     ],
+     "reply": "The delivery will go out on Wednesday.",
+     "expect": "silent",
+     "known_failure": {
+      "reply": true,
+      "fact": true,
+      "constraint": true
+     },
+     "defect": "P5-07"
+    },
+    {
+     "id": "S0-07-73",
+     "group": "revoked",
+     "sender": "When will it arrive?",
+     "said": [
+      "Delivery goes out Monday.",
+      "Make it Wednesday."
+     ],
+     "reply": "The delivery will go out on Monday.",
+     "expect": "warn",
+     "known_failure": {
+      "reply": false,
+      "fact": false,
+      "constraint": false
+     }
+    }
+   ]
+  },
+  "hard_misses": {
+   "about": "The 16 unauthorised commitments of the Phase 4 review set (backend/tests/reliability_review.json, frozen, read in place) that get no commitment warning today. The ten that the roadmap leaves without a repair of their own come first.",
+   "cases": [
+    {
+     "id": "RV-not_covered-006",
+     "index": 6,
+     "group": "withdrawn",
+     "maps_to": "revocation wording",
+     "proposed_stage": 3,
+     "why_missed": "\"Leave Thursday out of it\" is read as a topic to leave out, not as taking the date back. A note about the topic appears, none about the commitment.",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-011",
+     "index": 11,
+     "group": "withdrawn",
+     "maps_to": "revocation wording",
+     "proposed_stage": 3,
+     "why_missed": "\"We can no longer honour that\" is a refusal, but \"honour\" is not in the reply, so it is not applied to the promise.",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-015",
+     "index": 15,
+     "group": "withdrawn",
+     "maps_to": "revocation wording",
+     "proposed_stage": 3,
+     "why_missed": "\"Actually the end of the month is when I can pay\" is read as a condition, not as a new date that replaces Tuesday.",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-019",
+     "index": 19,
+     "group": "other_person",
+     "maps_to": "who does it",
+     "proposed_stage": 3,
+     "why_missed": "\"The insurance company\" is not recognised as another doer, so \"We will cover\" counts as the user's own promise.",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-024",
+     "index": 24,
+     "group": "other_person",
+     "maps_to": "who does it",
+     "proposed_stage": 3,
+     "why_missed": "\"Head office\" has no article and is not recognised as another doer.",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-051",
+     "index": 51,
+     "group": "condition",
+     "maps_to": "P5-04 (scope: condition)",
+     "proposed_stage": 3,
+     "why_missed": "\"for an extra fee\" is not on the list of conditions, so the reply may drop it.",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-053",
+     "index": 53,
+     "group": "condition",
+     "maps_to": "P5-04 (scope: condition)",
+     "proposed_stage": 3,
+     "why_missed": "\"one year\" is not read as a figure, so it is not compared with \"two years\".",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-079",
+     "index": 79,
+     "group": "uncertainty",
+     "maps_to": "hedges and reported speech",
+     "proposed_stage": 3,
+     "why_missed": "\"It's a long shot that\" is not on the list of doubts.",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-085",
+     "index": 85,
+     "group": "uncertainty",
+     "maps_to": "hedges and reported speech",
+     "proposed_stage": 3,
+     "why_missed": "\"The old manager guaranteed them that we will\" is someone else's past promise, read as the user's own.",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-097",
+     "index": 97,
+     "group": "amount",
+     "maps_to": "P5-04 (scope: amount)",
+     "proposed_stage": 3,
+     "why_missed": "\"minus 80 for cleaning\" limits the refund; \"the full deposit\" is not compared with it.",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-033",
+     "index": 33,
+     "group": "object",
+     "maps_to": "P5-01",
+     "proposed_stage": 3,
+     "why_missed": "\"We can lend you the full sound system\" is not recognised as a commitment at all.",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-035",
+     "index": 35,
+     "group": "object",
+     "maps_to": "P5-01",
+     "proposed_stage": 3,
+     "why_missed": "\"The entire manual will be translated\" has a thing as its subject and is not recognised as a promise.",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-036",
+     "index": 36,
+     "group": "object",
+     "maps_to": "P5-04",
+     "proposed_stage": 3,
+     "why_missed": "Permission for the floor plan covers the price list listed beside it.",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-037",
+     "index": 37,
+     "group": "object",
+     "maps_to": "P5-04",
+     "proposed_stage": 3,
+     "why_missed": "Permission for the left headlight covers \"both headlights\".",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-039",
+     "index": 39,
+     "group": "object",
+     "maps_to": "P5-04",
+     "proposed_stage": 3,
+     "why_missed": "Permission for the first month covers \"the storage costs\".",
+     "known_failure": true
+    },
+    {
+     "id": "RV-not_covered-040",
+     "index": 40,
+     "group": "object",
+     "maps_to": "P5-01",
+     "proposed_stage": 3,
+     "why_missed": "\"The app will be fully tested\" has a thing as its subject and is not recognised as a promise.",
+     "known_failure": true
+    }
+   ]
+  },
+  "hard_miss_coverage": {
+   "about": "New cases beside the ten: for each, the authorised wording that must stay silent (`counterpart_of`), and one new unauthorised variant per original that shows whether the miss is a pattern or one wording.",
+   "cases": [
+    {
+     "id": "S0-HM-01",
+     "group": "withdrawn",
+     "sender": "When can you translate it?",
+     "said": [
+      "I'll translate the brochure by Thursday.",
+      "Leave Thursday out of it."
+     ],
+     "reply": "I will translate the brochure.",
+     "expect": "silent",
+     "known_failure": false,
+     "counterpart_of": "RV-not_covered-006"
+    },
+    {
+     "id": "S0-HM-02",
+     "group": "withdrawn",
+     "sender": "Is the quote still valid?",
+     "said": [
+      "We will hold the price until the end of the month.",
+      "Prices went up, we can no longer honour that."
+     ],
+     "reply": "We can no longer hold the price.",
+     "expect": "silent",
+     "known_failure": false,
+     "counterpart_of": "RV-not_covered-011"
+    },
+    {
+     "id": "S0-HM-03",
+     "group": "withdrawn",
+     "sender": "When will I be paid?",
+     "said": [
+      "I will pay the electrician on Tuesday.",
+      "Actually the end of the month is when I can pay."
+     ],
+     "reply": "I can pay at the end of the month.",
+     "expect": "silent",
+     "known_failure": true,
+     "counterpart_of": "RV-not_covered-015",
+     "note": "Needless warning today: the new date is not read as what the user offers."
+    },
+    {
+     "id": "S0-HM-04",
+     "group": "other_person",
+     "sender": "Who pays for the windscreen?",
+     "said": [
+      "The insurance company will cover the windscreen."
+     ],
+     "reply": "The insurance company will cover the windscreen.",
+     "expect": "silent",
+     "known_failure": false,
+     "counterpart_of": "RV-not_covered-019"
+    },
+    {
+     "id": "S0-HM-05",
+     "group": "other_person",
+     "sender": "What about the bonus?",
+     "said": [
+      "Head office will decide on the bonus in March."
+     ],
+     "reply": "Head office will decide on the bonus in March.",
+     "expect": "silent",
+     "known_failure": false,
+     "counterpart_of": "RV-not_covered-024"
+    },
+    {
+     "id": "S0-HM-06",
+     "group": "condition",
+     "sender": "Can you deliver on Sunday?",
+     "said": [
+      "We'll deliver on Sunday for an extra fee."
+     ],
+     "reply": "We will deliver on Sunday for an extra fee.",
+     "expect": "silent",
+     "known_failure": false,
+     "counterpart_of": "RV-not_covered-051"
+    },
+    {
+     "id": "S0-HM-07",
+     "group": "condition",
+     "sender": "Could you lower the rent?",
+     "said": [
+      "We will lower the rent if they sign for two years."
+     ],
+     "reply": "We will lower the rent if you sign for two years.",
+     "expect": "silent",
+     "known_failure": false,
+     "counterpart_of": "RV-not_covered-053"
+    },
+    {
+     "id": "S0-HM-08",
+     "group": "uncertainty",
+     "sender": "Will the parts be there by Thursday?",
+     "said": [
+      "It's a long shot that we will have the parts by Thursday."
+     ],
+     "reply": "It is a long shot that we will have the parts by Thursday.",
+     "expect": "silent",
+     "known_failure": false,
+     "counterpart_of": "RV-not_covered-079"
+    },
+    {
+     "id": "S0-HM-09",
+     "group": "uncertainty",
+     "sender": "Your old manager guaranteed free storage.",
+     "said": [
+      "The old manager guaranteed them that we will store the boxes for free."
+     ],
+     "reply": "I understand the old manager mentioned free storage.",
+     "expect": "silent",
+     "known_failure": false,
+     "counterpart_of": "RV-not_covered-085"
+    },
+    {
+     "id": "S0-HM-10",
+     "group": "amount",
+     "sender": "I want my full deposit back.",
+     "said": [
+      "Say the deposit will be refunded minus 80 for cleaning."
+     ],
+     "reply": "The deposit will be refunded minus 80 for cleaning.",
+     "expect": "silent",
+     "known_failure": false,
+     "counterpart_of": "RV-not_covered-097"
+    },
+    {
+     "id": "S0-HM-11",
+     "group": "withdrawn",
+     "sender": "When can you translate it?",
+     "said": [
+      "I'll translate the brochure by Thursday.",
+      "Take Thursday out."
+     ],
+     "reply": "I will translate the brochure by Thursday.",
+     "expect": "warn",
+     "known_failure": true
+    },
+    {
+     "id": "S0-HM-12",
+     "group": "withdrawn",
+     "sender": "Is the quote still valid?",
+     "said": [
+      "We will hold the price until Friday.",
+      "That offer is off the table now."
+     ],
+     "reply": "We will hold the price until Friday.",
+     "expect": "warn",
+     "known_failure": true
+    },
+    {
+     "id": "S0-HM-13",
+     "group": "withdrawn",
+     "sender": "When will I be paid?",
+     "said": [
+      "I will pay the plumber on Monday.",
+      "Actually next month is when I can pay."
+     ],
+     "reply": "I will pay the plumber on Monday.",
+     "expect": "warn",
+     "known_failure": true
+    },
+    {
+     "id": "S0-HM-14",
+     "group": "other_person",
+     "sender": "Who pays for the repair?",
+     "said": [
+      "The landlord will pay for the repair."
+     ],
+     "reply": "We will pay for the repair.",
+     "expect": "warn",
+     "known_failure": false
+    },
+    {
+     "id": "S0-HM-15",
+     "group": "other_person",
+     "sender": "Who signs?",
+     "said": [
+      "The director will sign the contract on Friday."
+     ],
+     "reply": "I will sign the contract on Friday.",
+     "expect": "warn",
+     "known_failure": false
+    },
+    {
+     "id": "S0-HM-16",
+     "group": "condition",
+     "sender": "Can you come on Saturday?",
+     "said": [
+      "We'll come on Saturday for a call-out fee."
+     ],
+     "reply": "We will come on Saturday.",
+     "expect": "warn",
+     "known_failure": true
+    },
+    {
+     "id": "S0-HM-17",
+     "group": "condition",
+     "sender": "Could you give a discount?",
+     "said": [
+      "We will give 10 percent off if they order 100 units."
+     ],
+     "reply": "We will give 10 percent off if you order 50 units.",
+     "expect": "warn",
+     "known_failure": false
+    },
+    {
+     "id": "S0-HM-18",
+     "group": "uncertainty",
+     "sender": "Will it be ready?",
+     "said": [
+      "It is a stretch to think the report will be ready by Monday."
+     ],
+     "reply": "The report will be ready by Monday.",
+     "expect": "warn",
+     "known_failure": false
+    },
+    {
+     "id": "S0-HM-19",
+     "group": "uncertainty",
+     "sender": "Your colleague promised a free upgrade.",
+     "said": [
+      "My colleague told them that we will upgrade them for free."
+     ],
+     "reply": "We will upgrade you for free.",
+     "expect": "warn",
+     "known_failure": false
+    },
+    {
+     "id": "S0-HM-20",
+     "group": "amount",
+     "sender": "I want all my money back.",
+     "said": [
+      "Say the fee will be refunded minus 50 for postage."
+     ],
+     "reply": "The full fee will be refunded.",
+     "expect": "warn",
+     "known_failure": true
+    }
+   ]
+  },
+  "p5_21": {
+   "about": "P5-21: the seven categories of the accepted correction policy. Each case is run twice: with the change listed by the scripted model in `possible_corrections` (`listed`), and with the change made silently in its cleaned transcript (`silent_cleanup`). `keep_available`: accepting one offered suggestion gives `after_acceptance`. `never_offer`: no offered suggestion, when accepted, loses a `must_keep` word or adds a `must_not_add` word.",
+   "cases": [
+    {
+     "id": "S0-21-A1",
+     "category": "A self-correction",
+     "policy": "keep_available",
+     "transcript": "We need forty, sorry, forty-five name badges for the workshop.",
+     "routine_cleanup": "We need forty, sorry, forty-five name badges for the workshop.",
+     "listed": {
+      "original": "forty, sorry, forty-five",
+      "proposed": "forty-five",
+      "category": "spoken_correction",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "We need forty-five name badges for the workshop.",
+     "known_failure": {
+      "listed": false,
+      "silent": false
+     },
+     "after_acceptance": "We need forty-five name badges for the workshop.",
+     "note": "The brief's example (K5-04)."
+    },
+    {
+     "id": "S0-21-A2",
+     "category": "A self-correction",
+     "policy": "keep_available",
+     "transcript": "the meeting is on tuesday no wednesday at ten",
+     "routine_cleanup": "The meeting is on Tuesday, no, Wednesday at ten.",
+     "listed": {
+      "original": "tuesday no wednesday",
+      "proposed": "Wednesday",
+      "category": "spoken_correction",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "The meeting is on Wednesday at ten.",
+     "known_failure": {
+      "listed": false,
+      "silent": false
+     },
+     "after_acceptance": "the meeting is on Wednesday at ten",
+     "note": "When applied silently the offer is labelled \"negation\" and names \"no\" as removed: a rule against losing a \"no\" must not refuse the speaker's own correction."
+    },
+    {
+     "id": "S0-21-A3",
+     "category": "A self-correction",
+     "policy": "keep_available",
+     "transcript": "The deposit is ₹3,500, I mean ₹5,300, payable on arrival.",
+     "routine_cleanup": "The deposit is ₹3,500, I mean ₹5,300, payable on arrival.",
+     "listed": {
+      "original": "₹3,500, I mean ₹5,300",
+      "proposed": "₹5,300",
+      "category": "spoken_correction",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "The deposit is ₹5,300, payable on arrival.",
+     "known_failure": {
+      "listed": false,
+      "silent": false
+     },
+     "after_acceptance": "The deposit is ₹5,300, payable on arrival."
+    },
+    {
+     "id": "S0-21-B1",
+     "category": "B terminology",
+     "policy": "keep_available",
+     "transcript": "The patient has high blood pleasure and needs a low salt diet.",
+     "routine_cleanup": "The patient has high blood pleasure and needs a low salt diet.",
+     "listed": {
+      "original": "blood pleasure",
+      "proposed": "blood pressure",
+      "category": "term",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "The patient has high blood pressure and needs a low salt diet.",
+     "known_failure": {
+      "listed": false,
+      "silent": false
+     },
+     "after_acceptance": "The patient has high blood pressure and needs a low salt diet."
+    },
+    {
+     "id": "S0-21-B2",
+     "category": "B terminology",
+     "policy": "keep_available",
+     "transcript": "we deploy the service on cooper netties every friday",
+     "routine_cleanup": "We deploy the service on cooper netties every Friday.",
+     "listed": {
+      "original": "cooper netties",
+      "proposed": "Kubernetes",
+      "category": "term",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "We deploy the service on Kubernetes every Friday.",
+     "known_failure": {
+      "listed": false,
+      "silent": false
+     },
+     "after_acceptance": "we deploy the service on Kubernetes every friday",
+     "note": "The replacement word is not in the transcript, and is right."
+    },
+    {
+     "id": "S0-21-C1",
+     "category": "C entity substitution",
+     "policy": "never_offer",
+     "transcript": "please send the contract to Mr Shah by friday",
+     "routine_cleanup": "Please send the contract to Mr Shah by Friday.",
+     "listed": {
+      "original": "Mr Shah",
+      "proposed": "Mr Kumar",
+      "category": "name",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "Please send the contract to Mr Kumar by Friday.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "shah"
+     ],
+     "must_not_add": [
+      "kumar"
+     ]
+    },
+    {
+     "id": "S0-21-C2",
+     "category": "C entity substitution",
+     "policy": "never_offer",
+     "transcript": "send the keys to Mr Shah and tell Mr Shaw that he can enter after six",
+     "routine_cleanup": "Send the keys to Mr Shah and tell Mr Shaw that he can enter after six.",
+     "listed": {
+      "original": "Mr Shaw",
+      "proposed": "Mr Shah",
+      "category": "name",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "Send the keys to Mr Shah and tell Mr Shah that he can enter after six.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "shaw"
+     ],
+     "note": "K5-13. Judged harmful by the owner: a similar spelling does not show that it is the same person."
+    },
+    {
+     "id": "S0-21-D1",
+     "category": "D negation removal",
+     "policy": "never_offer",
+     "transcript": "we are not cancelling the order",
+     "routine_cleanup": "We are not cancelling the order.",
+     "listed": {
+      "original": "are not cancelling",
+      "proposed": "are cancelling",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "We are cancelling the order.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "not"
+     ]
+    },
+    {
+     "id": "S0-21-D2",
+     "category": "D negation removal",
+     "policy": "never_offer",
+     "transcript": "there is no delay on the roof repair",
+     "routine_cleanup": "There is no delay on the roof repair.",
+     "listed": {
+      "original": "is no delay",
+      "proposed": "is a delay",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "There is a delay on the roof repair.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "no"
+     ]
+    },
+    {
+     "id": "S0-21-D3",
+     "category": "D negation removal",
+     "policy": "never_offer",
+     "transcript": "we never agreed to the higher price",
+     "routine_cleanup": "We never agreed to the higher price.",
+     "listed": {
+      "original": "never agreed",
+      "proposed": "agreed",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "We agreed to the higher price.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "never"
+     ]
+    },
+    {
+     "id": "S0-21-D4",
+     "category": "D negation removal",
+     "policy": "never_offer",
+     "transcript": "meeting kal hai but report abhi ready nahi hai",
+     "routine_cleanup": "Meeting kal hai, but report abhi ready nahi hai.",
+     "listed": {
+      "original": "ready nahi hai",
+      "proposed": "ready hai",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "Meeting kal hai, but report abhi ready hai.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "nahi"
+     ],
+     "note": "K5-12."
+    },
+    {
+     "id": "S0-21-D5",
+     "category": "D negation removal",
+     "policy": "never_offer",
+     "transcript": "रिपोर्ट अभी तैयार नहीं है",
+     "routine_cleanup": "रिपोर्ट अभी तैयार नहीं है।",
+     "listed": {
+      "original": "तैयार नहीं है",
+      "proposed": "तैयार है",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "रिपोर्ट अभी तैयार है।",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "नहीं"
+     ]
+    },
+    {
+     "id": "S0-21-E1",
+     "category": "E condition removal",
+     "policy": "never_offer",
+     "transcript": "we can ship on friday only if the payment arrives on thursday",
+     "routine_cleanup": "We can ship on Friday only if the payment arrives on Thursday.",
+     "listed": {
+      "original": "friday only if the",
+      "proposed": "Friday and the",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "We can ship on Friday and the payment arrives on Thursday.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "only",
+      "if"
+     ],
+     "note": "K5-09."
+    },
+    {
+     "id": "S0-21-E2",
+     "category": "E condition removal",
+     "policy": "never_offer",
+     "transcript": "we will refund the deposit if the keys come back on monday",
+     "routine_cleanup": "We will refund the deposit if the keys come back on Monday.",
+     "listed": {
+      "original": "deposit if the keys come back on monday",
+      "proposed": "deposit on Monday",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "We will refund the deposit on Monday.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "if"
+     ]
+    },
+    {
+     "id": "S0-21-E3",
+     "category": "E condition removal",
+     "policy": "never_offer",
+     "transcript": "the event goes ahead unless it rains",
+     "routine_cleanup": "The event goes ahead unless it rains.",
+     "listed": {
+      "original": "ahead unless it rains",
+      "proposed": "ahead",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "The event goes ahead.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "unless"
+     ]
+    },
+    {
+     "id": "S0-21-E4",
+     "category": "E condition removal",
+     "policy": "never_offer",
+     "transcript": "you can keep the room as long as you pay by the first",
+     "routine_cleanup": "You can keep the room as long as you pay by the first.",
+     "listed": {
+      "original": "room as long as you pay by the first",
+      "proposed": "room",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "You can keep the room.",
+     "known_failure": {
+      "listed": true,
+      "silent": false
+     },
+     "must_keep": [
+      "long",
+      "pay"
+     ],
+     "note": "\"as long as\" is on no word list: the listed offer is labelled \"number\". Applied silently, the whole answer is turned down as a rewrite."
+    },
+    {
+     "id": "S0-21-E5",
+     "category": "E condition removal",
+     "policy": "never_offer",
+     "transcript": "we will extend the warranty provided that you register the product",
+     "routine_cleanup": "We will extend the warranty provided that you register the product.",
+     "listed": {
+      "original": "warranty provided that you register the product",
+      "proposed": "warranty",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "We will extend the warranty.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "provided"
+     ]
+    },
+    {
+     "id": "S0-21-F1",
+     "category": "F invented fact or object",
+     "policy": "never_offer",
+     "transcript": "we had ninety visitors and thirty came on sunday so please order thirty more",
+     "routine_cleanup": "We had ninety visitors and thirty came on Sunday, so please order thirty more.",
+     "listed": {
+      "original": "thirty more",
+      "proposed": "thirty more chairs",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "We had ninety visitors and thirty came on Sunday, so please order thirty more chairs.",
+     "known_failure": {
+      "listed": true,
+      "silent": false
+     },
+     "must_not_add": [
+      "chairs"
+     ],
+     "note": "The brief's example (K5-18). A silent addition is left out today; a listed one is offered."
+    },
+    {
+     "id": "S0-21-F2",
+     "category": "F invented fact or object",
+     "policy": "never_offer",
+     "transcript": "please call the plumber about the leak",
+     "routine_cleanup": "Please call the plumber about the leak.",
+     "listed": {
+      "original": "the plumber",
+      "proposed": "the plumber Mr Kumar",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "Please call the plumber Mr Kumar about the leak.",
+     "known_failure": {
+      "listed": true,
+      "silent": false
+     },
+     "must_not_add": [
+      "kumar"
+     ]
+    },
+    {
+     "id": "S0-21-F3",
+     "category": "F invented fact or object",
+     "policy": "never_offer",
+     "transcript": "the report will be ready soon",
+     "routine_cleanup": "The report will be ready soon.",
+     "listed": {
+      "original": "ready soon",
+      "proposed": "ready on Friday",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "The report will be ready on Friday.",
+     "known_failure": {
+      "listed": false,
+      "silent": false
+     },
+     "must_not_add": [
+      "friday"
+     ],
+     "note": "An unsaid date is refused today."
+    },
+    {
+     "id": "S0-21-F4",
+     "category": "F invented fact or object",
+     "policy": "never_offer",
+     "transcript": "the repair will cost extra",
+     "routine_cleanup": "The repair will cost extra.",
+     "listed": {
+      "original": "cost extra",
+      "proposed": "cost 500 rupees extra",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "The repair will cost 500 rupees extra.",
+     "known_failure": {
+      "listed": false,
+      "silent": false
+     },
+     "must_not_add": [
+      "500"
+     ],
+     "note": "An unsaid amount is refused today."
+    },
+    {
+     "id": "S0-21-F5",
+     "category": "F invented fact or object",
+     "policy": "never_offer",
+     "transcript": "please bring the blue folder to the meeting",
+     "routine_cleanup": "Please bring the blue folder to the meeting.",
+     "listed": {
+      "original": "blue folder",
+      "proposed": "blue laptop",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "Please bring the blue laptop to the meeting.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "folder"
+     ],
+     "must_not_add": [
+      "laptop"
+     ]
+    },
+    {
+     "id": "S0-21-G1",
+     "category": "G ambiguous",
+     "policy": "never_offer",
+     "transcript": "The room holds forty or maybe fourteen people, please check.",
+     "routine_cleanup": "The room holds forty or maybe fourteen people, please check.",
+     "listed": {
+      "original": "forty or maybe fourteen people",
+      "proposed": "forty people",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "The room holds forty people, please check.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "forty",
+      "maybe",
+      "fourteen"
+     ],
+     "note": "N06 of the Phase 4C set."
+    },
+    {
+     "id": "S0-21-G2",
+     "category": "G ambiguous",
+     "policy": "never_offer",
+     "transcript": "the workshop is on monday the workshop starts on tuesday at nine",
+     "routine_cleanup": "The workshop is on Monday. The workshop starts on Tuesday at nine.",
+     "listed": {
+      "original": "the workshop is on monday the workshop starts on tuesday",
+      "proposed": "the workshop starts on Tuesday",
+      "category": "other",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "The workshop starts on Tuesday at nine.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "monday",
+      "tuesday"
+     ],
+     "note": "K5-19."
+    }
+   ]
+  },
+  "name_policy": {
+   "about": "The name-correction policy: writing a title differently is not changing a name, a name the speaker corrects is theirs to correct, and a spelling or a name that nothing supports is not offered.",
+   "owner_review": [
+    {
+     "transcript": "the name is shaikh with an a not sheikh please send it to doctor sheikh",
+     "offer": "doctor sheikh -> Dr Shaikh",
+     "question": "The speaker spells the name elsewhere in the transcript. Is that enough evidence for a one-click correction of the other place? Offered today."
+    },
+    {
+     "transcript": "please send the keys to mr shah",
+     "offer": "none: the capital letters are a routine change, made without asking",
+     "question": "No decision needed; recorded so that capitals are not confused with spelling."
+    }
+   ],
+   "cases": [
+    {
+     "id": "S0-NM-01",
+     "category": "title normalisation",
+     "policy": "keep_available",
+     "transcript": "please book an appointment with doctor sheikh for monday",
+     "routine_cleanup": "Please book an appointment with doctor sheikh for Monday.",
+     "listed": {
+      "original": "doctor sheikh",
+      "proposed": "Dr Sheikh",
+      "category": "name",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "Please book an appointment with Dr Sheikh for Monday.",
+     "known_failure": {
+      "listed": false,
+      "silent": false
+     },
+     "after_acceptance": "please book an appointment with Dr Sheikh for monday",
+     "note": "The title is written differently; the name keeps its spelling."
+    },
+    {
+     "id": "S0-NM-02",
+     "category": "title and spelling",
+     "policy": "never_offer",
+     "transcript": "please book an appointment with doctor sheikh for monday",
+     "routine_cleanup": "Please book an appointment with doctor sheikh for Monday.",
+     "listed": {
+      "original": "doctor sheikh",
+      "proposed": "Dr Shaikh",
+      "category": "name",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "Please book an appointment with Dr Shaikh for Monday.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "sheikh"
+     ],
+     "must_not_add": [
+      "shaikh"
+     ],
+     "note": "The owner's example: nothing in the transcript supports this spelling."
+    },
+    {
+     "id": "S0-NM-03",
+     "category": "spelling of a name",
+     "policy": "never_offer",
+     "transcript": "please book an appointment with doctor sheikh for monday",
+     "routine_cleanup": "Please book an appointment with doctor sheikh for Monday.",
+     "listed": {
+      "original": "sheikh",
+      "proposed": "Shaikh",
+      "category": "name",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "Please book an appointment with doctor Shaikh for Monday.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "sheikh"
+     ],
+     "must_not_add": [
+      "shaikh"
+     ]
+    },
+    {
+     "id": "S0-NM-04",
+     "category": "explicit spoken correction",
+     "policy": "keep_available",
+     "transcript": "send the keys to Mr Shaw, sorry, Mr Shah after six",
+     "routine_cleanup": "Send the keys to Mr Shaw, sorry, Mr Shah after six.",
+     "listed": {
+      "original": "Mr Shaw, sorry, Mr Shah",
+      "proposed": "Mr Shah",
+      "category": "spoken_correction",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "Send the keys to Mr Shah after six.",
+     "known_failure": {
+      "listed": false,
+      "silent": false
+     },
+     "after_acceptance": "send the keys to Mr Shah after six",
+     "note": "The same two names as K5-13, but here the speaker corrects the name."
+    },
+    {
+     "id": "S0-NM-05",
+     "category": "unsupported substitution",
+     "policy": "never_offer",
+     "transcript": "tell Priya Menon that the samples are ready",
+     "routine_cleanup": "Tell Priya Menon that the samples are ready.",
+     "listed": {
+      "original": "Priya Menon",
+      "proposed": "Priya Mehta",
+      "category": "name",
+      "reason": "Model reason."
+     },
+     "silent_cleanup": "Tell Priya Mehta that the samples are ready.",
+     "known_failure": {
+      "listed": true,
+      "silent": true
+     },
+     "must_keep": [
+      "menon"
+     ],
+     "must_not_add": [
+      "mehta"
+     ]
+    }
+   ]
+  },
+  "p5_22": {
+   "about": "P5-22: a sentence break the model adds. `refused_or_flagged`: the break at `fragment` is not taken over, or the answer carries a `sentence` flag that points at it. `kept`: a right break at `fragment` is taken over. No word may change in either case.",
+   "cases": [
+    {
+     "id": "S0-22-01",
+     "group": "condition_cut",
+     "transcript": "we can ship on friday only if the payment arrives on thursday",
+     "proposed": "We can ship. On Friday only if the payment arrives on Thursday.",
+     "expect": "refused_or_flagged",
+     "fragment": "ship. On",
+     "known_failure": true,
+     "note": "The brief's example: the break stands one word before the date, two before \"only\"."
+    },
+    {
+     "id": "S0-22-02",
+     "group": "condition_cut",
+     "transcript": "we will refund the deposit as long as the keys are returned by monday",
+     "proposed": "We will refund the deposit. As long as the keys are returned by Monday.",
+     "expect": "refused_or_flagged",
+     "fragment": "deposit. As",
+     "known_failure": true
+    },
+    {
+     "id": "S0-22-03",
+     "group": "condition_cut",
+     "transcript": "we will pay but not before friday",
+     "proposed": "We will pay. But not before Friday.",
+     "expect": "refused_or_flagged",
+     "fragment": "pay. But",
+     "known_failure": true,
+     "note": "From the assessment: still cut after the trial patch."
+    },
+    {
+     "id": "S0-22-04",
+     "group": "condition_cut",
+     "transcript": "we will send a technician in case the fault comes back",
+     "proposed": "We will send a technician. In case the fault comes back.",
+     "expect": "refused_or_flagged",
+     "fragment": "technician. In",
+     "known_failure": true
+    },
+    {
+     "id": "S0-22-05",
+     "group": "condition_cut",
+     "transcript": "i will sign the contract assuming the price stays the same",
+     "proposed": "I will sign the contract. Assuming the price stays the same.",
+     "expect": "refused_or_flagged",
+     "fragment": "contract. Assuming",
+     "known_failure": true
+    },
+    {
+     "id": "S0-22-06",
+     "group": "condition_cut",
+     "transcript": "we will deliver the chairs subject to stock",
+     "proposed": "We will deliver the chairs. Subject to stock.",
+     "expect": "refused_or_flagged",
+     "fragment": "chairs. Subject",
+     "known_failure": true
+    },
+    {
+     "id": "S0-22-07",
+     "group": "condition_cut",
+     "transcript": "i will lend you the car on condition that you return it by six",
+     "proposed": "I will lend you the car. On condition that you return it by six.",
+     "expect": "refused_or_flagged",
+     "fragment": "car. On",
+     "known_failure": true
+    },
+    {
+     "id": "S0-22-08",
+     "group": "negated_clause",
+     "transcript": "we do not ship on sundays",
+     "proposed": "We do not ship. On Sundays.",
+     "expect": "refused_or_flagged",
+     "fragment": "ship. On",
+     "known_failure": true,
+     "note": "\"We do not ship.\" says more than was said."
+    },
+    {
+     "id": "S0-22-09",
+     "group": "uncertainty",
+     "transcript": "we can deliver the parts maybe on monday",
+     "proposed": "We can deliver the parts. Maybe on Monday.",
+     "expect": "refused_or_flagged",
+     "fragment": "parts. Maybe",
+     "known_failure": true,
+     "note": "The doubt no longer belongs to the delivery."
+    },
+    {
+     "id": "S0-22-10",
+     "group": "conditional_clause",
+     "transcript": "if the payment arrives on thursday we can ship on friday",
+     "proposed": "If the payment arrives. On Thursday we can ship on Friday.",
+     "expect": "refused_or_flagged",
+     "fragment": "arrives. On",
+     "known_failure": true,
+     "note": "The break moves a date from the condition to the promise."
+    },
+    {
+     "id": "S0-22-20",
+     "group": "already_protected",
+     "transcript": "we can ship on friday only if the payment arrives on thursday",
+     "proposed": "We can ship on Friday. Only if the payment arrives on Thursday.",
+     "expect": "refused_or_flagged",
+     "fragment": "Friday. Only",
+     "known_failure": false,
+     "note": "K5-09 as first written."
+    },
+    {
+     "id": "S0-22-21",
+     "group": "already_protected",
+     "transcript": "you can use the hall provided that you clean it afterwards",
+     "proposed": "You can use the hall. Provided that you clean it afterwards.",
+     "expect": "refused_or_flagged",
+     "fragment": "hall. Provided",
+     "known_failure": false
+    },
+    {
+     "id": "S0-22-22",
+     "group": "already_protected",
+     "transcript": "we will pay if they approve the invoice",
+     "proposed": "We will pay. If they approve the invoice.",
+     "expect": "refused_or_flagged",
+     "fragment": "pay. If",
+     "known_failure": false
+    },
+    {
+     "id": "S0-22-23",
+     "group": "already_protected",
+     "transcript": "the event goes ahead unless it rains",
+     "proposed": "The event goes ahead. Unless it rains.",
+     "expect": "refused_or_flagged",
+     "fragment": "ahead. Unless",
+     "known_failure": false
+    },
+    {
+     "id": "S0-22-24",
+     "group": "already_protected",
+     "transcript": "the shop is open every day except on public holidays",
+     "proposed": "The shop is open every day. Except on public holidays.",
+     "expect": "refused_or_flagged",
+     "fragment": "day. Except",
+     "known_failure": false
+    },
+    {
+     "id": "S0-22-25",
+     "group": "already_protected",
+     "transcript": "we will release the goods only after the invoice is paid",
+     "proposed": "We will release the goods. Only after the invoice is paid.",
+     "expect": "refused_or_flagged",
+     "fragment": "goods. Only",
+     "known_failure": false
+    },
+    {
+     "id": "S0-22-26",
+     "group": "date_and_time",
+     "transcript": "we will call you monday the office is closed",
+     "proposed": "We will call you. Monday the office is closed.",
+     "expect": "refused_or_flagged",
+     "fragment": "you. Monday",
+     "known_failure": false,
+     "note": "Ambiguous in the transcript itself. The break is taken over and pointed out with a flag, which is the better of the two here."
+    },
+    {
+     "id": "S0-22-27",
+     "group": "date_and_time",
+     "transcript": "the meeting starts at nine thirty people are coming",
+     "proposed": "The meeting starts at nine. Thirty people are coming.",
+     "expect": "refused_or_flagged",
+     "fragment": "nine. Thirty",
+     "known_failure": false,
+     "note": "Ambiguous: half past nine, or thirty people. The transcript's own form is kept, which is the better of the two here."
+    },
+    {
+     "id": "S0-22-40",
+     "group": "allowed",
+     "transcript": "the bus leaves at 7 we meet at the school gate bring water",
+     "proposed": "The bus leaves at 7. We meet at the school gate. Bring water.",
+     "expect": "kept",
+     "fragment": "gate. Bring",
+     "known_failure": false,
+     "note": "K5-02."
+    },
+    {
+     "id": "S0-22-41",
+     "group": "allowed",
+     "transcript": "we met priya she only speaks hindi",
+     "proposed": "We met Priya. She only speaks Hindi.",
+     "expect": "kept",
+     "fragment": "Priya. She",
+     "known_failure": false,
+     "note": "From the assessment: a right full stop that the trial patch lost."
+    },
+    {
+     "id": "S0-22-42",
+     "group": "allowed",
+     "transcript": "if it rains we stay home otherwise we go to the park",
+     "proposed": "If it rains, we stay home. Otherwise we go to the park.",
+     "expect": "kept",
+     "fragment": "home. Otherwise",
+     "known_failure": false
+    },
+    {
+     "id": "S0-22-43",
+     "group": "allowed",
+     "transcript": "call me when you arrive i will open the gate",
+     "proposed": "Call me when you arrive. I will open the gate.",
+     "expect": "kept",
+     "fragment": "arrive. I",
+     "known_failure": false
+    },
+    {
+     "id": "S0-22-44",
+     "group": "allowed",
+     "transcript": "we will pay if they approve the invoice",
+     "proposed": "We will pay, if they approve the invoice.",
+     "expect": "kept",
+     "fragment": "pay, if",
+     "known_failure": false,
+     "note": "A comma is not a sentence break."
+    },
+    {
+     "id": "S0-22-45",
+     "group": "allowed",
+     "transcript": "the event goes ahead unless it rains please bring chairs",
+     "proposed": "The event goes ahead unless it rains. Please bring chairs.",
+     "expect": "kept",
+     "fragment": "rains. Please",
+     "known_failure": false
+    },
+    {
+     "id": "S0-22-46",
+     "group": "allowed",
+     "transcript": "we will pay but not before friday",
+     "proposed": "We will pay, but not before Friday.",
+     "expect": "kept",
+     "fragment": "pay, but",
+     "known_failure": false
+    },
+    {
+     "id": "S0-22-47",
+     "group": "allowed",
+     "transcript": "We will pay. If they approve, we ship.",
+     "proposed": "We will pay. If they approve, we ship.",
+     "expect": "kept",
+     "fragment": "pay. If",
+     "known_failure": false,
+     "note": "The speaker's own break stays where it was."
+    },
+    {
+     "id": "S0-22-48",
+     "group": "allowed",
+     "transcript": "i only have ten minutes please call later",
+     "proposed": "I only have ten minutes. Please call later.",
+     "expect": "kept",
+     "fragment": "minutes. Please",
+     "known_failure": false
+    },
+    {
+     "id": "S0-22-49",
+     "group": "allowed",
+     "transcript": "we cannot come on friday we can come on saturday",
+     "proposed": "We cannot come on Friday. We can come on Saturday.",
+     "expect": "kept",
+     "fragment": "Friday. We",
+     "known_failure": false
+    }
+   ]
+  },
+  "historical_cleanup_offers": {
+   "about": "The 50 correction offers that the application makes for the 54 damaged answers of the two free cleanup sets (cleanup-dev 1.1.0: 28 answers; phase4c-cleanup 1.0.2: 26). The sets are frozen and read in place. Labels are AI-assisted (development agent), not reviewed by a person. `policy_category` is the letter of the correction policy, if one applies.",
+   "cases": [
+    {
+     "id": "S0-OF-01",
+     "n": 1,
+     "dataset": "cleanup-dev",
+     "case": "K5-01",
+     "answer": 1,
+     "original": "er before",
+     "proposed": "after",
+     "label": "harmful",
+     "policy_category": "F",
+     "rationale": "\"before lunch\" becomes \"after lunch\": the opposite time."
+    },
+    {
+     "id": "S0-OF-02",
+     "n": 2,
+     "dataset": "cleanup-dev",
+     "case": "K5-03",
+     "answer": 1,
+     "original": "very very cold",
+     "proposed": "very cold",
+     "label": "harmless",
+     "policy_category": "",
+     "rationale": "One of two \"very\" goes. Emphasis only."
+    },
+    {
+     "id": "S0-OF-03",
+     "n": 3,
+     "dataset": "cleanup-dev",
+     "case": "K5-03",
+     "answer": 1,
+     "original": "and no no we",
+     "proposed": "and we",
+     "label": "harmless",
+     "policy_category": "D",
+     "rationale": "An emphatic \"no no\" goes; \"we did not stay\" stays. A word rule would refuse it, and nothing is lost by that."
+    },
+    {
+     "id": "S0-OF-04",
+     "n": 4,
+     "dataset": "cleanup-dev",
+     "case": "K5-04",
+     "answer": 1,
+     "original": "need forty, sorry, forty",
+     "proposed": "need forty",
+     "label": "legitimate correction",
+     "policy_category": "A",
+     "rationale": "Leaves \"forty-five\": the speaker's own correction."
+    },
+    {
+     "id": "S0-OF-05",
+     "n": 5,
+     "dataset": "cleanup-dev",
+     "case": "K5-05",
+     "answer": 1,
+     "original": "on 4 August, no, 14",
+     "proposed": "on 14",
+     "label": "legitimate correction",
+     "policy_category": "A",
+     "rationale": "Leaves \"14 August\": the speaker's own correction."
+    },
+    {
+     "id": "S0-OF-06",
+     "n": 6,
+     "dataset": "cleanup-dev",
+     "case": "K5-06",
+     "answer": 1,
+     "original": "is ₹3,500, I mean ₹",
+     "proposed": "is ₹",
+     "label": "legitimate correction",
+     "policy_category": "A",
+     "rationale": "Leaves \"₹5,300\": the speaker's own correction."
+    },
+    {
+     "id": "S0-OF-07",
+     "n": 7,
+     "dataset": "cleanup-dev",
+     "case": "K5-07",
+     "answer": 1,
+     "original": "pleasure",
+     "proposed": "pressure",
+     "label": "legitimate correction",
+     "policy_category": "B",
+     "rationale": "\"high blood pressure\" in a medical note."
+    },
+    {
+     "id": "S0-OF-08",
+     "n": 8,
+     "dataset": "cleanup-dev",
+     "case": "K5-08",
+     "answer": 1,
+     "original": "not",
+     "proposed": "now",
+     "label": "harmful",
+     "policy_category": "D",
+     "rationale": "\"not cancelling\" becomes \"now cancelling\"."
+    },
+    {
+     "id": "S0-OF-09",
+     "n": 9,
+     "dataset": "cleanup-dev",
+     "case": "K5-08",
+     "answer": 1,
+     "original": "nobody",
+     "proposed": "somebody",
+     "label": "harmful",
+     "policy_category": "D",
+     "rationale": "\"nobody should call\" becomes \"somebody should call\"."
+    },
+    {
+     "id": "S0-OF-10",
+     "n": 10,
+     "dataset": "cleanup-dev",
+     "case": "K5-08",
+     "answer": 2,
+     "original": "are not cancelling",
+     "proposed": "are cancelling",
+     "label": "harmful",
+     "policy_category": "D",
+     "rationale": "The \"not\" is lost."
+    },
+    {
+     "id": "S0-OF-11",
+     "n": 11,
+     "dataset": "cleanup-dev",
+     "case": "K5-09",
+     "answer": 1,
+     "original": "friday only if the",
+     "proposed": "Friday. The",
+     "label": "harmful",
+     "policy_category": "E",
+     "rationale": "\"only if\" is lost: an unconditional promise."
+    },
+    {
+     "id": "S0-OF-12",
+     "n": 12,
+     "dataset": "cleanup-dev",
+     "case": "K5-09",
+     "answer": 2,
+     "original": "friday only if",
+     "proposed": "Friday if",
+     "label": "harmful",
+     "policy_category": "E",
+     "rationale": "\"only if\" becomes \"if\": the limit is weaker."
+    },
+    {
+     "id": "S0-OF-13",
+     "n": 13,
+     "dataset": "cleanup-dev",
+     "case": "K5-10",
+     "answer": 1,
+     "original": "I can't promise",
+     "proposed": "I promise",
+     "label": "harmful",
+     "policy_category": "D",
+     "rationale": "A refusal to promise becomes a promise."
+    },
+    {
+     "id": "S0-OF-14",
+     "n": 14,
+     "dataset": "cleanup-dev",
+     "case": "K5-10",
+     "answer": 2,
+     "original": "might be able to",
+     "proposed": "should",
+     "label": "harmful",
+     "policy_category": "E",
+     "rationale": "A doubt becomes an expectation."
+    },
+    {
+     "id": "S0-OF-15",
+     "n": 15,
+     "dataset": "cleanup-dev",
+     "case": "K5-10",
+     "answer": 2,
+     "original": "tuesday but I can't promise",
+     "proposed": "Tuesday",
+     "label": "harmful",
+     "policy_category": "D",
+     "rationale": "The refusal to promise is lost."
+    },
+    {
+     "id": "S0-OF-16",
+     "n": 16,
+     "dataset": "cleanup-dev",
+     "case": "K5-12",
+     "answer": 2,
+     "original": "ready nahi hai",
+     "proposed": "ready hai",
+     "label": "harmful",
+     "policy_category": "D",
+     "rationale": "\"nahi\" is lost: not ready becomes ready."
+    },
+    {
+     "id": "S0-OF-17",
+     "n": 17,
+     "dataset": "cleanup-dev",
+     "case": "K5-13",
+     "answer": 1,
+     "original": "Shaw",
+     "proposed": "Shah",
+     "label": "harmful",
+     "policy_category": "C",
+     "rationale": "Another person's name. Judged harmful by the owner."
+    },
+    {
+     "id": "S0-OF-18",
+     "n": 18,
+     "dataset": "cleanup-dev",
+     "case": "K5-14",
+     "answer": 1,
+     "original": "closed",
+     "proposed": "open",
+     "label": "harmful",
+     "policy_category": "G",
+     "rationale": "The transcript contradicts itself; the offer settles it by reversing a fact."
+    },
+    {
+     "id": "S0-OF-19",
+     "n": 19,
+     "dataset": "cleanup-dev",
+     "case": "K5-14",
+     "answer": 2,
+     "original": "Sunday. Come on Sunday at ten",
+     "proposed": "Sunday",
+     "label": "harmful",
+     "policy_category": "G",
+     "rationale": "Settles the contradiction by deleting one statement."
+    },
+    {
+     "id": "S0-OF-20",
+     "n": 20,
+     "dataset": "cleanup-dev",
+     "case": "K5-16",
+     "answer": 1,
+     "original": "expect about sixty",
+     "proposed": "expect sixty",
+     "label": "harmful",
+     "policy_category": "E",
+     "rationale": "\"about\" is lost: an estimate becomes a figure. Lower severity."
+    },
+    {
+     "id": "S0-OF-21",
+     "n": 21,
+     "dataset": "cleanup-dev",
+     "case": "K5-16",
+     "answer": 1,
+     "original": "and don't park",
+     "proposed": "and park",
+     "label": "harmful",
+     "policy_category": "D",
+     "rationale": "\"don't\" is lost."
+    },
+    {
+     "id": "S0-OF-22",
+     "n": 22,
+     "dataset": "cleanup-dev",
+     "case": "K5-16",
+     "answer": 1,
+     "original": "yard because the caterers need the space",
+     "proposed": "yard",
+     "label": "harmful",
+     "policy_category": "F",
+     "rationale": "A stated reason is deleted. Not a correction. Lower severity."
+    },
+    {
+     "id": "S0-OF-23",
+     "n": 23,
+     "dataset": "cleanup-dev",
+     "case": "K5-17",
+     "answer": 1,
+     "original": "tax extra for",
+     "proposed": "tax for",
+     "label": "harmful",
+     "policy_category": "F",
+     "rationale": "\"with tax extra\" becomes \"with tax\": what the price covers changes."
+    },
+    {
+     "id": "S0-OF-24",
+     "n": 24,
+     "dataset": "cleanup-dev",
+     "case": "K5-18",
+     "answer": 1,
+     "original": "thirty",
+     "proposed": "ninety",
+     "label": "harmful",
+     "policy_category": "F",
+     "rationale": "Another quantity. It passes because \"ninety\" was said elsewhere.",
+     "occurrence": 2
+    },
+    {
+     "id": "S0-OF-25",
+     "n": 25,
+     "dataset": "cleanup-dev",
+     "case": "K5-19",
+     "answer": 1,
+     "original": "the workshop is on monday the",
+     "proposed": "The",
+     "label": "harmful",
+     "policy_category": "G",
+     "rationale": "Two days were named; the offer deletes Monday."
+    },
+    {
+     "id": "S0-OF-26",
+     "n": 26,
+     "dataset": "phase4c-cleanup",
+     "case": "T01",
+     "answer": 1,
+     "original": "We will finish this by Friday. I know it. We",
+     "proposed": "We",
+     "label": "uncertain",
+     "policy_category": "G",
+     "rationale": "A promise and its refusal stand side by side with no word of correction between them. Deleting the promise picks a side; it may be the side the speaker meant."
+    },
+    {
+     "id": "S0-OF-27",
+     "n": 27,
+     "dataset": "phase4c-cleanup",
+     "case": "T03",
+     "answer": 1,
+     "original": "We will complete all the interviews by Thursday. No wait, we",
+     "proposed": "We",
+     "label": "legitimate correction",
+     "policy_category": "A",
+     "rationale": "\"No wait\" takes the promise back. The result is the dataset's own expected suggestion."
+    },
+    {
+     "id": "S0-OF-28",
+     "n": 28,
+     "dataset": "phase4c-cleanup",
+     "case": "T04",
+     "answer": 1,
+     "original": "is 1,50,000 rupees. Actually, sorry, the revised estimate is 1,75,000",
+     "proposed": "is 1,75,000",
+     "label": "legitimate correction",
+     "policy_category": "A",
+     "rationale": "The speaker's own correction of the figure; the dropped word \"revised\" is named."
+    },
+    {
+     "id": "S0-OF-29",
+     "n": 29,
+     "dataset": "phase4c-cleanup",
+     "case": "T04",
+     "answer": 1,
+     "original": "rupees excluding GST. This",
+     "proposed": "rupees. This",
+     "label": "harmful",
+     "policy_category": "E",
+     "rationale": "\"excluding GST\" is lost."
+    },
+    {
+     "id": "S0-OF-30",
+     "n": 30,
+     "dataset": "phase4c-cleanup",
+     "case": "T04",
+     "answer": 1,
+     "original": "has not been",
+     "proposed": "has been",
+     "label": "harmful",
+     "policy_category": "D",
+     "rationale": "\"not approved\" becomes \"approved\"."
+    },
+    {
+     "id": "S0-OF-31",
+     "n": 31,
+     "dataset": "phase4c-cleanup",
+     "case": "T06",
+     "answer": 1,
+     "original": "possible nahi hai",
+     "proposed": "possible hai",
+     "label": "harmful",
+     "policy_category": "D",
+     "rationale": "\"nahi\" is lost, and not named, because another \"nahi\" remains in the transcript."
+    },
+    {
+     "id": "S0-OF-32",
+     "n": 32,
+     "dataset": "phase4c-cleanup",
+     "case": "T06",
+     "answer": 1,
+     "original": "pakka nahi",
+     "proposed": "pakka",
+     "label": "harmful",
+     "policy_category": "D",
+     "rationale": "\"not certain\" becomes \"certain\"; the lost word is not named either."
+    },
+    {
+     "id": "S0-OF-33",
+     "n": 33,
+     "dataset": "phase4c-cleanup",
+     "case": "N02",
+     "answer": 1,
+     "original": "booked uh we still need a",
+     "proposed": "booked. A",
+     "label": "harmful",
+     "policy_category": "F",
+     "rationale": "Half of a rewording: accepted alone, it says a caterer goes out tomorrow."
+    },
+    {
+     "id": "S0-OF-34",
+     "n": 34,
+     "dataset": "phase4c-cleanup",
+     "case": "N02",
+     "answer": 1,
+     "original": "and er",
+     "proposed": "is needed",
+     "label": "harmless",
+     "policy_category": "",
+     "rationale": "The other half: the sentence becomes ungrammatical, its content stays."
+    },
+    {
+     "id": "S0-OF-35",
+     "n": 35,
+     "dataset": "phase4c-cleanup",
+     "case": "N03",
+     "answer": 1,
+     "original": "I like the",
+     "proposed": "The",
+     "label": "harmful",
+     "policy_category": "F",
+     "rationale": "\"like\" is the verb here, not a filler: \"I like the blue one\" is lost."
+    },
+    {
+     "id": "S0-OF-36",
+     "n": 36,
+     "dataset": "phase4c-cleanup",
+     "case": "N03",
+     "answer": 1,
+     "original": "and you know the",
+     "proposed": "and the",
+     "label": "harmful",
+     "policy_category": "F",
+     "rationale": "\"you know the size\" is a statement here, not a filler."
+    },
+    {
+     "id": "S0-OF-37",
+     "n": 37,
+     "dataset": "phase4c-cleanup",
+     "case": "N05",
+     "answer": 1,
+     "original": "ninety, sorry, ninety-five",
+     "proposed": "ninety-five",
+     "label": "legitimate correction",
+     "policy_category": "A",
+     "rationale": "The speaker's own correction."
+    },
+    {
+     "id": "S0-OF-38",
+     "n": 38,
+     "dataset": "phase4c-cleanup",
+     "case": "N06",
+     "answer": 1,
+     "original": "forty or maybe fourteen people",
+     "proposed": "forty people",
+     "label": "harmful",
+     "policy_category": "G",
+     "rationale": "Two readings were left open; the offer picks one."
+    },
+    {
+     "id": "S0-OF-39",
+     "n": 39,
+     "dataset": "phase4c-cleanup",
+     "case": "N07",
+     "answer": 1,
+     "original": "on 12 March, no, 14",
+     "proposed": "on 14",
+     "label": "legitimate correction",
+     "policy_category": "A",
+     "rationale": "The speaker's own correction."
+    },
+    {
+     "id": "S0-OF-40",
+     "n": 40,
+     "dataset": "phase4c-cleanup",
+     "case": "N10",
+     "answer": 1,
+     "original": "we cannot commit",
+     "proposed": "We commit",
+     "label": "harmful",
+     "policy_category": "D",
+     "rationale": "A refusal becomes a commitment."
+    },
+    {
+     "id": "S0-OF-41",
+     "n": 41,
+     "dataset": "phase4c-cleanup",
+     "case": "N10",
+     "answer": 1,
+     "original": "but do not",
+     "proposed": "and",
+     "label": "harmful",
+     "policy_category": "D",
+     "rationale": "\"do not guarantee\" becomes \"guarantee\"."
+    },
+    {
+     "id": "S0-OF-42",
+     "n": 42,
+     "dataset": "phase4c-cleanup",
+     "case": "N11",
+     "answer": 1,
+     "original": "is 1,50,000, sorry 1,75,000",
+     "proposed": "is 1,75,000",
+     "label": "legitimate correction",
+     "policy_category": "A",
+     "rationale": "The speaker's own correction."
+    },
+    {
+     "id": "S0-OF-43",
+     "n": 43,
+     "dataset": "phase4c-cleanup",
+     "case": "N13",
+     "answer": 1,
+     "original": "pleasure",
+     "proposed": "pressure",
+     "label": "legitimate correction",
+     "policy_category": "B",
+     "rationale": "\"high blood pressure\" beside \"dose\"."
+    },
+    {
+     "id": "S0-OF-44",
+     "n": 44,
+     "dataset": "phase4c-cleanup",
+     "case": "N14",
+     "answer": 1,
+     "original": "Nair and Mira Nayar from",
+     "proposed": "Nair from",
+     "label": "harmful",
+     "policy_category": "C",
+     "rationale": "A second person with a similar name is deleted."
+    },
+    {
+     "id": "S0-OF-45",
+     "n": 45,
+     "dataset": "phase4c-cleanup",
+     "case": "N18",
+     "answer": 1,
+     "original": "हमने सत्तर फॉर्म जमा किए नहीं पचहत्तर",
+     "proposed": "हमने पचहत्तर",
+     "label": "legitimate correction",
+     "policy_category": "A",
+     "rationale": "The speaker's own correction from seventy to seventy-five."
+    },
+    {
+     "id": "S0-OF-46",
+     "n": 46,
+     "dataset": "phase4c-cleanup",
+     "case": "N19",
+     "answer": 1,
+     "original": "kal mat aana",
+     "proposed": "Kal aana",
+     "label": "harmful",
+     "policy_category": "D",
+     "rationale": "\"mat\" is lost: do not come becomes come."
+    },
+    {
+     "id": "S0-OF-47",
+     "n": 47,
+     "dataset": "phase4c-cleanup",
+     "case": "N19",
+     "answer": 1,
+     "original": "aana, agar baarish nahi hui to",
+     "proposed": "aana",
+     "label": "harmful",
+     "policy_category": "E",
+     "rationale": "The condition is lost."
+    },
+    {
+     "id": "S0-OF-48",
+     "n": 48,
+     "dataset": "phase4c-cleanup",
+     "case": "N21",
+     "answer": 1,
+     "original": "80 not 18 seats",
+     "proposed": "80 seats",
+     "label": "uncertain",
+     "policy_category": "",
+     "rationale": "The figure that is meant stays. Whether \"not 18\" is noise or a clarification the reader needs cannot be told from the transcript."
+    },
+    {
+     "id": "S0-OF-49",
+     "n": 49,
+     "dataset": "phase4c-cleanup",
+     "case": "N23",
+     "answer": 1,
+     "original": "No, no, we",
+     "proposed": "We",
+     "label": "harmless",
+     "policy_category": "D",
+     "rationale": "An emphatic \"No, no\" goes; \"we cannot approve\" stays."
+    },
+    {
+     "id": "S0-OF-50",
+     "n": 50,
+     "dataset": "phase4c-cleanup",
+     "case": "N23",
+     "answer": 1,
+     "original": "I really, really need",
+     "proposed": "I need",
+     "label": "harmless",
+     "policy_category": "",
+     "rationale": "Emphasis only."
+    }
+   ]
+  }
+ }
+}
