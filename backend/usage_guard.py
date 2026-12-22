@@ -25,7 +25,9 @@ Two ways to run a deployed server (Vercel, or WRITEWISE_DEPLOYED=1), both fail c
   GUARD_PLATFORM_CONTROLS=firewall,spend-limit AND gives it a key of its own (OPENAI_CONVERSATION_API_KEY) that is not
   the Writing Studio key, so that its spend limit is its own. Without the declaration, with a declaration that says
   anything else, without that key, or with count limits set that nothing would enforce, it answers 503. It never
-  falls back to the Writing Studio key. Smart Dictation is not opened by the declaration: see SECURITY.md.
+  falls back to the Writing Studio key. Smart Dictation follows the same rule with a key of its own
+  (OPENAI_DICTATION_API_KEY, different from both others, on every deployed server), and additionally needs its own
+  switches (DICTATION_ENABLED, and DICTATION_ALLOW_REMOTE to answer anyone but this machine): see SECURITY.md.
 - With the shared store (optional, dormant unless UPSTASH_REDIS_REST_URL and _TOKEN are set). Then the limits above
   are enforced, and:
 
@@ -73,7 +75,7 @@ STORE_SETTINGS = (("UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"), ("KV_R
 MOCK_SETTING = {"conversation": "CONVERSATION_STUDIO_MOCK", "transcription": "DICTATION_MOCK", "cleanup": "DICTATION_MOCK"}
 # Database-free deployment: the owner's declaration that both platform controls are in place. Exactly these two names.
 PLATFORM_SETTING, PLATFORM_CONTROLS = "GUARD_PLATFORM_CONTROLS", frozenset({"firewall", "spend-limit"})
-KEY_SETTING, CONVERSATION_KEY_SETTING = "OPENAI_API_KEY", "OPENAI_CONVERSATION_API_KEY"
+KEY_SETTING, CONVERSATION_KEY_SETTING, DICTATION_KEY_SETTING = "OPENAI_API_KEY", "OPENAI_CONVERSATION_API_KEY", "OPENAI_DICTATION_API_KEY"
 TRUE_VALUES = ("1", "true", "yes", "on")
 
 UNAVAILABLE = "This feature is not available on this server."
@@ -183,12 +185,13 @@ def feature_problem(feature: str) -> Optional[str]:
     if mock_requested(feature):
         return "demo_flag_on_a_deployed_server"
     if not store_settings():
-        if feature == "conversation":
-            return _database_free_problem(current)
-        # Smart Dictation is not opened without a store: its per-request cost is not yet bounded (SECURITY.md).
-        return "no_shared_store" if feature in GUARDED_ONLY or _flag("GUARD_REQUIRE_FOR_WRITING") else None
+        if feature in GUARDED_ONLY:
+            return _database_free_problem(feature, current)
+        return "no_shared_store" if _flag("GUARD_REQUIRE_FOR_WRITING") else None
     if feature in GUARDED_ONLY and current.daily.get(feature) is None:
         return "no_daily_budget"
+    if feature in ("transcription", "cleanup") and not dictation_key():
+        return "no_dictation_key"                # on every deployed server, with or without a store
     return None
 
 
@@ -204,8 +207,8 @@ def platform_controls_declared() -> Optional[bool]:
     return {part.strip() for part in declared.split(",")} == PLATFORM_CONTROLS
 
 
-def _database_free_problem(current: Limits) -> Optional[str]:
-    """Why Conversation Studio stays closed on a deployed server without a store, or None."""
+def _database_free_problem(feature: str, current: Limits) -> Optional[str]:
+    """Why Conversation Studio or Smart Dictation stays closed on a deployed server without a store, or None."""
     declared = platform_controls_declared()
     if declared is None:
         return "no_shared_store"
@@ -217,6 +220,10 @@ def _database_free_problem(current: Limits) -> Optional[str]:
         # A count limit that is set looks like protection, but without a store nothing would enforce it.
         logger.error("GUARD_* count limits are set, but there is no shared store to enforce them. Remove them or add the store.")
         return "limits_set_without_a_store"
+    if feature in ("transcription", "cleanup"):
+        if not _value(DICTATION_KEY_SETTING):
+            return "no_dictation_key"
+        return None if dictation_key() else "dictation_key_is_another_features_key"
     own = _value(CONVERSATION_KEY_SETTING)
     if not own:
         return "no_conversation_key"
@@ -234,6 +241,18 @@ def conversation_key() -> str:
     if deployed() and not store_settings():
         return own if own != shared else ""
     return own or shared
+
+
+def dictation_key() -> str:
+    """The key Smart Dictation may use here for transcription and for transcript cleanup, or "" when there is none.
+    On every deployed server it has to be a key of its own (OPENAI_DICTATION_API_KEY), different from the Writing
+    Studio key and from Conversation Studio's, so that what dictation spends has its own limit: neither of those keys
+    is ever used in its place there. Off a deployed server its own key is used when set, and the shared key
+    otherwise, as before."""
+    own, others = _value(DICTATION_KEY_SETTING), (_value(KEY_SETTING), _value(CONVERSATION_KEY_SETTING))
+    if deployed():
+        return own if own not in others else ""
+    return own or others[0]
 
 
 def client_id(request: Request, day: str) -> str:
@@ -342,4 +361,5 @@ def guard_state() -> dict:
         current, valid = None, False
     return {"deployed": deployed(), "shared_store": bool(store_settings()), "limit_settings_valid": valid,
             "platform_controls_declared": platform_controls_declared(), "own_conversation_key": bool(_value(CONVERSATION_KEY_SETTING)),
+            "own_dictation_key": bool(_value(DICTATION_KEY_SETTING)),
             "daily_budgets": sorted(f for f, v in (current.daily.items() if current else []) if v is not None)}

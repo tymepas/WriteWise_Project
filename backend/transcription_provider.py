@@ -17,6 +17,8 @@ from typing import List, Optional, Tuple
 import openai
 from openai import AsyncOpenAI
 
+import usage_guard
+
 logger = logging.getLogger(__name__)
 
 # The recommended value. It is not applied automatically: OPENAI_TRANSCRIPTION_MODEL must be set,
@@ -66,13 +68,15 @@ def configured_model() -> str:
 
 
 def has_credentials() -> bool:
-    return bool((os.environ.get("OPENAI_API_KEY") or "").strip())
+    return bool(usage_guard.dictation_key())
 
 
 def get_client() -> AsyncOpenAI:
-    """A client used only for transcription, separate from Writing Studio's (which retries once)."""
+    """A client used only for transcription, separate from Writing Studio's (which retries once). Its key is Smart
+    Dictation's own (OPENAI_DICTATION_API_KEY); on a deployed server no other feature's key is ever used instead
+    (usage_guard.dictation_key)."""
     global _client
-    api_key = (os.environ.get("OPENAI_API_KEY") or "").strip()
+    api_key = usage_guard.dictation_key()
     if not api_key:
         raise TranscriptionError(503, NOT_CONFIGURED)
     if _client is None:

@@ -10,6 +10,7 @@ import openai
 import pytest
 from fastapi.testclient import TestClient
 
+import audio_samples
 import dictation
 import openai_structured
 import server
@@ -20,10 +21,12 @@ from openai_fakes import (FakeStructuredOpenAI, connection_error, json_response,
 from openai_fakes import status_error as responses_error
 
 # Minimal synthetic container headers. They are not playable audio, which is fine: the provider is faked.
-WEBM = b"\x1a\x45\xdf\xa3" + b"\x00" * 200
-OGG = b"OggS" + b"\x00" * 200
-MP4 = b"\x00\x00\x00\x18ftypM4A " + b"\x00" * 200
-WAV = b"RIFF\x00\x00\x00\x00WAVEfmt " + b"\x00" * 200
+# One-second recordings in the shapes browsers record. Since the length of the audio is counted on the server
+# (audio_validation.py), a test upload has to be a real, countable recording: audio_samples.py builds them.
+WEBM = audio_samples.webm_opus(1)
+OGG = audio_samples.ogg_opus(1)
+MP4 = audio_samples.mp4_aac(1)
+WAV = audio_samples.wav_pcm(1)
 
 RAW = "Um we completed seventy interviews actually seventy-five today and we can't promise Friday."
 
@@ -363,8 +366,8 @@ def test_oversized_recording_is_rejected(client, enabled, stt):
 
 
 def test_recording_at_the_limit_is_accepted(client, enabled, stt):
-    data = WEBM + b"\x00" * (dictation.MAX_AUDIO_BYTES - len(WEBM))
-    assert upload(client, data=data).status_code == 200
+    data = audio_samples.webm_opus(1, pad_to=dictation.MAX_AUDIO_BYTES)
+    assert len(data) == dictation.MAX_AUDIO_BYTES and upload(client, data=data).status_code == 200
 
 
 def test_large_declared_length_is_rejected_before_reading(client, enabled, stt):
@@ -583,7 +586,8 @@ def test_cleanup_uses_its_own_prompt_schema_and_bounded_settings(client, enabled
     assert call["max_output_tokens"] == transcript_cleanup.MAX_OUTPUT_TOKENS
     assert call["store"] is False and "previous_response_id" not in call
     assert not {"tools", "tool_choice", "temperature", "stream", "background"} & set(call)
-    assert cleaner.options == [{"timeout": transcript_cleanup.TIMEOUT_SECONDS, "max_retries": 0}]
+    # The call names its key: Smart Dictation's own, which off a deployed server may be the shared test key.
+    assert cleaner.options == [{"api_key": "test-key-not-real", "timeout": transcript_cleanup.TIMEOUT_SECONDS, "max_retries": 0}]
     # The transcript is JSON-encoded data in the single user message, not part of the instructions.
     assert [m["role"] for m in call["input"]] == ["user"]
     assert json.loads(cleaner.sent_text().split("\n\n", 1)[1]) == {"transcript": RAW}
@@ -962,7 +966,7 @@ def test_existing_endpoints_are_unchanged_with_dictation_enabled(client, enabled
     r = client.post("/api/conversation/turn", json={"received_message": tcs.RECEIVED, "intent": tcs.INTENT})
     assert r.status_code == 200
     import conversation_studio
-    assert cleaner.options == [{"timeout": conversation_studio.TIMEOUT_SECONDS,
+    assert cleaner.options == [{"api_key": "test-key-not-real", "timeout": conversation_studio.TIMEOUT_SECONDS,
                                 "max_retries": conversation_studio.MAX_RETRIES}]
     assert cleaner.calls[0]["max_output_tokens"] == conversation_studio.MAX_OUTPUT_TOKENS
     assert cleaner.calls[0]["model"] == "gpt-6.1-terra"  # its own model, not the cleanup model

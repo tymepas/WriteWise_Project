@@ -14,6 +14,7 @@ import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
+import audio_samples
 import audio_validation
 import dictation
 import openai_structured
@@ -27,6 +28,7 @@ from test_conversation_studio import INTENT, RECEIVED, model_turn
 from test_dictation import FakeOpenAI as FakeSpeech, cleanup_message
 
 REPO = Path(__file__).resolve().parents[2]
+webm = audio_samples.webm_opus            # a countable recording of the given length, as Chrome, Edge and Firefox record it
 TURN = {"received_message": RECEIVED, "intent": INTENT}
 WRITE = {"mode": "grammar", "input": "their going"}
 STORE_TOKEN = "test-store-token-not-real"
@@ -65,7 +67,7 @@ def fresh_counters(monkeypatch):
     for name in ("GUARD_PER_MINUTE", "GUARD_PER_DAY_PER_CLIENT", "GUARD_CONCURRENT", "GUARD_CONCURRENT_PER_CLIENT", "GUARD_DAILY_WRITING",
                  "GUARD_DAILY_CONVERSATION", "GUARD_DAILY_TRANSCRIPTION", "GUARD_DAILY_CLEANUP", "GUARD_REQUIRE_FOR_WRITING",
                  "UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_URL", "KV_REST_API_TOKEN", "WRITEWISE_DEPLOYED",
-                 "GUARD_PLATFORM_CONTROLS", "OPENAI_CONVERSATION_API_KEY"):
+                 "GUARD_PLATFORM_CONTROLS", "OPENAI_CONVERSATION_API_KEY", "OPENAI_DICTATION_API_KEY"):
         monkeypatch.setenv(name, "")
 
 
@@ -408,7 +410,7 @@ def test_no_address_and_no_text_reaches_the_store(deployed, shared_store, writin
 
 
 def test_deployed_dictation_keeps_its_local_only_gate_even_with_store_and_budget(deployed, shared_store, speech, monkeypatch):
-    for name, value in {"DICTATION_ENABLED": "1", "GUARD_DAILY_TRANSCRIPTION": "5"}.items():
+    for name, value in {"DICTATION_ENABLED": "1", "GUARD_DAILY_TRANSCRIPTION": "5", "OPENAI_DICTATION_API_KEY": "sk-test-dictation-own"}.items():
         monkeypatch.setenv(name, value)
     assert ask("POST", "/api/dictation/transcribe", content=webm(2), headers={"Content-Type": "audio/webm"}).status_code == 403
     assert speech.calls == []
@@ -517,15 +519,118 @@ def test_count_limits_without_a_store_close_database_free_conversation_studio_in
     assert ask("POST", "/api/conversation/turn", json=TURN).status_code == 200
 
 
-def test_the_declaration_does_not_open_smart_dictation(database_free, speech, monkeypatch):
+DICTATION_KEY = "sk-test-dictation-" + "d" * 30
+
+
+@pytest.fixture
+def public_dictation(database_free, monkeypatch):
+    """Everything a deployed, database-free server needs before dictation answers anyone."""
     for name, value in {"DICTATION_ENABLED": "1", "DICTATION_CLEANUP_ENABLED": "1", "DICTATION_ALLOW_REMOTE": "1",
-                        "OPENAI_TRANSCRIPTION_MODEL": "gpt-transcribe"}.items():
+                        "OPENAI_DICTATION_API_KEY": DICTATION_KEY}.items():
         monkeypatch.setenv(name, value)
+
+
+def record(**headers):
+    return ask("POST", "/api/dictation/transcribe", content=webm(2), headers={"Content-Type": "audio/webm", **headers})
+
+
+def dictation_closed(speech, conversation):
     status = ask("GET", "/api/dictation/status").json()
-    assert (status["available"], status["cleanup_available"]) == (False, False)
-    assert ask("POST", "/api/dictation/transcribe", content=webm(2), headers={"Content-Type": "audio/webm"}).status_code == 503
-    assert ask("POST", "/api/dictation/cleanup", json={"transcript": "um hello"}).status_code == 503
-    assert speech.calls == []
+    return ((status["available"], status["cleanup_available"]) == (False, False) and record().status_code == 503
+            and ask("POST", "/api/dictation/cleanup", json={"transcript": "um hello"}).status_code == 503
+            and speech.calls == [] and conversation.calls == [])
+
+
+def test_database_free_dictation_opens_with_the_declaration_and_a_key_of_its_own(public_dictation, speech, conversation):
+    status = ask("GET", "/api/dictation/status").json()
+    assert (status["available"], status["cleanup_available"], status["mock"]) == (True, True, False)
+    assert record().status_code == 200 and len(speech.calls) == 1
+    conversation.result = cleanup_message()
+    assert ask("POST", "/api/dictation/cleanup", json={"transcript": "um we completed seventy interviews"}).status_code == 200
+    conversation.result = model_turn()
+    assert ask("POST", "/api/conversation/turn", json=TURN).status_code == 200
+    # One connection, and every call names the key of its own feature.
+    assert [options["api_key"] for options in conversation.options] == [DICTATION_KEY, CONVERSATION_KEY]
+
+
+def test_database_free_dictation_never_uses_another_features_key(public_dictation, speech, conversation, monkeypatch):
+    built = []
+
+    class Recorder(FakeSpeech):
+        def __init__(self, api_key=None, **_):
+            super().__init__()
+            built.append(api_key)
+    monkeypatch.setattr(transcription_provider, "AsyncOpenAI", Recorder)
+    monkeypatch.setattr(transcription_provider, "_client", None)
+    assert record().status_code == 200 and built == [DICTATION_KEY]
+
+    for other in ("", WRITING_KEY, CONVERSATION_KEY):              # no key of its own, or one that belongs to another feature
+        monkeypatch.setenv("OPENAI_DICTATION_API_KEY", other)
+        monkeypatch.setattr(transcription_provider, "_client", None)
+        assert dictation_closed(speech, conversation), other
+        assert usage_guard.dictation_key() == "" and not transcription_provider.has_credentials()
+        with pytest.raises(transcription_provider.TranscriptionError):
+            transcription_provider.get_client()                   # no transcription client can be built with another key
+        with pytest.raises(openai_structured.ProviderError):      # and no cleanup request can be sent with one
+            asyncio.run(openai_structured.generate_json(feature="dictation_cleanup", model="m", instructions="i", user_content="u", schema={},
+                                                        schema_name="s", max_output_tokens=1, timeout=1, max_retries=0))
+    assert built == [DICTATION_KEY]
+
+
+@pytest.mark.parametrize("declaration", ["", "1", "firewall", "firewall,spend-limit,dictation"])
+def test_without_the_exact_declaration_database_free_dictation_stays_closed(public_dictation, speech, conversation, monkeypatch, declaration):
+    monkeypatch.setenv("GUARD_PLATFORM_CONTROLS", declaration)
+    assert dictation_closed(speech, conversation)
+
+
+def test_count_limits_without_a_store_close_database_free_dictation(public_dictation, speech, conversation, monkeypatch):
+    monkeypatch.setenv("GUARD_DAILY_TRANSCRIPTION", "5")
+    assert dictation_closed(speech, conversation)
+
+
+def test_public_dictation_still_needs_its_own_switch(public_dictation, speech, monkeypatch):
+    """DICTATION_ALLOW_REMOTE stays the switch for answering anyone but this machine: without it, 403."""
+    monkeypatch.setenv("DICTATION_ALLOW_REMOTE", "0")
+    assert record().status_code == 403 and ask("GET", "/api/dictation/status").json()["available"] is False
+    monkeypatch.setenv("DICTATION_ENABLED", "0")
+    assert record().status_code == 503 and speech.calls == []
+
+
+def test_the_declaration_and_a_conversation_key_alone_do_not_open_dictation(database_free, speech, conversation, monkeypatch):
+    for name, value in {"DICTATION_ENABLED": "1", "DICTATION_CLEANUP_ENABLED": "1", "DICTATION_ALLOW_REMOTE": "1"}.items():
+        monkeypatch.setenv(name, value)
+    assert dictation_closed(speech, conversation)                 # Conversation Studio is configured; dictation has no key of its own
+
+
+def test_with_a_store_deployed_dictation_also_needs_its_own_key(deployed, shared_store, speech, monkeypatch):
+    for name, value in {"DICTATION_ENABLED": "1", "DICTATION_ALLOW_REMOTE": "1", "GUARD_DAILY_TRANSCRIPTION": "5", "OPENAI_API_KEY": WRITING_KEY}.items():
+        monkeypatch.setenv(name, value)
+    assert record().status_code == 503 and speech.calls == []
+    monkeypatch.setenv("OPENAI_DICTATION_API_KEY", DICTATION_KEY)
+    assert record().status_code == 200 and len(speech.calls) == 1
+
+
+def test_which_key_dictation_may_use_in_each_kind_of_server(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", WRITING_KEY)
+    assert usage_guard.dictation_key() == WRITING_KEY             # local development: one key is enough, as before
+    monkeypatch.setenv("OPENAI_DICTATION_API_KEY", DICTATION_KEY)
+    assert usage_guard.dictation_key() == DICTATION_KEY
+    monkeypatch.setenv("VERCEL", "1")
+    assert usage_guard.dictation_key() == DICTATION_KEY
+    monkeypatch.setenv("OPENAI_DICTATION_API_KEY", "")
+    assert usage_guard.dictation_key() == ""                      # deployed: never the Writing Studio key
+    monkeypatch.setenv("OPENAI_CONVERSATION_API_KEY", CONVERSATION_KEY)
+    monkeypatch.setenv("OPENAI_DICTATION_API_KEY", CONVERSATION_KEY)
+    assert usage_guard.dictation_key() == ""                      # nor Conversation Studio's
+
+
+def test_no_dictation_key_appears_in_an_answer_or_a_log(public_dictation, speech, conversation, caplog):
+    speech.result = RuntimeError(f"upstream echoed {DICTATION_KEY}")
+    with caplog.at_level(logging.DEBUG):
+        answers = [ask("GET", "/api/dictation/status"), record(), ask("POST", "/api/dictation/cleanup", json={"transcript": "um hello"})]
+        logging.getLogger("server").info("Protection state: %s", usage_guard.guard_state())
+    everything = "".join(a.text for a in answers) + caplog.text + json.dumps(usage_guard.guard_state())
+    assert DICTATION_KEY not in everything and usage_guard.guard_state()["own_dictation_key"] is True
 
 
 def test_smart_dictation_is_complete_and_unchanged_off_a_deployed_server(client, speech, conversation, monkeypatch):
@@ -838,89 +943,133 @@ def test_no_answer_ever_contains_the_key_or_a_model_name(client, writing, conver
     assert set(client.get("/api/conversation/status").json()) == {"available", "mock"}
 
 
-# ---------- 7. Recordings: the length is measured, not believed ----------
+# ---------- 7. Recordings: the audio itself is counted, and what cannot be counted is refused ----------
 
-def _vint(n):
-    return bytes([0x80 | n])
-
-
-def webm(seconds):
-    """A minimal live-recording-shaped WebM: unknown-size segment and cluster, one block at `seconds`."""
-    ms = int(seconds * 1000)
-    clusters = b""
-    for start in range(0, ms + 1, 30_000):
-        relative = min(ms - start, 29_999)
-        block = b"\x81" + struct.pack(">h", relative) + b"\x80" + b"\x00" * 4
-        clusters += b"\x1f\x43\xb6\x75\x01\xff\xff\xff\xff\xff\xff\xff" + b"\xe7" + _vint(4) + struct.pack(">I", start) + b"\xa3" + _vint(len(block)) + block
-    info = b"\x2a\xd7\xb1" + _vint(3) + (1_000_000).to_bytes(3, "big")
-    return (b"\x1a\x45\xdf\xa3" + _vint(4) + b"\x42\x82\x81\x77"                      # EBML header
-            + b"\x18\x53\x80\x67\x01\xff\xff\xff\xff\xff\xff\xff"                      # Segment, size unknown
-            + b"\x15\x49\xa9\x66" + _vint(len(info)) + info + clusters)
+SHAPES = [("webm", lambda s: audio_samples.webm_opus(s)), ("webm", lambda s: audio_samples.webm_opus(s, packet=audio_samples.OPUS_20_MS, packet_ms=20)),
+          ("ogg", lambda s: audio_samples.ogg_opus(s)), ("mp4", lambda s: audio_samples.mp4_aac(s)),
+          ("mp4", lambda s: audio_samples.mp4_aac(s, fragments=False)), ("wav", lambda s: audio_samples.wav_pcm(s))]
+MIME = {"webm": "audio/webm", "ogg": "audio/ogg", "mp4": "audio/mp4", "wav": "audio/wav", "flac": "audio/flac", "mp3": "audio/mpeg"}
 
 
-def ogg(seconds, skip=312):
-    def page(granule, payload, sequence):
-        return b"OggS\x00\x00" + struct.pack("<q", granule) + b"\x01\x00\x00\x00" + struct.pack("<I", sequence) + b"\x00" * 4 + bytes([1, len(payload)]) + payload
-    head = b"OpusHead\x01\x01" + struct.pack("<H", skip) + struct.pack("<I", 48_000) + b"\x00\x00\x00"
-    return page(0, head, 0) + page(0, b"OpusTags" + b"\x00" * 8, 1) + page(int(seconds * 48_000) + skip, b"\x00" * 40, 2)
-
-
-def wav(seconds, streaming=False):
-    data = b"\x00" * int(seconds * 32_000)
-    fmt = struct.pack("<HHIIHH", 1, 1, 16_000, 32_000, 2, 16)
-    size = 0xFFFFFFFF if streaming else len(data)
-    return b"RIFF" + struct.pack("<I", 36 + len(data)) + b"WAVE" + b"fmt " + struct.pack("<I", 16) + fmt + b"data" + struct.pack("<I", size) + data
-
-
-def box(name, body):
-    return struct.pack(">I", 8 + len(body)) + name + body
-
-
-def mp4(seconds):
-    mvhd = b"\x00" * 4 + b"\x00" * 8 + struct.pack(">II", 1000, int(seconds * 1000)) + b"\x00" * 80
-    return box(b"ftyp", b"isom\x00\x00\x02\x00") + box(b"moov", box(b"mvhd", mvhd))
-
-
-def mp4_fragments(seconds):
-    samples = int(seconds * 48_000 / 960)
-    mvhd = b"\x00" * 4 + b"\x00" * 8 + struct.pack(">II", 1000, 0) + b"\x00" * 80
-    mdhd = b"\x00" * 4 + b"\x00" * 8 + struct.pack(">II", 48_000, 0) + b"\x00" * 4
-    trex = b"\x00" * 4 + struct.pack(">IIIII", 1, 1, 960, 0, 0)
-    moov = box(b"moov", box(b"mvhd", mvhd) + box(b"trak", box(b"mdia", box(b"mdhd", mdhd))) + box(b"mvex", box(b"trex", trex)))
-    half = samples // 2
-    fragment = lambda count: box(b"moof", box(b"traf", box(b"tfhd", b"\x00\x00\x00\x00" + struct.pack(">I", 1)) + box(b"trun", b"\x00\x00\x00\x00" + struct.pack(">I", count))))
-    return box(b"ftyp", b"iso5\x00\x00\x02\x00") + moov + fragment(half) + box(b"mdat", b"\x00" * 16) + fragment(samples - half)
-
-
-def flac(seconds):
-    info = b"\x00" * 10 + ((16_000 << 44) | (0 << 41) | (15 << 36) | int(seconds * 16_000)).to_bytes(8, "big") + b"\x00" * 16
-    return b"fLaC" + b"\x80" + len(info).to_bytes(3, "big") + info
-
-
-@pytest.mark.parametrize("build,container", [(webm, "webm"), (ogg, "ogg"), (wav, "wav"), (mp4, "mp4"), (mp4_fragments, "mp4"), (flac, "flac")])
+@pytest.mark.parametrize("container,build", SHAPES)
 @pytest.mark.parametrize("seconds", [2, 89, 400])
-def test_the_length_of_a_recording_is_read_from_its_container(build, container, seconds):
+def test_the_audio_of_every_browser_format_is_counted(container, build, seconds):
     data = build(seconds)
     assert dictation.sniff_container(data) == container
-    assert audio_validation.duration_seconds(data, container) == pytest.approx(seconds, abs=0.2)
+    assert audio_validation.measured_seconds(data, container) == pytest.approx(seconds, abs=0.1)
+    assert audio_validation.duration_seconds(data, container) == pytest.approx(seconds, abs=0.3)      # what the file declares agrees
 
 
-def test_a_streamed_wav_without_a_size_is_measured_by_what_is_there():
-    assert audio_validation.duration_seconds(wav(3, streaming=True), "wav") == pytest.approx(3, abs=0.01)
+def test_every_opus_packet_form_is_counted_or_refused_and_never_more_than_120_ms():
+    lengths = set()
+    for first in range(256):
+        for count in (0, 1, 2, 3, 6, 12, 48, 63):
+            try:
+                lengths.add(audio_validation.opus_packet_ms(bytes([first, count])))
+            except audio_validation.Unmeasurable:
+                pass
+    assert min(lengths) == 2.5 and max(lengths) == 120
+    assert audio_validation.opus_packet_ms(b"\x08") == 20 and audio_validation.opus_packet_ms(b"\x1b\x02") == 120
+    for bad in (b"", b"\x1b", b"\x1b\x00", b"\x1b\x03"):          # empty, no count, zero frames, 180 ms
+        with pytest.raises(audio_validation.Unmeasurable):
+            audio_validation.opus_packet_ms(bad)
 
 
-@pytest.mark.parametrize("build,container", [(webm, "webm"), (ogg, "ogg"), (wav, "wav"), (mp4, "mp4"), (mp4_fragments, "mp4"), (flac, "flac")])
-def test_broken_or_hostile_bytes_never_raise(build, container):
-    # The parsers read timestamps a file declares about itself. Garbage may declare anything; what is guaranteed is
-    # that they never raise, never loop, and answer None or a positive number. (A file forged to understate its
-    # length is a known limit: SECURITY.md.)
+def test_timestamps_that_understate_the_audio_change_nothing(client, speech, monkeypatch):
+    """The forged recording of limit 5: ten minutes of audio that declare five seconds. The count sees ten minutes."""
+    for name, value in {"DICTATION_ENABLED": "1", "DICTATION_ALLOW_REMOTE": "1"}.items():
+        monkeypatch.setenv(name, value)
+    for container, forged in (("webm", audio_samples.webm_opus(600, declared_seconds=5)), ("ogg", audio_samples.ogg_opus(600, declared_seconds=5)),
+                              ("mp4", audio_samples.mp4_aac(600, declared_seconds=5))):
+        assert audio_validation.duration_seconds(forged, container) < 10
+        assert audio_validation.measured_seconds(forged, container) == pytest.approx(600, abs=0.1)
+        refused = client.post("/api/dictation/transcribe", content=forged, headers={"Content-Type": MIME[container]})
+        assert refused.status_code == 413 and refused.json() == {"detail": dictation.RECORDING_TOO_LONG}, container
+    assert len(audio_samples.webm_opus(600, declared_seconds=5)) < 150_000 and speech.calls == []       # small in bytes, long in sound
+
+
+def test_timestamps_that_overstate_the_audio_are_refused_too(client, speech, monkeypatch):
+    for name, value in {"DICTATION_ENABLED": "1", "DICTATION_ALLOW_REMOTE": "1"}.items():
+        monkeypatch.setenv(name, value)
+    stretched = audio_samples.webm_opus(5, declared_seconds=600)
+    assert audio_validation.measured_seconds(stretched, "webm") == pytest.approx(5, abs=0.1)
+    assert client.post("/api/dictation/transcribe", content=stretched, headers={"Content-Type": "audio/webm"}).status_code == 413
+    assert speech.calls == []
+
+
+def _hidden_after_junk():
+    whole = audio_samples.webm_opus(2)
+    return whole + b"\x00" * 40 + whole[whole.index(b"\x1f\x43\xb6\x75"):]        # a reader that resynchronises would find more audio
+
+
+UNCOUNTABLE = {
+    "webm: only the first bytes of a file": ("webm", b"\x1a\x45\xdf\xa3" + b"\x00" * 200),
+    "webm: bytes after the recording": ("webm", audio_samples.webm_opus(2) + b"\x00" * 64),
+    "webm: audio hidden behind junk": ("webm", _hidden_after_junk()),
+    "webm: two tracks": ("webm", audio_samples.webm_opus(2, tracks=2)),
+    "webm: another codec": ("webm", audio_samples.webm_opus(2, codec=b"A_VORBIS")),
+    "webm: a video track": ("webm", audio_samples.webm_opus(2, track_type=1, codec=b"V_VP8")),
+    "webm: several frames in one block": ("webm", audio_samples.webm_opus(2, lacing=0x02)),
+    "webm: a compressed or encrypted track": ("webm", audio_samples.webm_opus(2, extra_track_entry=b"\x6d\x80\x81\x00")),
+    "webm: a packet that says nothing": ("webm", audio_samples.webm_opus(2, packet=b"")),
+    "webm: an impossible packet": ("webm", audio_samples.webm_opus(2, packet=b"\x1b\x03")),
+    "webm: cut off in the middle": ("webm", audio_samples.webm_opus(2)[:-2]),
+    "webm: no audio at all": ("webm", audio_samples.webm_opus(0)),
+    "ogg: only the first bytes of a file": ("ogg", b"OggS" + b"\x00" * 200),
+    "ogg: junk between pages": ("ogg", audio_samples.ogg_opus(1) + b"\x00" * 30 + audio_samples.ogg_opus(1)),
+    "ogg: a second stream": ("ogg", audio_samples.ogg_opus(1) + audio_samples._page(0, 0, [b"OpusHead" + b"\x00" * 11], serial=b"\x02\x00\x00\x00")),
+    "ogg: another codec": ("ogg", audio_samples.ogg_opus(1).replace(b"OpusHead", b"\x01vorbis\x00")),
+    "ogg: cut off in the middle": ("ogg", audio_samples.ogg_opus(2)[:-5]),
+    "mp4: only the first bytes of a file": ("mp4", b"\x00\x00\x00\x18ftypM4A " + b"\x00" * 200),
+    "mp4: bytes after the recording": ("mp4", audio_samples.mp4_aac(2) + b"\x00" * 9),
+    "mp4: two tracks": ("mp4", audio_samples.mp4_aac(2, tracks=2)),
+    "mp4: a video track": ("mp4", audio_samples.mp4_aac(2, handler=b"vide")),
+    "mp4: another codec": ("mp4", audio_samples.mp4_aac(2, entry=b"Opus")),
+    "mp4: not AAC LC": ("mp4", audio_samples.mp4_aac(2, config=b"\x09\x88")),
+    "mp4: a fragment of another track": ("mp4", audio_samples.mp4_aac(2, fragment_track=2)),
+    "wav: compressed": ("wav", audio_samples.wav_pcm(2, kind=0x55)),
+    "flac: declares its own length": ("flac", b"fLaC\x80\x00\x00\x22" + b"\x00" * 10 + ((16_000 << 44) | (15 << 36) | 32_000).to_bytes(8, "big") + b"\x00" * 16),
+    "mp3: no reliable count": ("mp3", b"ID3\x04\x00\x00\x00\x00\x00\x00" + b"\xff\xfb\x90\x00" * 50),
+}
+
+
+@pytest.mark.parametrize("what", sorted(UNCOUNTABLE))
+def test_a_recording_that_cannot_be_counted_completely_is_refused_and_reaches_no_provider(client, speech, monkeypatch, what):
+    for name, value in {"DICTATION_ENABLED": "1", "DICTATION_ALLOW_REMOTE": "1"}.items():
+        monkeypatch.setenv(name, value)
+    container, data = UNCOUNTABLE[what]
+    assert dictation.sniff_container(data) == container
+    with pytest.raises(audio_validation.Unmeasurable):
+        audio_validation.measured_seconds(data, container)
+    refused = client.post("/api/dictation/transcribe", content=data, headers={"Content-Type": MIME[container]})
+    assert refused.status_code == 415 and refused.json() == {"detail": dictation.RECORDING_NOT_MEASURABLE}
+    assert speech.calls == []
+
+
+@pytest.mark.parametrize("container,build", SHAPES)
+def test_broken_or_hostile_bytes_are_refused_or_counted_and_never_raise_anything_else(container, build):
     whole = build(20)
-    for cut in list(range(0, min(len(whole), 400), 7)) + [len(whole) - 1]:
-        for data in (whole[:cut], whole[:cut] + b"\xff" * 64, b"\x00" * cut, whole[:cut] + whole[::-1]):
+    for cut in list(range(0, min(len(whole), 600), 7)) + [len(whole) - 1]:
+        for data in (whole[:cut], whole[:cut] + b"\xff" * 64, b"\x00" * cut, whole[:cut] + whole[::-1], whole[cut:]):
+            try:
+                assert audio_validation.measured_seconds(data, container) > 0
+            except audio_validation.Unmeasurable:
+                pass
             seconds = audio_validation.duration_seconds(data, container)
             assert seconds is None or seconds > 0
-    assert audio_validation.duration_seconds(b"", container) is None
-    assert audio_validation.duration_seconds(whole, "mp3") is None and audio_validation.duration_seconds(whole, None) is None
+    with pytest.raises(audio_validation.Unmeasurable):
+        audio_validation.measured_seconds(b"", container)
+
+
+def test_counting_is_bounded_whatever_the_upload_contains():
+    """Three megabytes of the smallest possible elements: refused after a fixed number of steps, not after minutes."""
+    floods = {"webm": audio_samples.webm_opus(0) + b"\xec\x80" * 1_400_000, "ogg": audio_samples._page(0, 0, []) * 100_000,
+              "mp4": audio_samples.mp4_aac(1)[:24] + b"\x00\x00\x00\x08free" * 370_000}
+    for container, data in floods.items():
+        started = time.monotonic()
+        with pytest.raises(audio_validation.Unmeasurable):
+            audio_validation.measured_seconds(data, container)
+        assert time.monotonic() - started < 10, container
 
 
 def test_a_recording_longer_than_the_limit_is_refused_whatever_its_size(client, speech, monkeypatch):
@@ -928,19 +1077,21 @@ def test_a_recording_longer_than_the_limit_is_refused_whatever_its_size(client, 
         monkeypatch.setenv(name, value)
     upload = lambda data, kind="audio/webm": client.post("/api/dictation/transcribe", content=data, headers={"Content-Type": kind})
     long = upload(webm(600))
-    assert len(webm(600)) < 2_000 and long.status_code == 413 and long.json() == {"detail": dictation.RECORDING_TOO_LONG}
-    assert upload(ogg(120), "audio/ogg").status_code == 413 and speech.calls == []
+    assert long.status_code == 413 and long.json() == {"detail": dictation.RECORDING_TOO_LONG}
+    assert upload(audio_samples.ogg_opus(120), "audio/ogg").status_code == 413
+    assert upload(audio_samples.mp4_aac(120), "audio/mp4").status_code == 413 and speech.calls == []
     assert upload(webm(dictation.MAX_RECORDING_SECONDS + 3)).status_code == 200      # the browser's last chunk may run slightly over
-    assert upload(ogg(30), "audio/ogg").status_code == 200 and len(speech.calls) == 2
+    assert upload(audio_samples.ogg_opus(30), "audio/ogg").status_code == 200
+    assert upload(audio_samples.mp4_aac(30), "audio/mp4").status_code == 200 and len(speech.calls) == 3
 
 
-def test_where_anyone_may_send_a_recording_its_length_must_be_readable(deployed, shared_store, speech, monkeypatch):
-    for name, value in {"DICTATION_ENABLED": "1", "DICTATION_ALLOW_REMOTE": "1", "GUARD_DAILY_TRANSCRIPTION": "5"}.items():
+def test_demo_mode_measures_recordings_like_every_other_mode(client, speech, monkeypatch):
+    for name, value in {"DICTATION_ENABLED": "1", "DICTATION_MOCK": "1"}.items():
         monkeypatch.setenv(name, value)
-    upload = lambda data: ask("POST", "/api/dictation/transcribe", content=data, headers={"Content-Type": "audio/webm"})
-    unknown = upload(b"\x1a\x45\xdf\xa3" + b"\x00" * 200)
-    assert unknown.status_code == 415 and unknown.json() == {"detail": dictation.RECORDING_LENGTH_UNKNOWN} and speech.calls == []
-    assert upload(webm(5)).status_code == 200 and len(speech.calls) == 1
+    upload = lambda data: client.post("/api/dictation/transcribe", content=data, headers={"Content-Type": "audio/webm"})
+    assert upload(webm(2)).status_code == 200 and upload(webm(2)).json()["mock"] is True
+    assert upload(b"\x1a\x45\xdf\xa3" + b"\x00" * 200).status_code == 415 and upload(webm(600)).status_code == 413
+    assert speech.calls == []
 
 
 def test_the_upload_limit_in_bytes_is_enforced_twice(client, speech, monkeypatch):

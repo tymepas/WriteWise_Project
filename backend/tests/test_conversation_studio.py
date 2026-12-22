@@ -134,7 +134,8 @@ def test_request_to_openai_uses_server_side_configuration(client, fake):
     # Settings that would hand control elsewhere, or that the current models reject.
     assert not {"temperature", "top_p", "tools", "tool_choice", "include", "background", "stream"} & set(call)
     assert [m["role"] for m in call["input"]] == ["user"]
-    assert fake.options == [{"timeout": cs.TIMEOUT_SECONDS, "max_retries": cs.MAX_RETRIES}]
+    # The call names its key (Conversation Studio's; off a deployed server that may be the shared test key).
+    assert fake.options == [{"api_key": "test-key-not-real", "timeout": cs.TIMEOUT_SECONDS, "max_retries": cs.MAX_RETRIES}]
 
 
 def test_model_and_effort_come_from_the_environment(client, fake, monkeypatch):

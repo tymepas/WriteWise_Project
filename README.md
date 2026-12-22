@@ -87,7 +87,7 @@ Conversation Studio needs `OPENAI_CONVERSATION_MODEL` on the server. Without it 
 
 Speak instead of typing in Writing Studio's main editor and additional context, and in Conversation Studio's intention and refinement fields. Click the microphone, record (up to 90 seconds), stop, and choose **Transcribe**. You always review and can edit the transcript before it goes into the field. It is inserted at your cursor, never truncated and never submitted for you. Optional **Clean up transcript** proposes a tidier version; a correction that could change the meaning is a suggestion you accept or reject one by one, and a correction with a high impact asks for a second confirmation.
 
-**Smart Dictation is off by default and must stay off in production for now.** When it is off, no microphone control is shown and no dictation request is made. Live dictation answers only requests from the local machine, and never on Vercel, until sign-in, rate limits and a provider spending limit exist. It has been tested with fake providers and a fake microphone only in this repository; testing with a real microphone is pending. To try it locally without any AI service, see [Local test mode](#local-test-mode-no-key-no-cost).
+**Smart Dictation is off by default and stays closed publicly until it has been verified with real microphones.** When it is off, no microphone control is shown and no dictation request is made. The server counts the length of every recording from the audio itself and refuses more than 90 seconds, and anything it cannot count (it accepts WebM or Ogg with Opus, MP4 with AAC, and uncompressed WAV). On a deployed server it needs a key of its own, the platform declaration and `DICTATION_ALLOW_REMOTE=1`; [SECURITY.md](SECURITY.md) section 8 lists what is still required. It has been tested with fake providers and a fake microphone only. To try it locally without any AI service, see [Local test mode](#local-test-mode-no-key-no-cost).
 
 ---
 
@@ -479,7 +479,7 @@ Each turn is capped at 8,000 output tokens, with a 60 second timeout and one ret
 | Endpoint | What it does |
 |----------|--------------|
 | `GET /api/dictation/status` | What the browser may offer: `available`, `cleanup_available`, `mock` and the limits. No key, model name or provider detail is exposed. With dictation off it returns `available: false` |
-| `POST /api/dictation/transcribe` | Raw audio as the request body (`Content-Type` is the recording's MIME type), at most 3 MB and 90 seconds. Returns `transcript`, `language`, `detected_languages`. Audio is held in memory for the one request and never written to disk or logged |
+| `POST /api/dictation/transcribe` | Raw audio as the request body (`Content-Type` is the recording's MIME type), at most 3 MB and 90 seconds of audio as counted by the server; a recording it cannot count answers 415. Returns `transcript`, `language`, `detected_languages`. Audio is held in memory for the one request and never written to disk or logged |
 | `POST /api/dictation/cleanup` | `{"transcript": "..."}` (at most 5,000 characters). Returns `cleaned_transcript`, `review_notes`, `possible_corrections` (each may list `also_removes` and may be marked `high_impact`) and `risk_flags` |
 
 With dictation off, `transcribe` and `cleanup` answer 503. A live request that is not local answers 403. A spent per-process cap answers 429 with `limit_reached`.
@@ -500,12 +500,12 @@ With dictation off, `transcribe` and `cleanup` answer 503. A live request that i
 | `DICTATION_CLEANUP_ENABLED` | `1` adds the optional transcript cleanup. Off by default |
 | `OPENAI_TRANSCRIPTION_MODEL` | Required for live dictation; no default |
 | `OPENAI_DICTATION_CLEANUP_MODEL` | Required for live cleanup; no default and never inherited from another model setting |
-| `DICTATION_ALLOW_REMOTE` | `1` lets live dictation answer requests that are not local. Do not set it until sign-in, rate limits and a provider spending limit exist |
+| `DICTATION_ALLOW_REMOTE` | `1` lets live dictation answer requests that are not local. Do not set it in production until the requirements of SECURITY.md section 8 are complete |
 | `DICTATION_MAX_TRANSCRIPTIONS`, `DICTATION_MAX_CLEANUPS` | Optional caps on live provider requests, counted in the memory of one server process and reset when it restarts. Not a spending limit on serverless hosting |
 | `CONVERSATION_STUDIO_MOCK`, `DICTATION_MOCK` | `1` returns labelled demo data and calls no AI service. Local use only; never set in a deployment |
 | `CORS_ORIGINS` | Allowed frontend origins (comma-separated), e.g. `http://localhost:3000` |
 
-`OPENAI_CONVERSATION_API_KEY` is Conversation Studio's own key; on a deployed server it is required and must differ from `OPENAI_API_KEY`. `GUARD_PLATFORM_CONTROLS` is the owner's declaration that the firewall rule and the provider's hard spend limit are in place; its only accepted value is `firewall,spend-limit`. Both, and the settings of the optional counter store (`UPSTASH_REDIS_REST_*`, other `GUARD_*`, `WRITEWISE_DEPLOYED`), are described in [SECURITY.md](SECURITY.md). `CORS_ORIGINS` takes exact origins only; `*` is not accepted, and when it is unset a deployed server allows no other website while a local one allows local pages.
+`OPENAI_CONVERSATION_API_KEY` is Conversation Studio's own key; on a deployed server it is required and must differ from `OPENAI_API_KEY`. `OPENAI_DICTATION_API_KEY` is Smart Dictation's own key for transcription and cleanup; on a deployed server it is required and must differ from both others. `GUARD_PLATFORM_CONTROLS` is the owner's declaration that the firewall rule and the provider's hard spend limit are in place; its only accepted value is `firewall,spend-limit`. Both, and the settings of the optional counter store (`UPSTASH_REDIS_REST_*`, other `GUARD_*`, `WRITEWISE_DEPLOYED`), are described in [SECURITY.md](SECURITY.md). `CORS_ORIGINS` takes exact origins only; `*` is not accepted, and when it is unset a deployed server allows no other website while a local one allows local pages.
 
 `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT` and `DICTATION_CLEANUP_MODEL` are not used. If they are set, the server ignores them and logs their names, never their values.
 

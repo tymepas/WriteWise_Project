@@ -78,8 +78,8 @@ LANGUAGES = {
 DISABLED = "Smart Dictation is not enabled on this server."
 RECORDING_TOO_LONG = (f"The recording is longer than {MAX_RECORDING_SECONDS} seconds and was not transcribed. "
                       "Record a shorter clip.")
-RECORDING_LENGTH_UNKNOWN = ("The length of this recording could not be read, so it was not transcribed. "
-                            "Try a current version of Chrome, Edge or Firefox.")
+RECORDING_NOT_MEASURABLE = ("This recording is in a form WriteWise cannot check, so it was not transcribed. "
+                            "Record again in a current version of Chrome, Edge, Firefox or Safari.")
 MISCONFIGURED = "Smart Dictation is not configured correctly on the server."
 LOCAL_ONLY = ("Smart Dictation is limited to local use on this server until access controls are in place.")
 CLEANUP_DISABLED = "Transcript cleanup is not enabled on this server. You can still edit the transcript yourself."
@@ -264,7 +264,7 @@ def _cleanup_ready(cfg: Settings) -> bool:
         transcript_cleanup.configured_model()
     except ProviderError:
         return False
-    return openai_structured.has_credentials() and _within("cleanups", cfg.max_cleanups)
+    return bool(usage_guard.dictation_key()) and _within("cleanups", cfg.max_cleanups)
 
 
 def _require(request: Request, *, cleanup: bool = False) -> Settings:
@@ -390,15 +390,19 @@ async def dictation_transcribe(request: Request, language: str = "auto"):
     filename, container = AUDIO_TYPES[mime_type]
     if sniff_container(audio) != container:
         raise HTTPException(status_code=415, detail="The recording does not look like valid audio. Record again.")
-    # Transcription is billed by the minute, and the size limit alone does not bound the length (audio_validation.py).
-    seconds = audio_validation.duration_seconds(audio, container)
-    logger.info("Recording received: container=%s bytes=%d seconds=%s", container, len(audio),
-                "unknown" if seconds is None else f"{seconds:.1f}")
-    if seconds is not None and seconds > MAX_RECORDING_SECONDS + RECORDING_GRACE_SECONDS:
+    # Transcription is billed by the minute. The length is counted from the audio itself (audio_validation.py), on
+    # every server and in every mode: a recording that cannot be counted completely is not sent anywhere.
+    try:
+        counted = audio_validation.measured_seconds(audio, container)
+    except audio_validation.Unmeasurable as problem:
+        logger.warning("Recording refused, not measurable: container=%s bytes=%d reason=%s", container, len(audio), problem.reason)
+        raise HTTPException(status_code=415, detail=RECORDING_NOT_MEASURABLE)
+    declared = audio_validation.duration_seconds(audio, container)
+    seconds = max(counted, declared or 0.0)     # neither the packets nor the timestamps may say more than the limit
+    logger.info("Recording received: container=%s bytes=%d seconds=%.1f counted=%.1f declared=%s", container, len(audio), seconds,
+                counted, "none" if declared is None else f"{declared:.1f}")
+    if seconds > MAX_RECORDING_SECONDS + RECORDING_GRACE_SECONDS:
         raise HTTPException(status_code=413, detail=RECORDING_TOO_LONG)
-    if seconds is None and not cfg.mock and usage_guard.deployed():
-        # Where every transcription costs money and anyone may send one, a length that cannot be read is refused.
-        raise HTTPException(status_code=415, detail=RECORDING_LENGTH_UNKNOWN)
 
     try:
         if cfg.mock:
@@ -498,7 +502,7 @@ async def dictation_cleanup(req: transcript_cleanup.CleanupRequest, request: Req
     try:
         if not cfg.mock:
             transcript_cleanup.configured_model()
-            if not openai_structured.has_credentials():
+            if not usage_guard.dictation_key():
                 raise ProviderError(503, "Transcript cleanup is not configured yet: the API key is missing on the server.")
             # Counted before sending, so a failed or timed-out request (which may still be billed) counts too.
             _reserve("cleanups", cfg.max_cleanups, "cleanup")

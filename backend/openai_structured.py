@@ -79,12 +79,18 @@ def warn_obsolete_settings() -> None:
 _client: Optional[AsyncOpenAI] = None
 
 
-def get_client() -> AsyncOpenAI:
-    """The shared client for structured calls. The key is read on the server only: Conversation Studio's own key
-    (OPENAI_CONVERSATION_API_KEY) when set. Where that key is required, the Writing Studio key is never used instead
-    (usage_guard.conversation_key)."""
+def feature_key(feature: str) -> str:
+    """The key a structured call is made with: Smart Dictation's own for transcript cleanup, Conversation Studio's
+    for everything else. "" when that feature has no key it may use here (usage_guard)."""
+    return usage_guard.dictation_key() if feature.startswith("dictation") else usage_guard.conversation_key()
+
+
+def get_client(api_key: Optional[str] = None) -> AsyncOpenAI:
+    """The one connection for structured calls. Keys are read on the server only. Every call names its own key
+    (generate_json), so which key built the connection does not matter; where a feature's own key is required, no
+    other feature's key is ever used instead (usage_guard.conversation_key, usage_guard.dictation_key)."""
     global _client
-    api_key = usage_guard.conversation_key()
+    api_key = api_key or usage_guard.conversation_key()
     if not api_key:
         raise ProviderError(503, NOT_CONFIGURED)
     if _client is None:
@@ -157,7 +163,10 @@ async def generate_json(
 ) -> dict:
     """One Responses API call constrained to `schema` (strict). Returns the parsed JSON object or
     raises ProviderError. `feature` only labels the logs."""
-    client = get_client().with_options(timeout=timeout, max_retries=max_retries)
+    api_key = feature_key(feature)
+    if not api_key:
+        raise ProviderError(503, NOT_CONFIGURED)
+    client = get_client(api_key).with_options(api_key=api_key, timeout=timeout, max_retries=max_retries)
     context_chars = len(user_content)
     request = {
         "model": model,

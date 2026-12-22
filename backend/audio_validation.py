@@ -1,12 +1,19 @@
-"""How long a recording is, read from its container without decoding the audio.
+"""How long a recording is, measured on the server without decoding the audio.
 
-The size limit alone does not bound what a transcription costs: speech can be compressed so far that three megabytes
-hold more than an hour. Transcription is billed by the minute, so the server measures the length itself and does not
-rely on the browser's timer.
+Transcription is billed by the minute, so the server does not believe the browser's timer, the size of the upload
+(speech compresses so far that three megabytes can hold hours), or the timestamps a file declares about itself.
 
-duration_seconds() returns the length in seconds, or None when it cannot be read with confidence. It never raises: the
-bytes come from the network and may be anything. Each parser walks the file once and stops at the first thing it does
-not understand.
+measured_seconds() counts the audio itself. For Opus (WebM and Ogg) every packet says in its first byte how much sound
+it holds, and a decoder produces exactly that much; for AAC in MP4 every sample is one frame of a fixed length; for
+uncompressed WAV the length follows from the number of bytes. The file has to be exactly what such a recording looks
+like: one audio track, a codec this module can count, and every byte accounted for. Anything else raises
+Unmeasurable and is refused, because a part this module did not count might still be decoded and billed.
+
+duration_seconds() reads the declared timestamps as before. The caller takes the larger of the two, so that neither
+many packets with small timestamps nor few packets with a long declared span gets through.
+
+Both walk the file once, in a bounded number of steps, and never raise anything but Unmeasurable: the bytes come from
+the network and may be anything. No dependency is needed, and nothing is decoded.
 """
 from typing import Optional
 
@@ -244,3 +251,379 @@ def _mp4(data: bytes) -> Optional[float]:
     fragments = total / scale if total and scale else None
     lengths = [v for v in (whole, fragments) if v]
     return max(lengths) if lengths else None
+
+
+# ====================================================================================================================
+# The length of the audio itself
+# ====================================================================================================================
+
+class Unmeasurable(Exception):
+    """The recording is not one this module can count completely. `reason` names why, for the log."""
+
+    def __init__(self, reason: str):
+        super().__init__(reason)
+        self.reason = reason
+
+
+def measured_seconds(data: bytes, container: Optional[str]) -> float:
+    """Seconds of audio a decoder would produce from these bytes. Raises Unmeasurable for anything it cannot count."""
+    counter = {"webm": _count_webm, "ogg": _count_ogg, "mp4": _count_mp4, "wav": _count_wav}.get(container or "")
+    if counter is None:
+        raise Unmeasurable("format_not_countable")
+    try:
+        seconds = counter(data)
+    except Unmeasurable:
+        raise
+    except Exception:
+        raise Unmeasurable("malformed") from None
+    if not 0 < seconds < 86_400:
+        raise Unmeasurable("no_audio")
+    return seconds
+
+
+# ---------- Opus ----------
+
+def opus_packet_ms(packet: bytes) -> float:
+    """What one Opus packet holds, from its first byte (RFC 6716, section 3.1): the frame length and how many frames."""
+    if not packet:
+        raise Unmeasurable("empty_opus_packet")
+    config, code = packet[0] >> 3, packet[0] & 3
+    if config < 12:
+        frame = (10, 20, 40, 60)[config & 3]
+    elif config < 16:
+        frame = (10, 20)[config & 1]
+    else:
+        frame = (2.5, 5, 10, 20)[config & 3]
+    if code == 0:
+        frames = 1
+    elif code in (1, 2):
+        frames = 2
+    else:
+        if len(packet) < 2:
+            raise Unmeasurable("truncated_opus_packet")
+        frames = packet[1] & 0x3F
+    if frames == 0 or frame * frames > 120:
+        raise Unmeasurable("invalid_opus_packet")
+    return frame * frames
+
+
+# ---------- WebM with one Opus track ----------
+
+_EBML_HEADER, _TRACKS, _TRACK_ENTRY = 0x1A45DFA3, 0x1654AE6B, 0xAE
+_TRACK_NUMBER, _TRACK_TYPE, _CODEC_ID, _CONTENT_ENCODINGS, _DOC_TYPE = 0xD7, 0x83, 0x86, 0x6D80, 0x4282
+_MASTERS = {_SEGMENT, _CLUSTER, _BLOCK_GROUP, _TRACKS, _TRACK_ENTRY}
+_UNKNOWN_SIZE_ALLOWED = {_SEGMENT, _CLUSTER}
+# What ends a cluster of unknown size: the next element that belongs directly to the segment.
+_SEGMENT_CHILDREN = {_CLUSTER, _INFO, _TRACKS, 0x114D9B74, 0x1C53BB6B, 0x1254C367, 0x1941A469, 0x1043A770}
+
+
+def _count_webm(data: bytes) -> float:
+    at, total_ms, steps = 0, 0.0, 0
+    stack = []                      # (element, end offset or None when the size is unknown)
+    tracks, track, seen_header, seen_segment = [], None, False, False
+    while at < len(data):
+        steps += 1
+        if steps > MAX_ELEMENTS:
+            raise Unmeasurable("too_many_elements")
+        while stack and stack[-1][1] is not None and at == stack[-1][1]:
+            stack.pop()             # a master of known size ends exactly where its last child ends
+        if at == len(data):
+            break
+        head = _vint(data, at, True)
+        size = _vint(data, at + head[1], False) if head else None
+        if head is None or size is None:
+            raise Unmeasurable("malformed_element")
+        element, (length, size_used, unknown) = head[0], size
+        start = at + head[1] + size_used
+        if element in _SEGMENT_CHILDREN:
+            while stack and stack[-1][0] != _SEGMENT:
+                if stack[-1][1] is not None:
+                    raise Unmeasurable("element_crosses_its_parent")
+                stack.pop()         # an unknown-size cluster ends here
+        parent = stack[-1][0] if stack else None
+        if not seen_header:
+            if element != _EBML_HEADER or unknown:
+                raise Unmeasurable("not_webm")
+        elif parent is None and element != _SEGMENT:
+            raise Unmeasurable("data_outside_the_segment")
+        if unknown and element not in _UNKNOWN_SIZE_ALLOWED:
+            raise Unmeasurable("unknown_size")
+        end = None if unknown else start + length
+        if end is not None:
+            limit = next((e for _, e in reversed(stack) if e is not None), len(data))
+            if end > limit:
+                raise Unmeasurable("element_crosses_its_parent")
+        if element == _EBML_HEADER:
+            if seen_header:
+                raise Unmeasurable("second_header")
+            seen_header = True
+            body = data[start:end]
+            if b"\x42\x82" in body and not any(kind in body for kind in (b"webm", b"matroska")):
+                raise Unmeasurable("not_webm")
+            at = end
+            continue
+        if element in _MASTERS:
+            if element == _SEGMENT:
+                if seen_segment or parent is not None:
+                    raise Unmeasurable("second_segment")
+                seen_segment = True
+            elif (element in (_CLUSTER, _TRACKS) and parent != _SEGMENT) or (element == _TRACK_ENTRY and parent != _TRACKS) \
+                    or (element == _BLOCK_GROUP and parent != _CLUSTER):
+                raise Unmeasurable("misplaced_element")
+            if element == _TRACK_ENTRY:
+                tracks.append({})
+            stack.append((element, end))
+            at = start
+            continue
+        body = data[start:end]
+        if parent == _TRACK_ENTRY:
+            if element == _CONTENT_ENCODINGS:
+                raise Unmeasurable("encoded_track")         # compression or encryption would hide the packets
+            if element in (_TRACK_NUMBER, _TRACK_TYPE):
+                tracks[-1][element] = _uint(body)
+            elif element == _CODEC_ID:
+                tracks[-1][element] = body
+        elif element in (_SIMPLE_BLOCK, _BLOCK):
+            if (element == _SIMPLE_BLOCK and parent != _CLUSTER) or (element == _BLOCK and parent != _BLOCK_GROUP):
+                raise Unmeasurable("misplaced_block")
+            if track is None:
+                if len(tracks) != 1 or tracks[0].get(_TRACK_TYPE) != 2 or tracks[0].get(_CODEC_ID) != b"A_OPUS":
+                    raise Unmeasurable("not_one_opus_track")
+                track = tracks[0].get(_TRACK_NUMBER)
+            number = _vint(body, 0, False)
+            if number is None or number[0] != track or len(body) < number[1] + 3:
+                raise Unmeasurable("block_of_another_track")
+            if body[number[1] + 2] & 0x06:
+                raise Unmeasurable("laced_block")           # several frames in one block: not what a recorder writes
+            total_ms += opus_packet_ms(body[number[1] + 3:])
+        at = end
+    if any(end is not None and end != len(data) for _, end in stack):
+        raise Unmeasurable("truncated")
+    if track is None:
+        raise Unmeasurable("no_audio")
+    return total_ms / 1000
+
+
+# ---------- Ogg with one Opus stream ----------
+
+def _count_ogg(data: bytes) -> float:
+    at, serial, sequence, steps = 0, None, 0, 0
+    packets, total_ms = 0, 0.0
+    start_of_packet, open_packet = b"", False            # the first bytes of a packet that continues on the next page
+    while at < len(data):
+        steps += 1
+        if steps > MAX_ELEMENTS:
+            raise Unmeasurable("too_many_elements")
+        if data[at:at + 4] != b"OggS" or at + 27 > len(data) or data[at + 4] != 0:
+            raise Unmeasurable("not_a_page")              # junk between pages could hide audio from this count
+        page_serial = data[at + 14:at + 18]
+        if serial is None:
+            serial = page_serial
+        if page_serial != serial or int.from_bytes(data[at + 18:at + 22], "little") != sequence:
+            raise Unmeasurable("more_than_one_stream")
+        continued = bool(data[at + 5] & 0x01)
+        if continued != open_packet:
+            raise Unmeasurable("broken_packet")
+        sequence += 1
+        segments = data[at + 26]
+        table = data[at + 27:at + 27 + segments]
+        body = at + 27 + segments
+        if len(table) < segments or body + sum(table) > len(data):
+            raise Unmeasurable("truncated")
+        for lacing in table:
+            piece = data[body:body + lacing]
+            body += lacing
+            if len(start_of_packet) < 8:
+                start_of_packet += piece[:8 - len(start_of_packet)]
+            open_packet = lacing == 255
+            if open_packet:
+                continue
+            if packets == 0:
+                if not start_of_packet.startswith(b"OpusHead"):
+                    raise Unmeasurable("not_opus")
+            elif packets == 1:
+                if not start_of_packet.startswith(b"OpusTags"):
+                    raise Unmeasurable("not_opus")
+            else:
+                total_ms += opus_packet_ms(start_of_packet)
+            packets += 1
+            start_of_packet = b""
+        at = body
+    if open_packet or packets < 3:
+        raise Unmeasurable("truncated" if open_packet else "no_audio")
+    return total_ms / 1000
+
+
+# ---------- Uncompressed WAV ----------
+
+def _count_wav(data: bytes) -> float:
+    if data[:4] != b"RIFF" or data[8:12] != b"WAVE":
+        raise Unmeasurable("not_wav")
+    at, rate, block = 12, None, None
+    for _ in range(MAX_ELEMENTS):
+        if at + 8 > len(data):
+            break
+        name, size = data[at:at + 4], int.from_bytes(data[at + 4:at + 8], "little")
+        if name == b"fmt ":
+            if size < 16 or at + 24 > len(data):
+                raise Unmeasurable("truncated")
+            kind = int.from_bytes(data[at + 8:at + 10], "little")
+            if kind == 0xFFFE and size >= 26:
+                kind = int.from_bytes(data[at + 32:at + 34], "little")
+            channels = int.from_bytes(data[at + 10:at + 12], "little")
+            rate = int.from_bytes(data[at + 12:at + 16], "little")
+            block = int.from_bytes(data[at + 20:at + 22], "little")
+            bits = int.from_bytes(data[at + 22:at + 24], "little")
+            # Uncompressed only: then the number of bytes is the length. A compressed WAV would only declare a rate.
+            if kind not in (1, 3) or not 1 <= channels <= 8 or not 8_000 <= rate <= 192_000 or bits not in (8, 16, 24, 32) \
+                    or block != channels * bits // 8:
+                raise Unmeasurable("wav_not_uncompressed")
+        elif name == b"data":
+            if not rate:
+                raise Unmeasurable("wav_without_format")
+            return (len(data) - (at + 8)) / (rate * block)   # everything after the header counts, whatever size it declares
+        at += 8 + size + (size & 1)
+    raise Unmeasurable("no_audio")
+
+
+# ---------- MP4 with one AAC track ----------
+
+_AAC_RATES = (96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350)
+# The boxes a recording has at its top level. Anything else there, such as stray bytes after the end, is refused.
+_MP4_TOP = {b"ftyp", b"styp", b"moov", b"moof", b"mdat", b"free", b"skip", b"sidx", b"mfra", b"wide"}
+
+
+def _children(data: bytes, start: int, end: int) -> list:
+    """The boxes between start and end. They have to fill that range exactly."""
+    found, at = [], start
+    while at < end:
+        if at + 8 > end or len(found) > MAX_ELEMENTS:
+            raise Unmeasurable("malformed_box")
+        size, name, header = _uint(data[at:at + 4]), data[at + 4:at + 8], 8
+        if size == 1:
+            if at + 16 > end:
+                raise Unmeasurable("malformed_box")
+            size, header = _uint(data[at + 8:at + 16]), 16
+        elif size == 0:
+            size = end - at
+        if size < header or at + size > end:
+            raise Unmeasurable("malformed_box")
+        found.append((name, at + header, at + size))
+        at += size
+    return found
+
+
+def _only(boxes: list, name: bytes, what: str):
+    matching = [b for b in boxes if b[0] == name]
+    if len(matching) != 1:
+        raise Unmeasurable(what)
+    return matching[0][1], matching[0][2]
+
+
+def _aac_frame(config: bytes):
+    """Sample rate and samples per frame from an AudioSpecificConfig (ISO 14496-3, 1.6.2.1)."""
+    bits, at = int.from_bytes(config, "big"), [len(config) * 8]
+
+    def take(count: int) -> int:
+        if at[0] < count:
+            raise Unmeasurable("truncated_audio_config")
+        at[0] -= count
+        return (bits >> at[0]) & ((1 << count) - 1)
+
+    def rate() -> int:
+        index = take(4)
+        if index == 15:
+            return take(24)
+        if index >= len(_AAC_RATES):
+            raise Unmeasurable("unknown_sample_rate")
+        return _AAC_RATES[index]
+
+    kind = take(5)
+    core_rate = rate()
+    take(4)                                                   # channels
+    if kind in (5, 29):                                       # SBR or parametric stereo wrapped around a core codec
+        rate()                                                # the output rate; the frames are counted at the core rate
+        kind = take(5)
+    if kind != 2:                                             # AAC LC, the only kind a browser records
+        raise Unmeasurable("not_aac_lc")
+    samples = 960 if take(1) else 1024
+    if not 7_000 <= core_rate <= 96_000:
+        raise Unmeasurable("unknown_sample_rate")
+    return core_rate, samples
+
+
+def _descriptor(data: bytes, at: int, end: int):
+    """One MPEG-4 descriptor: (tag, start of its content, end of its content)."""
+    if at + 2 > end:
+        raise Unmeasurable("truncated_audio_config")
+    tag, length, at = data[at], 0, at + 1
+    for _ in range(4):
+        if at >= end:
+            raise Unmeasurable("truncated_audio_config")
+        length, more, at = (length << 7) | (data[at] & 0x7F), data[at] & 0x80, at + 1
+        if not more:
+            break
+    if at + length > end:
+        raise Unmeasurable("truncated_audio_config")
+    return tag, at, at + length
+
+
+def _count_mp4(data: bytes) -> float:
+    top = _children(data, 0, len(data))
+    if any(name not in _MP4_TOP for name, _, _ in top):
+        raise Unmeasurable("unknown_top_level_box")
+    moov = _children(data, *_only(top, b"moov", "not_one_movie"))
+    trak = _children(data, *_only(moov, b"trak", "not_one_track"))
+    header = _only(trak, b"tkhd", "malformed_track")[0]
+    track_id = _uint(data[header + 20:header + 24]) if data[header] == 1 else _uint(data[header + 12:header + 16])
+    mdia = _children(data, *_only(trak, b"mdia", "malformed_track"))
+    handler = _only(mdia, b"hdlr", "malformed_track")[0]
+    if data[handler + 8:handler + 12] != b"soun":
+        raise Unmeasurable("not_an_audio_track")
+    minf = _children(data, *_only(mdia, b"minf", "malformed_track"))
+    stbl = _children(data, *_only(minf, b"stbl", "malformed_track"))
+    stsd, stsd_end = _only(stbl, b"stsd", "malformed_track")
+    if _uint(data[stsd + 4:stsd + 8]) != 1:
+        raise Unmeasurable("not_one_sample_description")
+    name, entry, entry_end = _children(data, stsd + 8, stsd_end)[0]
+    if name != b"mp4a" or _uint(data[entry + 8:entry + 10]) != 0:
+        raise Unmeasurable("not_aac")
+    esds, esds_end = _only(_children(data, entry + 28, entry_end), b"esds", "not_aac")
+    tag, at, end = _descriptor(data, esds + 4, esds_end)
+    if tag != 0x03 or at + 3 > end:
+        raise Unmeasurable("not_aac")
+    flags = data[at + 2]
+    at += 3 + (2 if flags & 0x80 else 0)
+    if flags & 0x40:
+        at += 1 + data[at]
+    at += 2 if flags & 0x20 else 0
+    tag, at, end = _descriptor(data, at, end)
+    if tag != 0x04 or data[at] not in (0x40, 0x66, 0x67, 0x68):  # MPEG-4 and MPEG-2 AAC
+        raise Unmeasurable("not_aac")
+    tag, at, end = _descriptor(data, at + 13, end)
+    if tag != 0x05:
+        raise Unmeasurable("not_aac")
+    rate, per_frame = _aac_frame(data[at:end])
+
+    frames = 0
+    sizes = [b for b in stbl if b[0] in (b"stsz", b"stz2")]
+    if len(sizes) != 1:
+        raise Unmeasurable("malformed_track")
+    frames += _uint(data[sizes[0][1] + 8:sizes[0][1] + 12])   # samples listed in the movie itself
+    for name, start, end in top:                              # and those in fragments, as browsers write them
+        if name != b"moof":
+            continue
+        for part, part_at, part_end in _children(data, start, end):
+            if part != b"traf":
+                continue
+            boxes = _children(data, part_at, part_end)
+            tfhd = _only(boxes, b"tfhd", "malformed_fragment")[0]
+            if _uint(data[tfhd + 4:tfhd + 8]) != track_id:
+                raise Unmeasurable("fragment_of_another_track")
+            for box, box_at, _ in boxes:
+                if box == b"trun":
+                    frames += _uint(data[box_at + 4:box_at + 8])
+    if frames > MAX_ELEMENTS * 10:
+        raise Unmeasurable("too_many_elements")
+    return frames * per_frame / rate
+
