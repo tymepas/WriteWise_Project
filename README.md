@@ -10,6 +10,13 @@ Browser → React frontend (localhost:3000) → FastAPI backend (localhost:8001)
 
 Fix grammar, rewrite content, generate emails, paraphrase text, summarize documents, and more — all in one place.
 
+The app has two workspaces, chosen in the header:
+
+- **Writing Studio** (opens first): the writing modes below.
+- **Conversation Studio**: paste a message you received, say what you want, and get a reply you can refine by talking, with your facts and limits kept in a ledger. See [Conversation Studio](#conversation-studio).
+
+**Smart Dictation** (speak instead of typing) is included but switched off by default. See [Smart Dictation](#smart-dictation).
+
 ---
 
 ## Features
@@ -48,6 +55,39 @@ Fix grammar, rewrite content, generate emails, paraphrase text, summarize docume
 - Button label changes contextually ("Expand" or "Shorten")
 - "Try with Example" CTA auto-fills a real job posting and switches to Email mode
 - No em dashes or double hyphens in any AI output — enforced at the system prompt level
+- Light, dark and system themes, chosen in the header and remembered in your browser (`localStorage`). Light is the default
+
+### Checks on Writing Studio results
+
+Writing Studio is instructed to work only from what you supplied and to keep your facts, figures, dates, negations, conditions and commitments. After each result, the server also compares the result with your text using word rules and lists what it noticed under the result, for example a changed figure or date, a dropped "not", a promise that was not in your text, or a bracketed placeholder.
+
+- A finding is a pointer for you to check. The text is never changed because of a finding.
+- No findings does **not** mean the meaning was verified. The rules see words, not meaning, and a reworded fact can pass unnoticed. **Always read the result before you use it.**
+- If your text needed no change, it comes back as you wrote it and the result says so.
+
+### Conversation Studio
+
+1. Paste the **message you received** and write **what you want to say** (rough notes are fine). "Load example" fills in a fictional scenario.
+2. **Generate response.** You get the sender's concerns and requests, a suggested reply with a Copy button, warnings under "Check before sending", and a **context ledger** with the facts you gave, your constraints and what the sender stated.
+3. **Refine by talking**: "Make it shorter", "Do not mention the incidence rate", "Add that we will share another update tomorrow". Your facts and constraints stay unless you change them. The last change can be undone.
+4. **Copy** the reply and send it yourself. Nothing is sent for you.
+
+How it protects you:
+
+- **Stateless.** The browser holds the session in memory and sends it with every turn. Nothing is stored, and a reload clears it.
+- **Your ledger is merged on the server.** A fact or constraint can only change when your instruction supports it, and each change is shown. A sender's figure is never relabelled as something you said. A fact neither of you stated is listed as unconfirmed and is not sent back to the AI until you confirm it.
+- **Commitment protection.** Only your own words authorise a commitment. The server scans every reply for promise-like sentences (guarantees, deadlines, refunds, approvals, new numbers, placeholders) and flags those your words do not support. A plan to send something is not treated as proof that it arrived.
+- **Privacy.** Conversations are not stored and not logged; logs hold error types and character counts only. Text that looks like an API key, password or token is replaced before it is sent to OpenAI. The received message is passed to the model as data, and the model is told not to follow instructions inside it.
+
+These checks are heuristics. They reduce the risk and do not remove it. **Always read the reply before you send it.**
+
+Conversation Studio needs `OPENAI_CONVERSATION_MODEL` on the server. Without it the endpoint answers 503 and Writing Studio is unaffected.
+
+### Smart Dictation
+
+Speak instead of typing in Writing Studio's main editor and additional context, and in Conversation Studio's intention and refinement fields. Click the microphone, record (up to 90 seconds), stop, and choose **Transcribe**. You always review and can edit the transcript before it goes into the field. It is inserted at your cursor, never truncated and never submitted for you. Optional **Clean up transcript** proposes a tidier version; a correction that could change the meaning is a suggestion you accept or reject one by one, and a correction with a high impact asks for a second confirmation.
+
+**Smart Dictation is off by default and must stay off in production for now.** When it is off, no microphone control is shown and no dictation request is made. Live dictation answers only requests from the local machine, and never on Vercel, until sign-in, rate limits and a provider spending limit exist. It has been tested with fake providers and a fake microphone only in this repository; testing with a real microphone is pending. To try it locally without any AI service, see [Local test mode](#local-test-mode-no-key-no-cost).
 
 ---
 
@@ -57,7 +97,7 @@ Fix grammar, rewrite content, generate emails, paraphrase text, summarize docume
 |-------|-----------|
 | Frontend | React 18, Create React App 5 + CRACO, Tailwind CSS, Shadcn UI, Lucide React |
 | Backend | FastAPI, Python |
-| AI | OpenAI Responses API via the official `openai` Python SDK (model set by `OPENAI_MODEL`, default `gpt-5.6-terra`) |
+| AI | OpenAI only, via the official `openai` Python SDK. Writing Studio uses `OPENAI_MODEL` (default `gpt-5.6-terra`); Conversation Studio uses `OPENAI_CONVERSATION_MODEL`; dictation uses `OPENAI_TRANSCRIPTION_MODEL` and `OPENAI_DICTATION_CLEANUP_MODEL`. There is no fallback between them and no other provider |
 | Storage | None. Requests are stateless and nothing is persisted |
 | Fonts | IBM Plex Sans, JetBrains Mono |
 
@@ -71,23 +111,46 @@ writewise/
 │   ├── index.py           # Vercel entrypoint; re-exports the FastAPI app from backend/server.py
 │   └── requirements.txt   # Runtime Python dependencies (used by Vercel and by backend/requirements.txt)
 ├── backend/
-│   ├── server.py          # FastAPI app, all writing modes, prompt construction, OpenAI call
+│   ├── server.py          # FastAPI app, all writing modes, prompt construction, OpenAI call, endpoint wiring
 │   ├── prompt_mode.py     # Prompt mode: its own instructions, URL protection, output cleanup
-│   ├── secret_redaction.py # Removes obvious API keys, tokens and passwords (Prompt mode)
+│   ├── secret_redaction.py # Removes obvious API keys, tokens and passwords
+│   ├── writing_integrity.py # Word rules that compare a Writing Studio result with the user's text
+│   ├── openai_structured.py # Shared client for structured calls (Conversation Studio, transcript cleanup)
+│   ├── conversation_studio.py       # POST /api/conversation/turn: request, prompt, ledger merge, checks
+│   ├── conversation_instructions.py # What the user's instructions say
+│   ├── conversation_authority.py    # Whose words may authorise a commitment
+│   ├── conversation_commitments.py  # Promise-like sentences in a reply
+│   ├── conversation_facts.py        # Where each fact in the ledger comes from
+│   ├── conversation_mock.py         # Canned responses for local demo mode
+│   ├── dictation.py                 # /api/dictation/*: availability, access gate, limits
+│   ├── transcription_provider.py    # Speech to text (OpenAI)
+│   ├── transcript_cleanup.py        # Optional transcript cleanup (OpenAI)
+│   ├── transcript_safety.py         # Checks that a cleanup did not change the meaning
 │   ├── requirements.txt   # Runtime deps (via api/requirements.txt) + uvicorn and test tools
-│   ├── tests/             # Mocked API tests; tests/integration/ holds opt-in live OpenAI tests
+│   ├── tests/             # Offline tests with fake providers; tests/integration/ holds opt-in live OpenAI tests;
+│   │                      # tests/evidence/ holds recorded test data; tests/integrated_server.py is the local test server
 │   ├── .env.example       # Template for backend/.env
-│   └── .env               # OPENAI_API_KEY, OPENAI_MODEL, CORS_ORIGINS (not committed)
+│   └── .env               # OPENAI_API_KEY, model settings, CORS_ORIGINS (not committed)
 │
 ├── frontend/
 │   ├── src/
-│   │   ├── App.js                        # Main app, state, mode logic
-│   │   ├── App.css                       # All styles (dark theme)
+│   │   ├── App.js                        # Shell: studio switch, Writing Studio state and mode logic
+│   │   ├── App.css                       # Styles; every colour comes from theme.css
+│   │   ├── theme.css                     # Colour tokens for the light and dark themes
+│   │   ├── lib/theme.js                  # Theme preference (light, dark, system)
+│   │   ├── lib/conversation/             # Conversation Studio helpers
+│   │   ├── lib/dictation/                # Recording, transcription, cleanup review, insertion
 │   │   └── components/
 │   │       ├── QuickTemplates.jsx        # 4 quick-start template chips
 │   │       ├── PersonalizationPanel.jsx  # Collapsible experience/role/skills inputs
 │   │       ├── TabOptions.jsx            # Mode-specific sub-options (pills)
-│   │       └── OutputSection.jsx         # Output cards, scores, why-good-fit
+│   │       ├── OutputSection.jsx         # Output cards, scores, why-good-fit, integrity findings
+│   │       ├── ConversationStudio.jsx    # Conversation Studio workspace
+│   │       ├── ThemeSwitch.jsx           # Light, dark, system
+│   │       └── dictation/                # Microphone control, dialog, transcript review
+│   ├── e2e/               # Browser tests (Playwright) on the production build, every /api call mocked
+│   ├── e2e-integrated/    # Browser workflows against the real backend with fake providers
+│   ├── plugins/health-check/             # Optional dev-server health endpoints (ENABLE_HEALTH_CHECK=true)
 │   ├── public/
 │   │   └── images/bg-texture.png         # Background texture
 │   ├── package.json
@@ -132,8 +195,11 @@ Copy `backend/.env.example` to `backend/.env` and fill in your key:
 ```env
 OPENAI_API_KEY=your_openai_api_key_here
 OPENAI_MODEL=gpt-5.6-terra
+OPENAI_CONVERSATION_MODEL=gpt-6.1-terra
 CORS_ORIGINS=http://localhost:3000
 ```
+
+`OPENAI_CONVERSATION_MODEL` is needed for Conversation Studio only; leave it out and that endpoint answers 503. Smart Dictation stays off unless you switch it on (see [Environment Variables](#environment-variables)).
 
 Start the backend (from the `backend` directory):
 
@@ -182,13 +248,49 @@ With the backend virtual environment active, from the repository root:
 pytest backend/tests
 ```
 
-This runs the mocked tests (`backend/tests/test_api_mocked.py` and `backend/tests/test_prompt_mode.py`), which use a fake OpenAI client: no network calls and no API cost. The live tests in `backend/tests/integration/` call a running backend and the real OpenAI API, so they are skipped unless you enable them:
+This runs the offline tests of every feature. They use fake provider clients and a closed local address (`backend/tests/conftest.py`), so they make no network calls and cost nothing. One test file starts `node` to compare the browser's cleanup rules with the server's, so Node.js must be on the path. The live tests in `backend/tests/integration/` call a running backend and the real OpenAI API, so they are skipped unless you enable them:
 
 ```bash
 WRITEWISE_LIVE_TESTS=1 REACT_APP_BACKEND_URL=http://127.0.0.1:8001 pytest backend/tests/integration
 ```
 
 To run only the Prompt mode tests, use `pytest backend/tests/test_prompt_mode.py` (mocked) or add `-s` to the live command with `backend/tests/integration/test_prompt_mode_live.py` to print each fictional golden input and its output for review.
+
+Frontend tests, from `frontend/`:
+
+```bash
+npm run test:unit        # unit and component tests (Jest, React Testing Library); `npm test` watches
+npm run test:e2e         # builds, then runs the browser tests (Playwright) with every /api call mocked
+npm run test:integrated  # the build against the real backend with fake providers and a fake microphone
+```
+
+None of them needs an API key, and none can reach an AI provider. The browser tests use the installed Microsoft Edge by default (`PLAYWRIGHT_CHANNEL=chrome` uses Chrome). `test:integrated` needs the Python environment: it looks for `.venv` in the repository root, otherwise set `PYTHON` to your interpreter, for example `backend/.venv/Scripts/python.exe`.
+
+### Local test mode (no key, no cost)
+
+Two ways to use the whole interface without an API key. Both are for the local machine only and must never be set up in a deployment.
+
+**Interface only, no backend.** Every `/api` call is answered with labelled synthetic responses, Smart Dictation included:
+
+```bash
+cd frontend
+npm run build
+npm run preview:mock      # http://127.0.0.1:4180
+```
+
+**Real backend with demo data.** Conversation Studio returns canned responses for the built-in example (marked with a visible **Demo data** badge), and dictation returns labelled synthetic transcripts. No AI service is called. Writing Studio has no demo mode and needs a real key to generate. From the `backend` directory:
+
+```bash
+# macOS/Linux
+CONVERSATION_STUDIO_MOCK=1 DICTATION_ENABLED=1 DICTATION_MOCK=1 DICTATION_CLEANUP_ENABLED=1 uvicorn server:app --host 127.0.0.1 --port 8001
+```
+
+```powershell
+# Windows PowerShell
+$env:CONVERSATION_STUDIO_MOCK="1"; $env:DICTATION_ENABLED="1"; $env:DICTATION_MOCK="1"; $env:DICTATION_CLEANUP_ENABLED="1"; uvicorn server:app --host 127.0.0.1 --port 8001
+```
+
+Then start the frontend as in step 3.
 
 ---
 
@@ -209,11 +311,20 @@ WriteWise deploys as a single Vercel project: the React build is served as stati
 3. Do **not** set `REACT_APP_BACKEND_URL` on Vercel, so the frontend calls `/api` on the same domain.
 4. Deploy.
 
-The Python runtime version is pinned by `api/.python-version` (3.12), and the Python function installs only `api/requirements.txt`.
+The Python runtime version is pinned by `api/.python-version` (3.12), and the Python function installs only `api/requirements.txt`. The new backend modules need no additional package.
+
+### Conversation Studio and Smart Dictation on Vercel
+
+Both are **off** in a deployment until you add their settings, and they should stay off until the protections below exist:
+
+- **Conversation Studio** is enabled by setting `OPENAI_CONVERSATION_MODEL`. Once set, `POST /api/conversation/turn` is public and every request spends OpenAI credit. Before setting it in Production: widen the Firewall rate-limit rule below from `/api/generate` to every path under `/api/`, set a provider budget with alerts, and check the function's maximum duration (a turn can take up to about two minutes in the worst case: 60 seconds, one retry). Without the setting the endpoint answers 503; the Conversation Studio tab is still shown and reports that it is not configured.
+- **Smart Dictation** stays off: do not set `DICTATION_ENABLED` in a deployment. Live dictation refuses every request on Vercel unless `DICTATION_ALLOW_REMOTE=1`, which must not be set before sign-in, per-user limits and a spending limit exist. `DICTATION_MAX_TRANSCRIPTIONS` and `DICTATION_MAX_CLEANUPS` are counted in the memory of one server process: on serverless functions they are **not** a spending or rate limit.
+- **Never** set `CONVERSATION_STUDIO_MOCK` or `DICTATION_MOCK` in a deployment.
+- Add model settings to the **Preview** environment first, and to Production only after a preview has been checked.
 
 ### Abuse and cost protection
 
-`/api/generate` is public and every request spends OpenAI credit. The app itself bounds the cost of a single request (the input limits above and the 6,000 output-token cap), but it does **not** rate limit: Vercel runs the API on many short-lived instances, so a counter in application memory would not be a real global limit. Use these two platform controls instead:
+`/api/generate` is public and every request spends OpenAI credit. The same is true of `/api/conversation/turn` once `OPENAI_CONVERSATION_MODEL` is set; the rule below must then cover `/api/` as a whole. The app itself bounds the cost of a single request (the input limits above and the 6,000 output-token cap), but it does **not** rate limit: Vercel runs the API on many short-lived instances, so a counter in application memory would not be a real global limit. Use these two platform controls instead:
 
 1. **Vercel Firewall rate limit** (available on Hobby: 1 rate-limit rule per project). In the Vercel dashboard, open the project → **Firewall** → **Configure** → **+ New Rule**:
    - Name: `Limit /api/generate`
@@ -291,6 +402,8 @@ Generate writing output based on the selected mode.
 - `evaluation` is `null` if the model did not return valid 1-10 scores. `evaluation.personalization` is `null` when no `experience`, `target_role` or `skills` were sent. `evaluation.suggestion` may be `null`.
 - `detected_mode` is `email` or `rewrite` in Auto mode, otherwise `null`.
 - `secrets_redacted` (Prompt mode only) is the number of possible secrets (API keys, tokens, passwords) removed from the text before it was sent to OpenAI, or `null` when there were none.
+- `integrity_findings` (optional; older clients can ignore it) is what the server's word rules noticed when comparing the result with the user's text. `null`: the rules did not run. An empty list: they found nothing, which does **not** mean the meaning was checked; no client may present it as "verified". Each finding has `kind` (`figure`, `date_time`, `negation`, `condition`, `commitment`, `obligation`, `uncertainty`, `profile_claim`, `evidence_claim`, `placeholder`), `severity` (`high` or `medium`), `certainty` (`confirmed_difference`, `unsupported_addition` or `possible_change`), `message`, and optionally `output_quote`, `source_quote` and `variation`.
+- `unchanged` (optional) is `true` when the single result is the user's text as they wrote it, otherwise `null`.
 - In `prompt` mode, `context`, `experience`, `target_role`, `skills` and `variations` are ignored, and `variations`, `why_good_fit` and `evaluation` are always `null`.
 
 **Errors** are returned as `{"detail": "<message safe to show the user>"}`; internal error text is only logged on the server.
@@ -298,16 +411,73 @@ Generate writing output based on the selected mode.
 | Status | When |
 |--------|------|
 | 400 | Invalid request: empty or too-long text, unknown mode or option, malformed JSON |
-| 422 | The result would be too long to generate in full (try shorter text or turn off variations), or the text was refused by the AI service |
+| 422 | The result would be too long to generate in full (try shorter text or turn off variations), the text was declined by the AI service's filter, or the text was too long for the AI service. The last two answered 502 before the Writing Studio reliability update when the service rejected the request outright |
 | 429 | The OpenAI account is rate limited, or the Vercel Firewall rate limit was hit |
 | 500 | The API key or model is not configured correctly, or an unexpected error |
 | 502 / 503 / 504 | The AI service failed, could not be reached, or timed out |
 
-Each request to OpenAI is capped at 6,000 output tokens, with a 90 second timeout and one retry.
+Each request to OpenAI is capped at 6,000 output tokens, with a 90 second timeout and one retry. Error messages say that the user's text has not been changed.
 
 ### `GET /api/`
 
 Health check. Returns `{ "message": "WriteWise API" }`.
+
+### `POST /api/conversation/turn`
+
+Conversation Studio. The same endpoint serves the first draft and every refinement. It answers 503 until `OPENAI_CONVERSATION_MODEL` is set.
+
+**First turn**
+
+```json
+{
+  "received_message": "Please confirm whether you can complete the remaining 150 interviews by Friday.",
+  "intent": "We completed 70 interviews today. I don't want to commit to Friday. Request an extension until Monday."
+}
+```
+
+**Refinement** (the client sends back the ledger it was given, the current draft and the earlier instructions)
+
+```json
+{
+  "received_message": "...",
+  "intent": "...",
+  "facts": [{ "text": "We completed 70 interviews today", "source": "user" }],
+  "constraints": ["Do not commit to Friday"],
+  "current_draft": "Thank you for raising this...",
+  "history": [{ "instruction": "Make it shorter", "reply": "..." }],
+  "instruction": "Make it more diplomatic"
+}
+```
+
+| Field | Limit |
+|-------|-------|
+| `received_message` | 8,000 characters, required |
+| `intent` | 2,000 characters, required |
+| `instruction` | 1,000 characters; requires `current_draft` |
+| `current_draft` | 8,000 characters |
+| `facts`, `constraints` | 30 items each, 400 characters per item. A fact's `source` is `user`, `sender` or `assumed`; a fact may carry `status: "unconfirmed"` with a `reason`, and is then shown as waiting and not sent to the model |
+| `history` | 10 turns |
+| `earlier_instructions` | Optional: 40 older instructions, 12,000 characters. Used only to check what the user agreed to; never sent to the model |
+| `suggested_text` | Optional, also on `history` items: the AI suggestion an instruction started from. Such text can change style but cannot authorise a commitment |
+| Whole request | 40,000 characters |
+
+Unknown fields are rejected, so a client cannot send a system prompt, a model name or other provider settings.
+
+**Response:** `turn_type` (`initial` or `refinement`), `understanding` (first turn only), `reply`, `commentary`, `clarifying_question`, `facts`, `constraints`, `constraint_kinds` (one of `content`, `commitment`, `tone`, `length`, `format` per constraint), `ledger_changes`, `warnings` (each with `message` and `source`: `check` for the server's own checks, `model` for a note raised by the AI), `suggestions`, `secrets_redacted`, and `mock` (`true` only in local demo mode; it must never appear in production).
+
+Errors use the same shape as `/api/generate` with safe messages: `400` invalid request, `422` refused or cut-off response, `429` rate limited, `500` invalid configuration, `503` key or model not configured, `502`/`503`/`504` provider problems. A failure is never answered by another provider, another model or with demo data. Known limitation: when the provider declines a message outright, the answer is a `502` with a generic text.
+
+Each turn is capped at 8,000 output tokens, with a 60 second timeout and one retry. Requests are sent with `store: false`.
+
+### Smart Dictation endpoints (off by default)
+
+| Endpoint | What it does |
+|----------|--------------|
+| `GET /api/dictation/status` | What the browser may offer: `available`, `cleanup_available`, `mock` and the limits. No key, model name or provider detail is exposed. With dictation off it returns `available: false` |
+| `POST /api/dictation/transcribe` | Raw audio as the request body (`Content-Type` is the recording's MIME type), at most 3 MB and 90 seconds. Returns `transcript`, `language`, `detected_languages`. Audio is held in memory for the one request and never written to disk or logged |
+| `POST /api/dictation/cleanup` | `{"transcript": "..."}` (at most 5,000 characters). Returns `cleaned_transcript`, `review_notes`, `possible_corrections` (each may list `also_removes` and may be marked `high_impact`) and `risk_flags` |
+
+With dictation off, `transcribe` and `cleanup` answer 503. A live request that is not local answers 403. A spent per-process cap answers 429 with `limit_reached`.
 
 ---
 
@@ -317,9 +487,20 @@ Health check. Returns `{ "message": "WriteWise API" }`.
 
 | Variable | Description |
 |----------|-------------|
-| `OPENAI_API_KEY` | Your OpenAI API key. Required. Used only by the backend and never sent to the browser |
-| `OPENAI_MODEL` | OpenAI model to use. Optional, defaults to `gpt-5.6-terra` |
+| `OPENAI_API_KEY` | Your OpenAI API key. Required. One key serves every feature. Used only by the backend and never sent to the browser |
+| `OPENAI_MODEL` | Writing Studio model. Optional, defaults to `gpt-5.6-terra` |
+| `OPENAI_CONVERSATION_MODEL` | Conversation Studio model. No default and no fallback to `OPENAI_MODEL`: while it is unset the endpoint answers 503 and Writing Studio is unaffected |
+| `OPENAI_CONVERSATION_REASONING_EFFORT` | Optional: `none`, `low` (default), `medium`, `high`, `xhigh` or `max`, if the model supports it |
+| `DICTATION_ENABLED` | `1` switches Smart Dictation on. Off by default; keep it off in production |
+| `DICTATION_CLEANUP_ENABLED` | `1` adds the optional transcript cleanup. Off by default |
+| `OPENAI_TRANSCRIPTION_MODEL` | Required for live dictation; no default |
+| `OPENAI_DICTATION_CLEANUP_MODEL` | Required for live cleanup; no default and never inherited from another model setting |
+| `DICTATION_ALLOW_REMOTE` | `1` lets live dictation answer requests that are not local. Do not set it until sign-in, rate limits and a provider spending limit exist |
+| `DICTATION_MAX_TRANSCRIPTIONS`, `DICTATION_MAX_CLEANUPS` | Optional caps on live provider requests, counted in the memory of one server process and reset when it restarts. Not a spending limit on serverless hosting |
+| `CONVERSATION_STUDIO_MOCK`, `DICTATION_MOCK` | `1` returns labelled demo data and calls no AI service. Local use only; never set in a deployment |
 | `CORS_ORIGINS` | Allowed frontend origins (comma-separated), e.g. `http://localhost:3000` |
+
+`ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT` and `DICTATION_CLEANUP_MODEL` are not used. If they are set, the server ignores them and logs their names, never their values.
 
 ### Frontend (`/frontend/.env`)
 
@@ -402,7 +583,9 @@ The UI shows a warning when something was removed. Only the number and kind of s
 
 ## Design
 
-- Dark theme (`#09090B` background)
+- Light theme by default (`#FAF7F2` background) and a dark theme (`#191715`), with a header control for light, dark or system. Every colour comes from the tokens in `frontend/src/theme.css`, which are tested for WCAG AA contrast in both themes
+- The WriteWise logo and favicon keep their own colours in both themes
+- A shared header with the logo, the studio switch, the status chip and the theme control
 - IBM Plex Sans for body text
 - JetBrains Mono for labels, badges, and code-style UI
 - Scrollable tab row for all 10 modes
