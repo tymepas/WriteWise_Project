@@ -32,6 +32,8 @@
         -->
         <title>WriteWise — AI Writing Assistant</title>
         <script>window.addEventListener("error",function(e){if(e.error instanceof DOMException&&e.error.name==="DataCloneError"&&e.message&&e.message.includes("PerformanceServerTiming")){e.stopImmediatePropagation();e.preventDefault()}},true);</script>
+        <!-- Applies the saved theme before first paint (light unless the visitor chose otherwise). Mirrors src/lib/theme.js. -->
+        <script>(function(){var t="light";try{var s=localStorage.getItem("writewise.theme");if(s==="dark"||s==="system")t=s}catch(e){}if(t==="system")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";var r=document.documentElement;r.setAttribute("data-theme",t);if(t==="dark")r.classList.add("dark");r.style.colorScheme=t})();</script>
     </head>
     <body>
         <noscript>You need to enable JavaScript to run this app.</noscript>

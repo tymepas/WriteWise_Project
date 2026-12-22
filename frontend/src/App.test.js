@@ -105,3 +105,21 @@ test("each studio has its own workflow guide, and neither is in the shared heade
     expect(el.closest("[aria-hidden='true']")).not.toBeNull();
   });
 });
+
+test("changing the theme keeps the active studio", () => {
+  render(<App />);
+  fireEvent.click(studioButton("Conversation Studio"));
+  fireEvent.click(screen.getByRole("radio", { name: "Dark theme" }));
+  expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+  expect(studioButton("Conversation Studio")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("the theme selector is a labelled radio group that changes the theme", () => {
+  render(<App />);
+  const group = screen.getByRole("radiogroup", { name: "Theme" });
+  const radios = within(group).getAllByRole("radio");
+  expect(radios.map((r) => r.getAttribute("aria-label"))).toEqual(["Light theme", "Dark theme", "Match system theme"]);
+  fireEvent.click(within(group).getByRole("radio", { name: "Dark theme" }));
+  expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+  expect(within(group).getByRole("radio", { name: "Dark theme" })).toHaveAttribute("aria-checked", "true");
+});

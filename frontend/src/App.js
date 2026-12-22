@@ -21,8 +21,10 @@ import HowItWorks, { WRITING_GUIDE } from "@/components/HowItWorks";
 import QuickTip from "@/components/QuickTip";
 import PROMPT_EXAMPLES from "@/promptExamples";
 import ConversationStudio from "@/components/ConversationStudio";
+import ThemeSwitch from "@/components/ThemeSwitch";
 import DictationProvider from "@/components/dictation/DictationProvider";
 import DictationControl from "@/components/dictation/DictationControl";
+import { useTheme } from "@/lib/theme";
 
 // Empty in production so requests go to the same origin (/api on Vercel).
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || "";
@@ -168,6 +170,7 @@ export default function App() {
   const [studio, setStudio] = useState("writing");
   const [conversationBusy, setConversationBusy] = useState(false);
   const handleConversationBusy = useCallback((busy) => setConversationBusy(busy), []);
+  const theme = useTheme();
 
   const [mode, setMode] = useState("auto");
   const [input, setInput] = useState("");
@@ -404,6 +407,7 @@ export default function App() {
               <span className="ai-status-dot" aria-hidden="true" />
               {working ? "WriteWise is working..." : studio === "conversation" ? "Ready to reply" : "Ready to write"}
             </span>
+            <ThemeSwitch value={theme.preference} onChange={theme.setPreference} />
           </div>
         </header>
 
@@ -628,7 +632,7 @@ export default function App() {
         </div>
       </div>
 
-      <Toaster position="bottom-right" theme="light" />
+      <Toaster position="bottom-right" theme={theme.resolved} />
     </div>
     </DictationProvider>
   );

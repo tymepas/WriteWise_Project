@@ -116,7 +116,9 @@
  */
 .site-header {
   display: grid;
-  grid-template-columns: auto minmax(max-content, 1fr) auto;
+  /* Equal side columns keep the studio switch centred in the header whatever the widths of the
+     logo and the tools are; each side still never gets narrower than its content. */
+  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
   grid-template-areas: "brand nav tools";
   align-items: center;
   gap: 12px 24px;
