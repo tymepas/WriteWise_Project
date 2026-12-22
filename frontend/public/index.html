@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#09090B" />
+        <meta name="theme-color" content="#FAF7F2" />
         <meta name="description" content="WriteWise — AI Writing Assistant for Smarter Communication" />
         <!-- Link previews (Open Graph / Twitter). No tracking or analytics. -->
         <meta property="og:type" content="website" />
@@ -32,6 +32,8 @@
         -->
         <title>WriteWise — AI Writing Assistant</title>
         <script>window.addEventListener("error",function(e){if(e.error instanceof DOMException&&e.error.name==="DataCloneError"&&e.message&&e.message.includes("PerformanceServerTiming")){e.stopImmediatePropagation();e.preventDefault()}},true);</script>
+        <!-- Applies the saved theme before first paint (light unless the visitor chose otherwise). Mirrors src/lib/theme.js. -->
+        <script>(function(){var t="light";try{var s=localStorage.getItem("writewise.theme");if(s==="dark"||s==="system")t=s}catch(e){}if(t==="system")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";var r=document.documentElement;r.setAttribute("data-theme",t);if(t==="dark")r.classList.add("dark");r.style.colorScheme=t})();</script>
     </head>
     <body>
         <noscript>You need to enable JavaScript to run this app.</noscript>

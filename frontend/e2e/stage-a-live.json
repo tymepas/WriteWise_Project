@@ -1,0 +1,47 @@
+{
+    "_about":  "Recorded live results from Stage A (16 Dec 2026), copied unchanged from the validation evidence log. Replayed in tests and in the preview (?mock-dictation=stageA2-replay); replaying them calls no AI service.",
+    "recorded_at":  "2026-12-16T14:19:04+0530",
+    "transcription":  {
+                          "model_requested":  "gpt-transcribe",
+                          "response":  {
+                                           "transcript":  "We will finish this by Friday. I know it. We cannot commit to the Friday. So because request an extension until Monday, please do not guarantee completion by Monday, please keep the response professional and diplomatic.",
+                                           "language":  "auto",
+                                           "detected_languages":  [
+                                                                      "en"
+                                                                  ],
+                                           "mock":  false
+                                       }
+                      },
+    "cleanup":  {
+                    "model_requested":  "claude-fable-5-2",
+                    "model_reported":  "claude-fable-5-2",
+                    "input":  "We will finish this by Friday. I know it. We cannot commit to the Friday. So because request an extension until Monday, please do not guarantee completion by Monday, please keep the response professional and diplomatic.",
+                    "response":  {
+                                     "cleaned_transcript":  "We will finish this by Friday. I know it. We cannot commit to the Friday. So because request an extension until Monday. Please do not guarantee completion by Monday. Please keep the response professional and diplomatic.",
+                                     "review_notes":  [
+                                                          "The first sentence commits to Friday, but the third says you cannot commit to Friday. Both are kept as spoken; please check which you meant.",
+                                                          "\"I know it\" may be a misrecognition (possibly a spoken correction such as \"no wait\"). It is left unchanged.",
+                                                          "\"So because request an extension\" looks garbled by the recogniser. It is left as transcribed; please fix the wording.",
+                                                          "The requests at the end (do not guarantee completion by Monday, keep the response professional and diplomatic) are kept as part of your text and were not acted on."
+                                                      ],
+                                     "possible_corrections":  [
+                                                                  {
+                                                                      "original":  "We will finish this by Friday. I know it. We cannot commit to the Friday.",
+                                                                      "proposed":  "We cannot commit to the Friday.",
+                                                                      "reason":  "This may be a spoken self-correction withdrawing the Friday commitment, but it is ambiguous and changes a commitment, so the spoken words are kept in the cleaned text."
+                                                                  }
+                                                              ],
+                                     "risk_flags":  [
+
+                                                    ],
+                                     "secrets_redacted":  null,
+                                     "mock":  false
+                                 },
+                    "usage":  {
+                                  "input_tokens":  1547,
+                                  "output_tokens":  902,
+                                  "thinking_tokens":  514
+                              },
+                    "provider_seconds":  10.341
+                }
+}

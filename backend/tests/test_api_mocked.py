@@ -313,8 +313,8 @@ def test_why_good_fit_must_be_a_list_of_text(client, fake):
 @pytest.mark.parametrize("result,status,detail", [
     (FakeResult('{"output": "cut o', status="incomplete", reason="max_output_tokens"), 422,
      "The result was too long to generate in full. Try a shorter text, or turn off Multiple versions."),
-    (FakeResult("", status="incomplete", reason="content_filter"), 422,
-     "This text could not be processed by the AI service. Please try different text."),
+    # Stage 5 (P5-14): the same message as for a prompt the provider refuses outright.
+    (FakeResult("", status="incomplete", reason="content_filter"), 422, server.DECLINED_BY_PROVIDER),
     (FakeResult("", status="incomplete", reason="something_else"), 502,
      "The AI service could not complete this request. Please try again."),
     (FakeResult("not json at all"), 502, "The AI service returned an unexpected response. Please try again."),
@@ -342,10 +342,15 @@ def status_error(cls, code):
     (status_error(openai.PermissionDeniedError, 403), 500, "The AI service is not configured correctly."),
     (status_error(openai.NotFoundError, 404), 500, "The AI service is not configured correctly."),
     (status_error(openai.RateLimitError, 429), 429, "WriteWise is busy right now. Please try again in a moment."),
-    (status_error(openai.BadRequestError, 400), 502, "The AI service could not process this request."),
-    (status_error(openai.InternalServerError, 500), 502, "The AI service had a problem. Please try again."),
-    (openai.APITimeoutError(request=REQUEST), 504, "The AI service took too long to respond. Please try again."),
-    (openai.APIConnectionError(request=REQUEST), 503, "Could not reach the AI service. Please try again."),
+    # Stage 5 (P5-14): each message now also says that the user's text is unchanged; status codes as before.
+    (status_error(openai.BadRequestError, 400), 502,
+     "The AI service could not process this request. Your text has not been changed. If this happens again, try again later."),
+    (status_error(openai.InternalServerError, 500), 502,
+     "The AI service had a temporary problem. Your text has not been changed. Please try again."),
+    (openai.APITimeoutError(request=REQUEST), 504,
+     "The AI service took too long to respond. Your text has not been changed. Please try again."),
+    (openai.APIConnectionError(request=REQUEST), 503,
+     "Could not reach the AI service. Your text has not been changed. Please try again."),
     (RuntimeError("SECRET internal detail sk-proj-abc123"), 500,
      "Something went wrong while generating. Please try again."),
 ])

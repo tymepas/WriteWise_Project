@@ -1,0 +1,67 @@
+{
+ "about": "Every dataset with its version and digest. `python -m evaluation validate --register` updates a digest after the version was raised.",
+ "datasets": [
+  {
+   "name": "conversation-dev",
+   "file": "evaluation/datasets/conversation-dev.json",
+   "version": "1.1.0",
+   "split": "development",
+   "sha256": "83e557fcad50439bf95ca388c855498acd5ed10bc1fee5f9eed340a8a0f6d114"
+  },
+  {
+   "name": "writing-dev",
+   "file": "evaluation/datasets/writing-dev.json",
+   "version": "1.2.0",
+   "split": "development",
+   "sha256": "efd59e8a5a60d2ad3edb2bf872320c7abe0a29c02a7bbf2aec85f07a4a468134"
+  },
+  {
+   "name": "cleanup-dev",
+   "file": "evaluation/datasets/cleanup-dev.json",
+   "version": "1.1.0",
+   "split": "development",
+   "sha256": "6d36ad750415e0a242d57b2eb467dfc33efd21f937da64f7f7a6c6c3e82891d0"
+  },
+  {
+   "name": "conversation-live-candidates",
+   "file": "evaluation/datasets/conversation-live-candidates.json",
+   "version": "1.1.0",
+   "split": "candidate-golden",
+   "sha256": "6bbf5040516d2701703199fae394c76c814feb3b566c5cbe139b90c1229fe951",
+   "earlier": [
+    {
+     "version": "1.0.0",
+     "file": "evaluation/datasets/archive/conversation-live-candidates-1.0.0.json",
+     "sha256": "93a503b216e50f9c3c5f37d71bd5ff4d42eebf83f3adb284953bb3c741b05791"
+    }
+   ]
+  },
+  {
+   "name": "phase4-heldout",
+   "adapter": "phase4-heldout",
+   "file": "backend/tests/reliability_heldout.json",
+   "version": "1.0.0",
+   "split": "regression",
+   "sha256": "cc0dd887479b93163c08e9fbd94280dab2c2207dae8a9371b726fc1250245a2c",
+   "description": "90 sentences and 70 facts of Phase 4D. Called held-out then; used since, so a regression set now."
+  },
+  {
+   "name": "phase4-review",
+   "adapter": "phase4-review",
+   "file": "backend/tests/reliability_review.json",
+   "version": "1.0.0",
+   "split": "regression",
+   "sha256": "183a2d26da2429745f9532efeeba2220db5656d9cbb8164d0cce31d3de3d6395",
+   "description": "The 300 hard cases of the third review round of Phase 4E. First-run and tuned figures are in the file. A regression set."
+  },
+  {
+   "name": "phase4c-cleanup",
+   "adapter": "phase4c-cleanup",
+   "file": "docs/dictation-evaluation/phase-4c-cleanup-dataset-v1.json",
+   "version": "1.0.2",
+   "split": "regression",
+   "sha256": "3c302bafcba76c944f1e41b9fcb06e8e59e6940da8828984730113a42b712b66",
+   "description": "29 cleanup cases of Phase 4C, 23 of them run live on 16 December 2026. A regression set."
+  }
+ ]
+}

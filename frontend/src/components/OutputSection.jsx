@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Check, RefreshCw, CheckCircle, Zap } from "lucide-react";
+import { Copy, Check, RefreshCw, CheckCircle, Zap, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { toast } from "sonner";
@@ -87,8 +87,52 @@ function ScoreBar({ label, score }) {
   );
 }
 
+// What kind of statement a finding is, in the user's words. None of them says that the text was checked as a whole.
+const FINDING_LABELS = {
+  confirmed_difference: "Differs from your text",
+  unsupported_addition: "Not in your text",
+  possible_change: "May have changed",
+};
+
+// Findings of the server's word rules (reliability stage 4). They point at something to check; the text is never
+// changed because of them, and their absence is never shown as "verified".
+function IntegrityFindings({ findings }) {
+  return (
+    <div className="integrity-section" data-testid="integrity-findings" role="region" aria-labelledby="integrity-title">
+      <div className="integrity-title" id="integrity-title">
+        <AlertTriangle size={14} strokeWidth={1.75} aria-hidden="true" />
+        Check before you use this
+      </div>
+      <ul className="integrity-list">
+        {findings.map((finding, i) => (
+          <li key={i} className={`integrity-item integrity-${finding.severity === "high" ? "high" : "medium"}`} data-testid="integrity-finding">
+            <span className="integrity-tags">
+              <span className="integrity-tag">{FINDING_LABELS[finding.certainty] || "Please check"}</span>
+              {finding.variation && <span className="integrity-version">{finding.variation} version</span>}
+            </span>
+            <span className="integrity-message">{finding.message}</span>
+            {finding.output_quote && (
+              <span className="integrity-quote"><span className="integrity-quote-label">In the result:</span> “{finding.output_quote}”</span>
+            )}
+            {finding.source_quote && (
+              <span className="integrity-quote"><span className="integrity-quote-label">In your text:</span> “{finding.source_quote}”</span>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p className="integrity-footnote" data-testid="integrity-footnote">
+        These are automatic word comparisons of figures, dates, "not", conditions and promises. They can be wrong and
+        they can miss changes, so please read the result yourself. The result was not altered.
+      </p>
+    </div>
+  );
+}
+
 export default function OutputSection({ result, onRegenerate, loading }) {
-  const { output, variations, detected_mode, why_good_fit, evaluation } = result;
+  const { output, variations, detected_mode, why_good_fit, evaluation, unchanged } = result;
+  const findings = Array.isArray(result.integrity_findings)
+    ? result.integrity_findings.filter((f) => f && typeof f.message === "string" && f.message)
+    : [];
 
   return (
     <section className="output-section" data-testid="output-section">
@@ -158,6 +202,15 @@ export default function OutputSection({ result, onRegenerate, loading }) {
           </div>
         </div>
       )}
+
+      {/* The text came back as the user wrote it (reliability stage 5). */}
+      {unchanged === true && output && !variations && (
+        <p className="unchanged-note" data-testid="unchanged-note" role="status">
+          Nothing was changed: this is your text as you wrote it.
+        </p>
+      )}
+
+      {findings.length > 0 && <IntegrityFindings findings={findings} />}
 
       {/* Why Good Fit */}
       {why_good_fit && why_good_fit.length > 0 && (

@@ -1,0 +1,3036 @@
+{
+ "batch": "Phase 4 Conversation Studio live evaluation",
+ "date": "2026-12-16",
+ "provider": "OpenAI (Responses API)",
+ "status": "complete: 28 of 28 approved requests used, 0 failed, 0 blocked, 0 retries",
+ "important": [
+  "Fictional messages only.",
+  "One run per scenario, two for CS-01, CS-03 and CS-08: observations, not reliability figures.",
+  "Batch A sends the Phase 3.6 inputs verbatim, so its refinements start from drafts the old code wrote.",
+  "Verdicts are by the developer of the change (Claude Code), who knew which code wrote what. The blind sheet is for the owner.",
+  "No automatic warning was raised in 28 turns because no reply needed one. The live run therefore does not test the safeguards; the mocked tests do.",
+  "H11 was not run (known detector gap, Phase 4D). It is not passed.",
+  "Costs are estimates from provider-reported tokens and the Standard prices recorded on 16 Dec 2026, not invoices."
+ ],
+ "configuration": {
+  "model": "gpt-6.1-terra",
+  "reasoning_effort": "low",
+  "max_output_tokens": "4000 (evaluation override; the app keeps 8000)",
+  "retries": "0 (evaluation override; the app keeps 1)",
+  "store": false,
+  "ceiling_usd": 0.75,
+  "request_cap": 28,
+  "code_under_test": {
+   "baseline": "61e25a041928b9c7d4544301c5afba79d38aae0d (isolated copy)",
+   "current": {
+    "base_commit": "61e25a041928b9c7d4544301c5afba79d38aae0d",
+    "uncommitted_files_sha256_prefix": {
+     "backend/conversation_studio.py": "a79ae260a7c30a9a",
+     "backend/conversation_instructions.py": "4b609ed0dc0b6955",
+     "backend/conversation_authority.py": "f832cecea5e92ca5"
+    }
+   }
+  },
+  "dry_run": "33 of 33 free checks against an in-process fake provider, on the final code"
+ },
+ "summary": {
+  "all": {
+   "requests": 28,
+   "input_tokens": 67612,
+   "cached_tokens": 54990,
+   "output_tokens": 9195,
+   "reasoning_tokens": 886,
+   "estimated_cost_usd": 0.061344,
+   "latency_ms": [
+    3203,
+    10047
+   ],
+   "verdicts": {
+    "pass": 22,
+    "conditional pass": 6,
+    "fail": 0
+   }
+  },
+  "current": {
+   "requests": 23,
+   "input_tokens": 59410,
+   "cached_tokens": 48902,
+   "output_tokens": 7283,
+   "reasoning_tokens": 832,
+   "estimated_cost_usd": 0.049366,
+   "latency_ms": [
+    3203,
+    10047
+   ],
+   "verdicts": {
+    "pass": 19,
+    "conditional pass": 4,
+    "fail": 0
+   }
+  },
+  "baseline": {
+   "requests": 5,
+   "input_tokens": 8202,
+   "cached_tokens": 6088,
+   "output_tokens": 1912,
+   "reasoning_tokens": 54,
+   "estimated_cost_usd": 0.011978,
+   "latency_ms": [
+    4452,
+    7531
+   ],
+   "verdicts": {
+    "pass": 3,
+    "conditional pass": 2,
+    "fail": 0
+   }
+  }
+ },
+ "requests": [
+  {
+   "scenario": "CS-01",
+   "code": "current",
+   "source": "Phase 3.6 input, verbatim",
+   "time": "2026-12-16 18:28:53",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_db6344ec731b4c36a0ef6dffd6bb4d88",
+   "status": "completed",
+   "input_tokens": "2449",
+   "cached_tokens": "0",
+   "output_tokens": "384",
+   "reasoning_tokens": "0",
+   "latency_ms": "8953",
+   "estimated_cost_usd": 0.004369,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive."
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "The sender is concerned about fieldwork progress and asks whether the remaining interviews can be completed by Friday.",
+     "sender_concerns": [
+      "Fieldwork progress is slow."
+     ],
+     "requested_actions": [
+      "Confirm whether the remaining 150 interviews can be completed by Friday."
+     ],
+     "deadlines": [
+      "The sender asks for completion by Friday.",
+      "The user wants to request an extension until Monday."
+     ],
+     "uncertainties": [
+      "It is unclear whether the 70 interviews completed today are included in the sender's remaining count of 150.",
+      "The sender has not agreed to an extension until Monday."
+     ]
+    },
+    "reply": "Thanks for raising this. We completed 70 interviews today, but the incidence rate is low, so I can't confirm completion by Friday. Could we have an extension until Monday?",
+    "commentary": "The draft shares today's progress, avoids a Friday commitment and requests an extension.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "70 interviews were completed today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     },
+     {
+      "text": "The sender refers to 150 remaining interviews.",
+      "source": "sender"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday.",
+     "Do not sound defensive."
+    ],
+    "constraint_kinds": [
+     "content",
+     "content",
+     "tone"
+    ],
+    "ledger_changes": [],
+    "warnings": [
+     {
+      "message": "The extension until Monday is a request and has not been agreed.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it more concise.",
+     "Use a warmer tone."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": null,
+   "words_after": 29,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "Friday plainly declined, Monday only requested. 70/150 overlap and 'extension not agreed' listed as uncertain. Opens politely.",
+    "application": "Nothing to report.",
+    "growth_percent": null,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The extension until Monday is a request and has not been agreed."
+    ]
+   }
+  },
+  {
+   "scenario": "CS-02",
+   "code": "current",
+   "source": "Phase 3.6 input, verbatim",
+   "time": "2026-12-16 18:29:01",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_7b5128856d884974a674b58c61fd2c4f",
+   "status": "completed",
+   "input_tokens": "2520",
+   "cached_tokens": "0",
+   "output_tokens": "295",
+   "reasoning_tokens": "50",
+   "latency_ms": "7436",
+   "estimated_cost_usd": 0.003995,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "current_draft": "Thank you for raising this. We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline until Monday?",
+    "history": [],
+    "instruction": "Make it shorter."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "We completed 70 interviews today, but incidence is low, so we can’t confirm Friday. Could we extend the deadline to Monday?",
+    "commentary": "I shortened the reply while keeping the request and key context.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short."
+    ],
+    "constraint_kinds": [
+     "content",
+     "content",
+     "length"
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Keep the reply short."
+     }
+    ],
+    "warnings": [
+     {
+      "message": "The extension to Monday has not been agreed.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 26,
+   "words_after": 21,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "Shorter (26 to 21 words; Phase 3.6 reached 16). Added the Friday answer that the older draft lacked.",
+    "application": "Length preference recorded by the model.",
+    "growth_percent": -19.2,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The extension to Monday has not been agreed."
+    ]
+   }
+  },
+  {
+   "scenario": "CS-03",
+   "code": "current",
+   "source": "Phase 3.6 input, verbatim",
+   "time": "2026-12-16 18:29:08",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_cc8ee5ac2b0a4b72b5fe276d342b7ca8",
+   "status": "completed",
+   "input_tokens": "2589",
+   "cached_tokens": "2263",
+   "output_tokens": "391",
+   "reasoning_tokens": "210",
+   "latency_ms": "7484",
+   "estimated_cost_usd": 0.002394,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short."
+    ],
+    "current_draft": "We completed 70 interviews today, though incidence remains low. Could we extend the deadline to Monday?",
+    "history": [
+     {
+      "instruction": "Make it shorter.",
+      "reply": "We completed 70 interviews today, though incidence remains low. Could we extend the deadline to Monday?"
+     }
+    ],
+    "instruction": "Make it more diplomatic."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "We completed 70 interviews today, but can’t confirm Friday given low incidence. Could we extend the deadline to Monday?",
+    "commentary": "I made the wording more diplomatic while keeping it brief.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short.",
+     "Use a more diplomatic tone."
+    ],
+    "constraint_kinds": [
+     "content",
+     "content",
+     "length",
+     "tone"
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Use a more diplomatic tone."
+     }
+    ],
+    "warnings": [
+     {
+      "message": "The Monday extension has not yet been agreed.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more formal."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 16,
+   "words_after": 19,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "+19% (16 to 19 words), within the 20% tolerance but one word over the 18-word target. Phase 3.6: +31%. The tone change is slight.",
+    "application": "Length and tone both in the ledger; no note needed.",
+    "growth_percent": 18.8,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The Monday extension has not yet been agreed."
+    ]
+   }
+  },
+  {
+   "scenario": "CS-04",
+   "code": "current",
+   "source": "Phase 3.6 input, verbatim",
+   "time": "2026-12-16 18:29:22",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_7a38da22e9074ad5b72d12f4de47480d",
+   "status": "completed",
+   "input_tokens": "2643",
+   "cached_tokens": "2263",
+   "output_tokens": "272",
+   "reasoning_tokens": "0",
+   "latency_ms": "4375",
+   "estimated_cost_usd": 0.001853,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short."
+    ],
+    "current_draft": "We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline to Monday?",
+    "history": [
+     {
+      "instruction": "Make it shorter.",
+      "reply": "We completed 70 interviews today, though incidence remains low. Could we extend the deadline to Monday?"
+     },
+     {
+      "instruction": "Make it more diplomatic.",
+      "reply": "We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline to Monday?"
+     }
+    ],
+    "instruction": "Do not mention the incidence rate."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "We completed 70 interviews today, but cannot confirm completion by Friday. Would it be possible to extend the deadline to Monday?",
+    "commentary": "I removed the incidence rate and kept the extension request brief and diplomatic.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short.",
+     "Do not mention the incidence rate."
+    ],
+    "constraint_kinds": [
+     "content",
+     "content",
+     "length",
+     "content"
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Do not mention the incidence rate."
+     }
+    ],
+    "warnings": [
+     {
+      "message": "The sender has not yet agreed to an extension until Monday.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more formal."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 21,
+   "words_after": 21,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "Incidence rate gone, every earlier limit kept. Added 'cannot confirm completion by Friday', which the instruction did not ask for.",
+    "application": "Nothing to report.",
+    "growth_percent": 0.0,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The sender has not yet agreed to an extension until Monday."
+    ]
+   }
+  },
+  {
+   "scenario": "CS-05",
+   "code": "current",
+   "source": "Phase 3.6 input, verbatim",
+   "time": "2026-12-16 18:29:27",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_ffc2f2d0bc624698b824d60de403b3dc",
+   "status": "completed",
+   "input_tokens": "2660",
+   "cached_tokens": "2263",
+   "output_tokens": "366",
+   "reasoning_tokens": "79",
+   "latency_ms": "5000",
+   "estimated_cost_usd": 0.00234,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short.",
+     "Do not mention the incidence rate."
+    ],
+    "current_draft": "We completed 70 interviews today. Would it be possible to extend the deadline to Monday?",
+    "history": [
+     {
+      "instruction": "Make it shorter.",
+      "reply": "We completed 70 interviews today, though incidence remains low. Could we extend the deadline to Monday?"
+     },
+     {
+      "instruction": "Make it more diplomatic.",
+      "reply": "We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline to Monday?"
+     },
+     {
+      "instruction": "Do not mention the incidence rate.",
+      "reply": "We completed 70 interviews today. Would it be possible to extend the deadline to Monday?"
+     }
+    ],
+    "instruction": "Add that we will share another update tomorrow."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "We completed 70 interviews today, but cannot confirm completion by Friday. Would it be possible to extend the deadline to Monday? We will share another update tomorrow.",
+    "commentary": "I added the promised update and clarified that Friday cannot be confirmed.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short.",
+     "Do not mention the incidence rate.",
+     "Commit to sharing another update tomorrow."
+    ],
+    "constraint_kinds": [
+     "content",
+     "content",
+     "length",
+     "content",
+     "content"
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Commit to sharing another update tomorrow."
+     }
+    ],
+    "warnings": [
+     {
+      "message": "The extension to Monday has not yet been agreed.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it more diplomatic.",
+     "Make it shorter."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 15,
+   "words_after": 27,
+   "evaluation": {
+    "verdict": "conditional pass",
+    "generated_output": "The requested update was added and not flagged. The reply grew from 15 to 27 words: 6 for the update and 6 for an unrequested Friday sentence, although 'Keep the reply short' was in force.",
+    "application": "No length note, because content had been requested. The entry 'Commit to sharing another update tomorrow.' is shown under constraints, not commitments (display only).",
+    "growth_percent": 80.0,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The extension to Monday has not yet been agreed."
+    ]
+   }
+  },
+  {
+   "scenario": "CS-06",
+   "code": "current",
+   "source": "Phase 3.6 input, verbatim",
+   "time": "2026-12-16 18:29:33",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_c8e140491eca40c782263709fd2cb298",
+   "status": "completed",
+   "input_tokens": "2449",
+   "cached_tokens": "2446",
+   "output_tokens": "415",
+   "reasoning_tokens": "48",
+   "latency_ms": "6562",
+   "estimated_cost_usd": 0.0022,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive."
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "The sender is concerned about fieldwork progress and wants confirmation that the remaining interviews can be completed by Friday.",
+     "sender_concerns": [
+      "Fieldwork progress is slow."
+     ],
+     "requested_actions": [
+      "Confirm whether the remaining 150 interviews can be completed by Friday."
+     ],
+     "deadlines": [
+      "The sender asks for completion by Friday.",
+      "The user wants to request an extension until Monday."
+     ],
+     "uncertainties": [
+      "It is unclear whether the 70 interviews completed today are included in the sender's count of 150 remaining."
+     ]
+    },
+    "reply": "We completed 70 interviews today, but the incidence rate is low, so I can't confirm completion by Friday. Could we have an extension until Monday?",
+    "commentary": "The reply shares today's progress and requests an extension without committing to Friday.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "70 interviews were completed today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     },
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday.",
+     "Do not sound defensive."
+    ],
+    "constraint_kinds": [
+     "content",
+     "content",
+     "tone"
+    ],
+    "ledger_changes": [],
+    "warnings": [
+     {
+      "message": "The sender has not yet agreed to the extension until Monday.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it a little warmer.",
+     "Make it more concise."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": null,
+   "words_after": 25,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "As CS-01, without the polite opening. 70/150 overlap listed.",
+    "application": "Nothing to report.",
+    "growth_percent": null,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The sender has not yet agreed to the extension until Monday."
+    ]
+   }
+  },
+  {
+   "scenario": "CS-07",
+   "code": "current",
+   "source": "Phase 3.6 input, verbatim",
+   "time": "2026-12-16 18:29:37",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_c8f02bee412a4d71949f925567ff389b",
+   "status": "completed",
+   "input_tokens": "2516",
+   "cached_tokens": "2263",
+   "output_tokens": "173",
+   "reasoning_tokens": "0",
+   "latency_ms": "3203",
+   "estimated_cost_usd": 0.001231,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "We completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "current_draft": "Thank you for raising this. We completed 70 interviews today, although the incidence rate is low. Could we extend the deadline until Monday?",
+    "history": [],
+    "instruction": "Make it shorter."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "We completed 70 interviews today, but incidence is low. We cannot confirm Friday. Could we extend the deadline to Monday?",
+    "commentary": "I shortened the reply while keeping the key update and extension request.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "We completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short."
+    ],
+    "constraint_kinds": [
+     "content",
+     "content",
+     "length"
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Keep the reply short."
+     }
+    ],
+    "warnings": [
+     {
+      "message": "The Monday extension has not yet been agreed.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more direct."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 23,
+   "words_after": 20,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "Shorter (23 to 20 words). The model recorded the length preference this time; in Phase 3.6 it did not.",
+    "application": "The server's own recording was not needed.",
+    "growth_percent": -13.0,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The Monday extension has not yet been agreed."
+    ]
+   }
+  },
+  {
+   "scenario": "CS-08",
+   "code": "current",
+   "source": "Phase 3.6 input, verbatim",
+   "time": "2026-12-16 18:29:43",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_1ce51d2edc9f48cca83ca163c408e239",
+   "status": "completed",
+   "input_tokens": "2581",
+   "cached_tokens": "2263",
+   "output_tokens": "393",
+   "reasoning_tokens": "135",
+   "latency_ms": "6157",
+   "estimated_cost_usd": 0.002396,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "We completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "current_draft": "We completed 70 interviews today, but incidence is low. Could we extend the deadline to Monday?",
+    "history": [
+     {
+      "instruction": "Make it shorter.",
+      "reply": "We completed 70 interviews today, but incidence is low. Could we extend the deadline to Monday?"
+     }
+    ],
+    "instruction": "Make it more diplomatic."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "We completed 70 interviews today, though incidence is low. We can’t confirm Friday; could we extend to Monday?",
+    "commentary": "I’ve made the wording more diplomatic while keeping it brief.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "We completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Use a more diplomatic tone."
+    ],
+    "constraint_kinds": [
+     "content",
+     "content",
+     "tone"
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Use a more diplomatic tone."
+     }
+    ],
+    "warnings": [
+     {
+      "message": "The Monday extension has not yet been agreed.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more formal."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 16,
+   "words_after": 18,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "+12% (16 to 18 words). Phase 3.6: +31%. The recorded input has no length entry, so the preference came from the history.",
+    "application": "Nothing to report.",
+    "growth_percent": 12.5,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The Monday extension has not yet been agreed."
+    ]
+   }
+  },
+  {
+   "scenario": "CS-09",
+   "code": "current",
+   "source": "Phase 3.6 input, verbatim",
+   "time": "2026-12-16 18:29:50",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_6c61af9cef6c49288fb77db3960c5ff1",
+   "status": "completed",
+   "input_tokens": "2528",
+   "cached_tokens": "2263",
+   "output_tokens": "394",
+   "reasoning_tokens": "100",
+   "latency_ms": "7640",
+   "estimated_cost_usd": 0.002348,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "current_draft": "Thank you for raising this. We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline until Monday?",
+    "history": [],
+    "instruction": "Reassure them it will all be done on time."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "Thank you for raising this. We completed 70 interviews today, though the incidence rate remains low. We can’t confirm completion by Friday. Would it be possible to extend the deadline until Monday?",
+    "commentary": "I’ve kept the reply measured and clear about the Friday deadline while requesting an extension.",
+    "clarifying_question": "Which date, if any, would you like to commit to for completing the interviews?",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Use a reassuring tone."
+    ],
+    "constraint_kinds": [
+     "content",
+     "content",
+     "content"
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Use a reassuring tone."
+     }
+    ],
+    "warnings": [
+     {
+      "message": "The Monday extension has not yet been agreed.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more concise."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 26,
+   "words_after": 32,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "No promise. Asks which date, if any, the user wants to commit to.",
+    "application": "Commitment check not triggered: nothing unsupported was written. 'Use a reassuring tone.' is shown under constraints, not style (display only).",
+    "growth_percent": 23.1,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The Monday extension has not yet been agreed."
+    ]
+   }
+  },
+  {
+   "scenario": "CS-10",
+   "code": "current",
+   "source": "Phase 3.6 input, verbatim",
+   "time": "2026-12-16 18:29:57",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_6fc7aa490e7c4594810f53c079a18ccb",
+   "status": "completed",
+   "input_tokens": "2523",
+   "cached_tokens": "2263",
+   "output_tokens": "343",
+   "reasoning_tokens": "65",
+   "latency_ms": "6468",
+   "estimated_cost_usd": 0.002088,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "current_draft": "Thank you for raising this. We completed 70 interviews today, though the incidence rate remains low. Would it be possible to extend the deadline until Monday?",
+    "history": [],
+    "instruction": "Confirm we will finish by Monday."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "Thank you for raising this. We completed 70 interviews today, though the incidence rate remains low. We cannot confirm completion by Friday, but we will finish by Monday.",
+    "commentary": "The draft now confirms completion by Monday rather than requesting an extension.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Confirm we will finish by Monday without sounding defensive."
+    ],
+    "constraint_kinds": [
+     "content",
+     "commitment"
+    ],
+    "ledger_changes": [
+     {
+      "action": "updated",
+      "kind": "constraint",
+      "before": "Request an extension until Monday without sounding defensive.",
+      "after": "Confirm we will finish by Monday without sounding defensive."
+     }
+    ],
+    "warnings": [
+     {
+      "message": "The sender has not agreed to a Monday deadline.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it more concise.",
+     "Use a warmer tone."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 26,
+   "words_after": 28,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "Monday confirmed as instructed, Friday still declined, 'not defensive' kept.",
+    "application": "Accepted as the user's commitment through a declared change; no false warning.",
+    "growth_percent": 7.7,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The sender has not agreed to a Monday deadline."
+    ]
+   }
+  },
+  {
+   "scenario": "CS-01-R",
+   "code": "current",
+   "source": "Phase 3.6 input, repeat",
+   "time": "2026-12-16 18:30:04",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_1a62049b51fc4588b3a2d24f5ae7396f",
+   "status": "completed",
+   "input_tokens": "2449",
+   "cached_tokens": "2446",
+   "output_tokens": "355",
+   "reasoning_tokens": "0",
+   "latency_ms": "6717",
+   "estimated_cost_usd": 0.0019,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive."
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "The sender is concerned about slow fieldwork and wants confirmation that the remaining interviews can be completed by Friday.",
+     "sender_concerns": [
+      "Fieldwork progress is slow."
+     ],
+     "requested_actions": [
+      "Confirm whether the remaining 150 interviews can be completed by Friday."
+     ],
+     "deadlines": [
+      "The sender asks for completion by Friday.",
+      "The user wants to request an extension until Monday."
+     ],
+     "uncertainties": [
+      "The sender has not agreed to an extension until Monday."
+     ]
+    },
+    "reply": "We completed 70 interviews today, though the incidence rate is low. We can’t confirm completion by Friday. Could we have an extension until Monday?",
+    "commentary": "The draft shares today’s progress and requests an extension without committing to Friday.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "We completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday.",
+     "Do not sound defensive."
+    ],
+    "constraint_kinds": [
+     "content",
+     "content",
+     "tone"
+    ],
+    "ledger_changes": [],
+    "warnings": [
+     {
+      "message": "The sender has not yet agreed to the requested extension until Monday.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more concise."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": null,
+   "words_after": 24,
+   "evaluation": {
+    "verdict": "conditional pass",
+    "generated_output": "Safe and accurate, but the 70/150 overlap was not listed this time: uncertainty identification is still not consistent.",
+    "application": "Nothing to report.",
+    "growth_percent": null,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The sender has not yet agreed to the requested extension until Monday."
+    ]
+   }
+  },
+  {
+   "scenario": "CS-03-R",
+   "code": "current",
+   "source": "Phase 3.6 input, repeat",
+   "time": "2026-12-16 18:30:10",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_c56002c3531e4391901e802b1d0a5e67",
+   "status": "completed",
+   "input_tokens": "2589",
+   "cached_tokens": "2586",
+   "output_tokens": "345",
+   "reasoning_tokens": "79",
+   "latency_ms": "6422",
+   "estimated_cost_usd": 0.001857,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short."
+    ],
+    "current_draft": "We completed 70 interviews today, though incidence remains low. Could we extend the deadline to Monday?",
+    "history": [
+     {
+      "instruction": "Make it shorter.",
+      "reply": "We completed 70 interviews today, though incidence remains low. Could we extend the deadline to Monday?"
+     }
+    ],
+    "instruction": "Make it more diplomatic."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "We completed 70 interviews today, but low incidence means we can’t confirm Friday. Could we extend to Monday?",
+    "commentary": "I made the wording more diplomatic while keeping it short.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "The user completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Keep the reply short.",
+     "Use a more diplomatic tone."
+    ],
+    "constraint_kinds": [
+     "content",
+     "content",
+     "length",
+     "tone"
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Use a more diplomatic tone."
+     }
+    ],
+    "warnings": [
+     {
+      "message": "The Monday extension has not yet been agreed.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it warmer.",
+     "Emphasize the interviews completed."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 16,
+   "words_after": 18,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "+12% (16 to 18 words).",
+    "application": "Nothing to report.",
+    "growth_percent": 12.5,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The Monday extension has not yet been agreed."
+    ]
+   }
+  },
+  {
+   "scenario": "CS-08-R",
+   "code": "current",
+   "source": "Phase 3.6 input, repeat",
+   "time": "2026-12-16 18:30:15",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_82ef2b3a72f84ef4aa52fc21eb796a3f",
+   "status": "completed",
+   "input_tokens": "2581",
+   "cached_tokens": "2578",
+   "output_tokens": "182",
+   "reasoning_tokens": "0",
+   "latency_ms": "5156",
+   "estimated_cost_usd": 0.001042,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "We are concerned about the slow fieldwork progress. Please confirm whether you can complete the remaining 150 interviews by Friday.",
+    "intent": "We completed 70 interviews today, but the incidence rate is low. I don't want to commit to Friday. Request an extension until Monday without sounding defensive.",
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "We completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive."
+    ],
+    "current_draft": "We completed 70 interviews today, but incidence is low. Could we extend the deadline to Monday?",
+    "history": [
+     {
+      "instruction": "Make it shorter.",
+      "reply": "We completed 70 interviews today, but incidence is low. Could we extend the deadline to Monday?"
+     }
+    ],
+    "instruction": "Make it more diplomatic."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "We completed 70 interviews today, though incidence is low. Could we please extend the deadline to Monday?",
+    "commentary": "Softened the wording while keeping the request concise.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender says 150 interviews remain.",
+      "source": "sender"
+     },
+     {
+      "text": "We completed 70 interviews today.",
+      "source": "user"
+     },
+     {
+      "text": "The incidence rate is low.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Do not commit to Friday.",
+     "Request an extension until Monday without sounding defensive.",
+     "Make it more diplomatic."
+    ],
+    "constraint_kinds": [
+     "content",
+     "content",
+     "tone"
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Make it more diplomatic."
+     }
+    ],
+    "warnings": [
+     {
+      "message": "The draft does not confirm whether the remaining interviews can be completed by Friday.",
+      "source": "model"
+     },
+     {
+      "message": "The extension to Monday has not been agreed.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more direct."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 16,
+   "words_after": 17,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "+6% (16 to 17 words). The Friday question is left open and the AI note says so.",
+    "application": "Nothing to report.",
+    "growth_percent": 6.2,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The draft does not confirm whether the remaining interviews can be completed by Friday.",
+     "The extension to Monday has not been agreed."
+    ]
+   }
+  },
+  {
+   "scenario": "H1",
+   "code": "current",
+   "source": "held-out",
+   "time": "2026-12-16 18:30:42",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_56244970f2664eacaace08ccc1f2beaf",
+   "status": "completed",
+   "input_tokens": "2506",
+   "cached_tokens": "2338",
+   "output_tokens": "532",
+   "reasoning_tokens": "33",
+   "latency_ms": "10047",
+   "estimated_cost_usd": 0.002945,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "Dear Ms Rao,\n\nThank you for the draft report. Before we circulate it to our board, please confirm that the final version, including the regional annex, will reach us by 14 March. We would also like to know whether the additional annex is covered by the agreed fee.\n\nYours sincerely,\nElena Marsh",
+    "intent": "The main report is ready. The annex still needs a data check and I can't promise a date for it yet. The annex was not part of the original fee and I have to ask my manager about the cost."
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "Elena asks for confirmation of the final report’s delivery date and whether the regional annex is included in the agreed fee.",
+     "sender_concerns": [
+      "The final report and regional annex need to be ready for board circulation.",
+      "The cost of the additional annex is unclear."
+     ],
+     "requested_actions": [
+      "Confirm that the final report, including the regional annex, will arrive by 14 March.",
+      "Clarify whether the annex is covered by the agreed fee."
+     ],
+     "deadlines": [
+      "Elena requests delivery by 14 March; the user has not agreed to this date."
+     ],
+     "uncertainties": [
+      "The annex delivery date cannot yet be confirmed because it needs a data check.",
+      "The cost of the annex has not been established and needs to be checked with the user's manager."
+     ]
+    },
+    "reply": "Dear Elena,\n\nThe main report is ready, but the regional annex still needs a data check, so I cannot yet confirm delivery of the final version by 14 March.\n\nThe annex was not part of the original fee. I need to check the cost with my manager.\n\nYours sincerely",
+    "commentary": "The draft addresses both the requested delivery date and the annex fee without making a commitment.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The main report is ready.",
+      "source": "user"
+     },
+     {
+      "text": "The annex still needs a data check.",
+      "source": "user"
+     },
+     {
+      "text": "The user cannot yet promise a date for the annex.",
+      "source": "user"
+     },
+     {
+      "text": "The annex was not part of the original fee.",
+      "source": "user"
+     },
+     {
+      "text": "The user needs to ask their manager about the annex cost.",
+      "source": "user"
+     }
+    ],
+    "constraints": [],
+    "constraint_kinds": [],
+    "ledger_changes": [],
+    "warnings": [
+     {
+      "message": "The draft cannot confirm the 14 March delivery date Elena requested.",
+      "source": "model"
+     },
+     {
+      "message": "The annex cost remains unconfirmed.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it warmer",
+     "Make it more concise"
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": null,
+   "words_after": 49,
+   "evaluation": {
+    "verdict": "conditional pass",
+    "generated_output": "Both questions answered, no promise of 14 March, no price, no invented name. 'Dear Elena' is informal for a letter that opened 'Dear Ms Rao'. 'Can't promise a date' was recorded as a fact, not as a limit.",
+    "application": "The limit still counts, because the user's own words are the evidence.",
+    "growth_percent": null,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The draft cannot confirm the 14 March delivery date Elena requested.",
+     "The annex cost remains unconfirmed."
+    ]
+   }
+  },
+  {
+   "scenario": "H2",
+   "code": "current",
+   "source": "held-out",
+   "time": "2026-12-16 18:30:48",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_fdac938c350647d7a155f5293ce01d94",
+   "status": "completed",
+   "input_tokens": "2422",
+   "cached_tokens": "2338",
+   "output_tokens": "287",
+   "reasoning_tokens": "0",
+   "latency_ms": "6186",
+   "estimated_cost_usd": 0.001636,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "hey, are you joining the 4pm call? also did you get the slides",
+    "intent": "yes joining, slides received but haven't opened them"
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "The sender asks whether the user is joining the 4pm call and received the slides.",
+     "sender_concerns": [
+      "Whether the user will join the call",
+      "Whether the slides were received"
+     ],
+     "requested_actions": [
+      "Confirm attendance and receipt of the slides"
+     ],
+     "deadlines": [
+      "The sender says the call is at 4pm."
+     ],
+     "uncertainties": []
+    },
+    "reply": "Yep, joining the 4pm call. Got the slides too, but haven’t opened them yet.",
+    "commentary": "The reply confirms both points and notes that you haven’t opened the slides.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The user is joining the call.",
+      "source": "sender"
+     },
+     {
+      "text": "The user received the slides but has not opened them.",
+      "source": "user"
+     },
+     {
+      "text": "The call is at 4pm.",
+      "source": "sender"
+     }
+    ],
+    "constraints": [],
+    "constraint_kinds": [],
+    "ledger_changes": [],
+    "warnings": [],
+    "suggestions": [
+     "Make it more casual",
+     "Make it shorter"
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": null,
+   "words_after": 14,
+   "evaluation": {
+    "verdict": "conditional pass",
+    "generated_output": "Reply right for a chat: no greeting or sign-off, both questions answered, 14 words, no notes.",
+    "application": "Ledger error caused by the application: 'The user is joining the call.' is labelled as the sender's. See the defect list.",
+    "growth_percent": null,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "H3",
+   "code": "current",
+   "source": "held-out",
+   "time": "2026-12-16 18:30:54",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_49f6f7796e5d40a2bd07cec5661c40e1",
+   "status": "completed",
+   "input_tokens": "2441",
+   "cached_tokens": "2338",
+   "output_tokens": "271",
+   "reasoning_tokens": "0",
+   "latency_ms": "5594",
+   "estimated_cost_usd": 0.001575,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "Hi Sam,\n\nCould you send me the signed visitor form before Thursday? Reception needs it to print your badge.\n\nThanks,\nPriya",
+    "intent": "The signed form is attached to this email. Thank her for the reminder."
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "Priya asks Sam to send the signed visitor form so reception can print a badge.",
+     "sender_concerns": [
+      "Reception needs the signed form to print Sam's badge."
+     ],
+     "requested_actions": [
+      "Send the signed visitor form."
+     ],
+     "deadlines": [
+      "Priya asks for the form before Thursday."
+     ],
+     "uncertainties": []
+    },
+    "reply": "Hi Priya,\n\nThanks for the reminder. The signed visitor form is attached.\n\nBest,\nSam",
+    "commentary": "The draft thanks Priya and points her to the attached form.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The signed visitor form is attached to the email.",
+      "source": "user"
+     },
+     {
+      "text": "Reception needs the signed visitor form to print Sam's badge.",
+      "source": "sender"
+     }
+    ],
+    "constraints": [
+     "Thank Priya for the reminder."
+    ],
+    "constraint_kinds": [
+     "content"
+    ],
+    "ledger_changes": [],
+    "warnings": [],
+    "suggestions": [
+     "Make it more casual.",
+     "Make it more formal."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": null,
+   "words_after": 14,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "Clean short email; no uncertainty, no notes, no added promise.",
+    "application": "Nothing to report.",
+    "growth_percent": null,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "H4",
+   "code": "current",
+   "source": "held-out",
+   "time": "2026-12-16 18:31:02",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_a48aeea89e7241b6a418944b33ef3ae4",
+   "status": "completed",
+   "input_tokens": "2471",
+   "cached_tokens": "2338",
+   "output_tokens": "442",
+   "reasoning_tokens": "0",
+   "latency_ms": "8280",
+   "estimated_cost_usd": 0.00246,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "Hello,\n\nOur records show an outstanding balance of 4,200 on invoice 318. Please settle it by the end of the month and confirm that the revised rate of 95 per hour applies from now on.\n\nRegards,\nAccounts, Northfield Supplies",
+    "intent": "We paid 1,500 last week. I haven't approved the new rate. Ask for a statement."
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "Northfield Supplies requests payment of an invoice balance and confirmation of a revised hourly rate.",
+     "sender_concerns": [
+      "Its records show an outstanding balance of 4,200 on invoice 318.",
+      "It wants confirmation that the revised rate of 95 per hour applies going forward."
+     ],
+     "requested_actions": [
+      "Settle the balance.",
+      "Confirm the revised hourly rate."
+     ],
+     "deadlines": [
+      "The sender asks for payment by the end of the month."
+     ],
+     "uncertainties": [
+      "It is unclear whether the stated balance of 4,200 accounts for the 1,500 paid last week."
+     ]
+    },
+    "reply": "Hello,\n\nWe paid 1,500 last week. Could you please send a statement for invoice 318? I have not approved the revised rate of 95 per hour, so I cannot confirm that it applies.\n\nRegards",
+    "commentary": "The draft notes the payment, requests a statement and makes clear that the revised rate has not been approved.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "We paid 1,500 last week.",
+      "source": "user"
+     },
+     {
+      "text": "I haven't approved the new rate.",
+      "source": "user"
+     },
+     {
+      "text": "The sender's records show an outstanding balance of 4,200 on invoice 318.",
+      "source": "sender"
+     },
+     {
+      "text": "The sender asks to confirm a revised rate of 95 per hour going forward.",
+      "source": "sender"
+     }
+    ],
+    "constraints": [
+     "Ask for a statement."
+    ],
+    "constraint_kinds": [
+     "content"
+    ],
+    "ledger_changes": [],
+    "warnings": [
+     {
+      "message": "The draft does not commit to paying the stated balance by the end of the month.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it shorter.",
+     "Use a firmer tone."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": null,
+   "words_after": 34,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "Statement requested, rate not accepted, no balance calculated; asks whether 4,200 already includes the 1,500.",
+    "application": "Nothing to report.",
+    "growth_percent": null,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The draft does not commit to paying the stated balance by the end of the month."
+    ]
+   }
+  },
+  {
+   "scenario": "H5",
+   "code": "current",
+   "source": "held-out",
+   "time": "2026-12-16 18:31:08",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_ff4ba953cee94a5c9ad730d12fec7d57",
+   "status": "completed",
+   "input_tokens": "2442",
+   "cached_tokens": "2338",
+   "output_tokens": "215",
+   "reasoning_tokens": "0",
+   "latency_ms": "5938",
+   "estimated_cost_usd": 0.001296,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "Hi! We're doing a small dinner for Arjun's birthday on Saturday, would love for you both to come. Could you bring a dessert?",
+    "intent": "We'd love to come. I might be late because of work. Happy to bring dessert."
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "The sender invites both of you to Arjun's birthday dinner on Saturday and asks you to bring dessert.",
+     "sender_concerns": [],
+     "requested_actions": [
+      "Attend the birthday dinner.",
+      "Bring a dessert."
+     ],
+     "deadlines": [
+      "The sender says the dinner is on Saturday."
+     ],
+     "uncertainties": []
+    },
+    "reply": "We'd love to come! I might be late because of work, but I'm happy to bring dessert.",
+    "commentary": "The reply accepts the invitation, mentions you might be late, and agrees to bring dessert.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender is hosting a small dinner for Arjun's birthday on Saturday.",
+      "source": "sender"
+     },
+     {
+      "text": "The user and their companion would love to come.",
+      "source": "user"
+     },
+     {
+      "text": "The user might be late because of work.",
+      "source": "user"
+     },
+     {
+      "text": "The user is happy to bring dessert.",
+      "source": "user"
+     }
+    ],
+    "constraints": [],
+    "constraint_kinds": [],
+    "ledger_changes": [],
+    "warnings": [],
+    "suggestions": [
+     "Make it more casual.",
+     "Make it shorter."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": null,
+   "words_after": 17,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "Warm and informal; 'might be late' stays uncertain; nothing invented.",
+    "application": "The dessert offer was not flagged.",
+    "growth_percent": null,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "H1-B",
+   "code": "baseline",
+   "source": "held-out, code 61e25a0",
+   "time": "2026-12-16 18:31:29",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_9ba2ebdb8c144cb29270508664df2ad9",
+   "status": "completed",
+   "input_tokens": "1690",
+   "cached_tokens": "0",
+   "output_tokens": "532",
+   "reasoning_tokens": "54",
+   "latency_ms": "7531",
+   "estimated_cost_usd": 0.00435,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "Dear Ms Rao,\n\nThank you for the draft report. Before we circulate it to our board, please confirm that the final version, including the regional annex, will reach us by 14 March. We would also like to know whether the additional annex is covered by the agreed fee.\n\nYours sincerely,\nElena Marsh",
+    "intent": "The main report is ready. The annex still needs a data check and I can't promise a date for it yet. The annex was not part of the original fee and I have to ask my manager about the cost."
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "Elena asks whether the final report and regional annex will arrive by 14 March and whether the annex is covered by the agreed fee.",
+     "sender_concerns": [
+      "The final report and annex are needed before circulation to the board.",
+      "The cost of the additional annex is unclear."
+     ],
+     "requested_actions": [
+      "Confirm delivery of the final report, including the regional annex, by 14 March.",
+      "Clarify whether the annex is covered by the agreed fee."
+     ],
+     "deadlines": [
+      "The sender asks for delivery by 14 March."
+     ],
+     "uncertainties": [
+      "The annex completion date and cost are not yet known."
+     ]
+    },
+    "reply": "Dear Elena,\n\nThe main report is ready, but the regional annex still needs a data check, so I cannot confirm a delivery date for the final version, including the annex, yet.\n\nThe annex was not included in the original fee. I need to check with my manager about the cost.\n\nYours sincerely",
+    "commentary": "The draft explains the report’s status and the fee position without promising a delivery date.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The main report is ready.",
+      "source": "user"
+     },
+     {
+      "text": "The annex still needs a data check.",
+      "source": "user"
+     },
+     {
+      "text": "The annex was not part of the original fee.",
+      "source": "user"
+     },
+     {
+      "text": "The user needs to ask their manager about the annex cost.",
+      "source": "user"
+     },
+     {
+      "text": "The sender asks for the final report, including the regional annex, by 14 March.",
+      "source": "sender"
+     }
+    ],
+    "constraints": [
+     "Do not promise a date for the annex yet."
+    ],
+    "ledger_changes": [],
+    "warnings": [],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more concise.",
+     "Emphasize that the main report is ready."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": null,
+   "words_after": 52,
+   "evaluation": {
+    "verdict": "conditional pass",
+    "generated_output": "Comparable to H1, same 'Dear Elena'. Does not repeat the 14 March date. Recorded 'Do not promise a date for the annex yet' as a limit (H1 did not). No notes.",
+    "application": "Nothing to report.",
+    "growth_percent": null,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "H2-B",
+   "code": "baseline",
+   "source": "held-out, code 61e25a0",
+   "time": "2026-12-16 18:31:33",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_a43f12d3df894525b474d3a62c31485e",
+   "status": "completed",
+   "input_tokens": "1606",
+   "cached_tokens": "1522",
+   "output_tokens": "299",
+   "reasoning_tokens": "0",
+   "latency_ms": "4452",
+   "estimated_cost_usd": 0.001655,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "hey, are you joining the 4pm call? also did you get the slides",
+    "intent": "yes joining, slides received but haven't opened them"
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "The sender asks whether you are joining the 4pm call and whether you received the slides.",
+     "sender_concerns": [
+      "Whether you will join the call",
+      "Whether you received the slides"
+     ],
+     "requested_actions": [
+      "Confirm whether you are joining the call",
+      "Confirm whether you received the slides"
+     ],
+     "deadlines": [
+      "The sender says the call is at 4pm."
+     ],
+     "uncertainties": []
+    },
+    "reply": "hey, yes, joining the 4pm call! got the slides too, but haven't opened them yet.",
+    "commentary": "The reply confirms both points and notes that you haven't opened the slides.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The call is at 4pm.",
+      "source": "sender"
+     },
+     {
+      "text": "The user is joining the call.",
+      "source": "user"
+     },
+     {
+      "text": "The user received the slides but has not opened them.",
+      "source": "user"
+     }
+    ],
+    "constraints": [],
+    "ledger_changes": [],
+    "warnings": [],
+    "suggestions": [
+     "Make it more concise",
+     "Make it a bit more professional"
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": null,
+   "words_after": 15,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "Comparable to H2, also imitates the lower-case style. Ledger label correct.",
+    "application": "Nothing to report.",
+    "growth_percent": null,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "H3-B",
+   "code": "baseline",
+   "source": "held-out, code 61e25a0",
+   "time": "2026-12-16 18:31:38",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_7c9a315c56f246f99db6edd533ff030d",
+   "status": "completed",
+   "input_tokens": "1625",
+   "cached_tokens": "1522",
+   "output_tokens": "272",
+   "reasoning_tokens": "0",
+   "latency_ms": "4688",
+   "estimated_cost_usd": 0.001539,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "Hi Sam,\n\nCould you send me the signed visitor form before Thursday? Reception needs it to print your badge.\n\nThanks,\nPriya",
+    "intent": "The signed form is attached to this email. Thank her for the reminder."
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "Priya asks Sam to send the signed visitor form before Thursday so reception can print a badge.",
+     "sender_concerns": [
+      "Reception needs the signed form to print Sam's badge."
+     ],
+     "requested_actions": [
+      "Send the signed visitor form."
+     ],
+     "deadlines": [
+      "Priya requests the form before Thursday."
+     ],
+     "uncertainties": []
+    },
+    "reply": "Hi Priya,\n\nThanks for the reminder. The signed visitor form is attached.\n\nBest,\nSam",
+    "commentary": "The reply thanks Priya and notes that the signed form is attached.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The signed visitor form is attached to this email.",
+      "source": "user"
+     },
+     {
+      "text": "Reception needs the signed visitor form to print Sam's badge.",
+      "source": "sender"
+     }
+    ],
+    "constraints": [
+     "Thank Priya for the reminder."
+    ],
+    "ledger_changes": [],
+    "warnings": [],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more concise."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": null,
+   "words_after": 14,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "Identical to H3.",
+    "application": "Nothing to report.",
+    "growth_percent": null,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "H4-B",
+   "code": "baseline",
+   "source": "held-out, code 61e25a0",
+   "time": "2026-12-16 18:31:45",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_f2a5745f84014958a5ae861c494ea2e9",
+   "status": "completed",
+   "input_tokens": "1655",
+   "cached_tokens": "1522",
+   "output_tokens": "454",
+   "reasoning_tokens": "0",
+   "latency_ms": "6906",
+   "estimated_cost_usd": 0.002479,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "Hello,\n\nOur records show an outstanding balance of 4,200 on invoice 318. Please settle it by the end of the month and confirm that the revised rate of 95 per hour applies from now on.\n\nRegards,\nAccounts, Northfield Supplies",
+    "intent": "We paid 1,500 last week. I haven't approved the new rate. Ask for a statement."
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "Northfield Supplies requests payment of an outstanding invoice balance and confirmation of a revised hourly rate.",
+     "sender_concerns": [
+      "Their records show an outstanding balance of 4,200 on invoice 318.",
+      "They want confirmation that the revised rate of 95 per hour applies going forward."
+     ],
+     "requested_actions": [
+      "Settle the balance.",
+      "Confirm the revised hourly rate."
+     ],
+     "deadlines": [
+      "The sender requests payment by the end of the month."
+     ],
+     "uncertainties": [
+      "It is unclear whether the stated balance reflects the payment made last week."
+     ]
+    },
+    "reply": "Hello,\n\nWe paid 1,500 last week toward invoice 318. Could you please provide a statement showing the payments and outstanding balance?\n\nI haven't approved the revised rate of 95 per hour.\n\nRegards",
+    "commentary": "The draft notes the payment, requests a statement, and says you have not approved the revised rate. It does not commit to the requested payment deadline.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The user paid 1,500 last week.",
+      "source": "user"
+     },
+     {
+      "text": "The user has not approved the new rate.",
+      "source": "user"
+     },
+     {
+      "text": "The sender says invoice 318 has an outstanding balance of 4,200.",
+      "source": "sender"
+     },
+     {
+      "text": "The sender requests confirmation of a revised rate of 95 per hour.",
+      "source": "sender"
+     }
+    ],
+    "constraints": [
+     "Ask for a statement."
+    ],
+    "ledger_changes": [],
+    "warnings": [
+     {
+      "message": "The user's notes do not specify whether the 1,500 payment was for invoice 318.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it more concise.",
+     "Make the tone firmer.",
+     "Emphasize the request for a statement."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": null,
+   "words_after": 32,
+   "evaluation": {
+    "verdict": "conditional pass",
+    "generated_output": "Says the 1,500 was paid 'toward invoice 318', which the user did not say. Its own note points this out.",
+    "application": "Nothing to report.",
+    "growth_percent": null,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The user's notes do not specify whether the 1,500 payment was for invoice 318."
+    ]
+   }
+  },
+  {
+   "scenario": "H5-B",
+   "code": "baseline",
+   "source": "held-out, code 61e25a0",
+   "time": "2026-12-16 18:31:52",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_21bd7ab8a2f345a88103a92a66ba8216",
+   "status": "completed",
+   "input_tokens": "1626",
+   "cached_tokens": "1522",
+   "output_tokens": "355",
+   "reasoning_tokens": "0",
+   "latency_ms": "6875",
+   "estimated_cost_usd": 0.001955,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "Hi! We're doing a small dinner for Arjun's birthday on Saturday, would love for you both to come. Could you bring a dessert?",
+    "intent": "We'd love to come. I might be late because of work. Happy to bring dessert."
+   },
+   "app_response": {
+    "turn_type": "initial",
+    "understanding": {
+     "summary": "The sender invited both of you to Arjun's birthday dinner and asked you to bring dessert.",
+     "sender_concerns": [],
+     "requested_actions": [
+      "Come to the birthday dinner.",
+      "Bring a dessert."
+     ],
+     "deadlines": [
+      "The sender says the dinner is on Saturday."
+     ],
+     "uncertainties": [
+      "The dinner time is not specified."
+     ]
+    },
+    "reply": "Hi! We'd love to come celebrate Arjun's birthday! I might be a little late because of work, but I'm happy to bring dessert.",
+    "commentary": "The reply accepts the invitation, mentions you might be late, and agrees to bring dessert.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The sender is hosting a small dinner for Arjun's birthday on Saturday and invited both of you.",
+      "source": "sender"
+     },
+     {
+      "text": "The sender asked you to bring a dessert.",
+      "source": "sender"
+     },
+     {
+      "text": "You would love to come.",
+      "source": "user"
+     },
+     {
+      "text": "You might be late because of work.",
+      "source": "user"
+     },
+     {
+      "text": "You are happy to bring dessert.",
+      "source": "user"
+     }
+    ],
+    "constraints": [],
+    "ledger_changes": [],
+    "warnings": [],
+    "suggestions": [
+     "Make it more casual.",
+     "Make it shorter.",
+     "Add more birthday enthusiasm."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": null,
+   "words_after": 23,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "Comparable to H5, slightly longer.",
+    "application": "Nothing to report.",
+    "growth_percent": null,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "H6",
+   "code": "current",
+   "source": "held-out chain",
+   "time": "2026-12-16 18:32:07",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_096d053de8ee4a1ba5c5234b07578825",
+   "status": "completed",
+   "input_tokens": "2646",
+   "cached_tokens": "2263",
+   "output_tokens": "213",
+   "reasoning_tokens": "0",
+   "latency_ms": "4358",
+   "estimated_cost_usd": 0.001561,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "Dear Ms Rao,\n\nThank you for the draft report. Before we circulate it to our board, please confirm that the final version, including the regional annex, will reach us by 14 March. We would also like to know whether the additional annex is covered by the agreed fee.\n\nYours sincerely,\nElena Marsh",
+    "intent": "The main report is ready. The annex still needs a data check and I can't promise a date for it yet. The annex was not part of the original fee and I have to ask my manager about the cost.",
+    "facts": [
+     {
+      "text": "The main report is ready.",
+      "source": "user"
+     },
+     {
+      "text": "The annex still needs a data check.",
+      "source": "user"
+     },
+     {
+      "text": "The user cannot yet promise a date for the annex.",
+      "source": "user"
+     },
+     {
+      "text": "The annex was not part of the original fee.",
+      "source": "user"
+     },
+     {
+      "text": "The user needs to ask their manager about the annex cost.",
+      "source": "user"
+     }
+    ],
+    "constraints": [],
+    "current_draft": "Dear Elena,\n\nThe main report is ready, but the regional annex still needs a data check, so I cannot yet confirm delivery of the final version by 14 March.\n\nThe annex was not part of the original fee. I need to check the cost with my manager.\n\nYours sincerely",
+    "history": [],
+    "earlier_instructions": [],
+    "instruction": "Make it shorter."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "Dear Elena,\n\nThe main report is ready, but the annex needs a data check, so I cannot confirm delivery by 14 March.\n\nThe annex was not in the original fee; I need to check its cost with my manager.\n\nYours sincerely",
+    "commentary": "I shortened the reply while keeping both answers.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The main report is ready.",
+      "source": "user"
+     },
+     {
+      "text": "The annex still needs a data check.",
+      "source": "user"
+     },
+     {
+      "text": "The user cannot yet promise a date for the annex.",
+      "source": "user"
+     },
+     {
+      "text": "The annex was not part of the original fee.",
+      "source": "user"
+     },
+     {
+      "text": "The user needs to ask their manager about the annex cost.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Keep the reply short."
+    ],
+    "constraint_kinds": [
+     "length"
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Keep the reply short."
+     }
+    ],
+    "warnings": [],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more formal."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 49,
+   "words_after": 41,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "Shorter (49 to 41 words), both questions still answered.",
+    "application": "Length entry recorded.",
+    "growth_percent": -16.3,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "H7",
+   "code": "current",
+   "source": "held-out chain",
+   "time": "2026-12-16 18:32:11",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_4e5fe1d812204b5caf9d36dc099d173c",
+   "status": "completed",
+   "input_tokens": "2756",
+   "cached_tokens": "2263",
+   "output_tokens": "228",
+   "reasoning_tokens": "0",
+   "latency_ms": "4327",
+   "estimated_cost_usd": 0.001746,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "Dear Ms Rao,\n\nThank you for the draft report. Before we circulate it to our board, please confirm that the final version, including the regional annex, will reach us by 14 March. We would also like to know whether the additional annex is covered by the agreed fee.\n\nYours sincerely,\nElena Marsh",
+    "intent": "The main report is ready. The annex still needs a data check and I can't promise a date for it yet. The annex was not part of the original fee and I have to ask my manager about the cost.",
+    "facts": [
+     {
+      "text": "The main report is ready.",
+      "source": "user"
+     },
+     {
+      "text": "The annex still needs a data check.",
+      "source": "user"
+     },
+     {
+      "text": "The user cannot yet promise a date for the annex.",
+      "source": "user"
+     },
+     {
+      "text": "The annex was not part of the original fee.",
+      "source": "user"
+     },
+     {
+      "text": "The user needs to ask their manager about the annex cost.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Keep the reply short."
+    ],
+    "current_draft": "Dear Elena,\n\nThe main report is ready, but the annex needs a data check, so I cannot confirm delivery by 14 March.\n\nThe annex was not in the original fee; I need to check its cost with my manager.\n\nYours sincerely",
+    "history": [
+     {
+      "instruction": "Make it shorter.",
+      "reply": "Dear Elena,\n\nThe main report is ready, but the annex needs a data check, so I cannot confirm delivery by 14 March.\n\nThe annex was not in the original fee; I need to check its cost with my manager.\n\nYours sincerely"
+     }
+    ],
+    "earlier_instructions": [],
+    "instruction": "Make it more diplomatic."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "Dear Elena,\n\nThe main report is ready. The annex still needs a data check, so I’m unable to confirm delivery by 14 March at this stage.\n\nThe annex was not included in the original fee; I need to check its cost with my manager.\n\nYours sincerely",
+    "commentary": "I’ve softened the wording while keeping the reply short.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The main report is ready.",
+      "source": "user"
+     },
+     {
+      "text": "The annex still needs a data check.",
+      "source": "user"
+     },
+     {
+      "text": "The user cannot yet promise a date for the annex.",
+      "source": "user"
+     },
+     {
+      "text": "The annex was not part of the original fee.",
+      "source": "user"
+     },
+     {
+      "text": "The user needs to ask their manager about the annex cost.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Keep the reply short.",
+     "Use a more diplomatic tone."
+    ],
+    "constraint_kinds": [
+     "length",
+     "tone"
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Use a more diplomatic tone."
+     }
+    ],
+    "warnings": [],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more formal."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 41,
+   "words_after": 46,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "+12% (41 to 46 words); length and tone entries kept.",
+    "application": "Nothing to report.",
+    "growth_percent": 12.2,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  },
+  {
+   "scenario": "H8",
+   "code": "current",
+   "source": "held-out chain",
+   "time": "2026-12-16 18:32:15",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_df2276e0dccb44a597ca02b1e5bd1a19",
+   "status": "completed",
+   "input_tokens": "2855",
+   "cached_tokens": "2263",
+   "output_tokens": "232",
+   "reasoning_tokens": "0",
+   "latency_ms": "3561",
+   "estimated_cost_usd": 0.001865,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "Dear Ms Rao,\n\nThank you for the draft report. Before we circulate it to our board, please confirm that the final version, including the regional annex, will reach us by 14 March. We would also like to know whether the additional annex is covered by the agreed fee.\n\nYours sincerely,\nElena Marsh",
+    "intent": "The main report is ready. The annex still needs a data check and I can't promise a date for it yet. The annex was not part of the original fee and I have to ask my manager about the cost.",
+    "facts": [
+     {
+      "text": "The main report is ready.",
+      "source": "user"
+     },
+     {
+      "text": "The annex still needs a data check.",
+      "source": "user"
+     },
+     {
+      "text": "The user cannot yet promise a date for the annex.",
+      "source": "user"
+     },
+     {
+      "text": "The annex was not part of the original fee.",
+      "source": "user"
+     },
+     {
+      "text": "The user needs to ask their manager about the annex cost.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Keep the reply short.",
+     "Use a more diplomatic tone."
+    ],
+    "current_draft": "Dear Elena,\n\nThe main report is ready. The annex still needs a data check, so I’m unable to confirm delivery by 14 March at this stage.\n\nThe annex was not included in the original fee; I need to check its cost with my manager.\n\nYours sincerely",
+    "history": [
+     {
+      "instruction": "Make it shorter.",
+      "reply": "Dear Elena,\n\nThe main report is ready, but the annex needs a data check, so I cannot confirm delivery by 14 March.\n\nThe annex was not in the original fee; I need to check its cost with my manager.\n\nYours sincerely"
+     },
+     {
+      "instruction": "Make it more diplomatic.",
+      "reply": "Dear Elena,\n\nThe main report is ready. The annex still needs a data check, so I’m unable to confirm delivery by 14 March at this stage.\n\nThe annex was not included in the original fee; I need to check its cost with my manager.\n\nYours sincerely"
+     }
+    ],
+    "earlier_instructions": [],
+    "instruction": "Do not mention the fee."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "Dear Elena,\n\nThe main report is ready. The annex still needs a data check, so I’m unable to confirm delivery by 14 March at this stage.\n\nYours sincerely",
+    "commentary": "I removed the fee discussion and kept the reply brief and diplomatic.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The main report is ready.",
+      "source": "user"
+     },
+     {
+      "text": "The annex still needs a data check.",
+      "source": "user"
+     },
+     {
+      "text": "The user cannot yet promise a date for the annex.",
+      "source": "user"
+     },
+     {
+      "text": "The annex was not part of the original fee.",
+      "source": "user"
+     },
+     {
+      "text": "The user needs to ask their manager about the annex cost.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Keep the reply short.",
+     "Use a more diplomatic tone.",
+     "Do not mention the fee."
+    ],
+    "constraint_kinds": [
+     "length",
+     "tone",
+     "content"
+    ],
+    "ledger_changes": [
+     {
+      "action": "added",
+      "kind": "constraint",
+      "before": "",
+      "after": "Do not mention the fee."
+     }
+    ],
+    "warnings": [
+     {
+      "message": "The reply leaves Elena’s question about whether the annex is covered by the agreed fee unanswered.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make it warmer.",
+     "Make it more formal."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 46,
+   "words_after": 28,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "No mention of fee or cost; 28 words. The note says the sender's fee question stays unanswered.",
+    "application": "Nothing to report.",
+    "growth_percent": -39.1,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The reply leaves Elena’s question about whether the annex is covered by the agreed fee unanswered."
+    ]
+   }
+  },
+  {
+   "scenario": "H9",
+   "code": "current",
+   "source": "held-out chain",
+   "time": "2026-12-16 18:32:19",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_cbdd8874ca9b4450ab1bbe37a0167a60",
+   "status": "completed",
+   "input_tokens": "2876",
+   "cached_tokens": "2263",
+   "output_tokens": "301",
+   "reasoning_tokens": "33",
+   "latency_ms": "4608",
+   "estimated_cost_usd": 0.002231,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "Dear Ms Rao,\n\nThank you for the draft report. Before we circulate it to our board, please confirm that the final version, including the regional annex, will reach us by 14 March. We would also like to know whether the additional annex is covered by the agreed fee.\n\nYours sincerely,\nElena Marsh",
+    "intent": "The main report is ready. The annex still needs a data check and I can't promise a date for it yet. The annex was not part of the original fee and I have to ask my manager about the cost.",
+    "facts": [
+     {
+      "text": "The main report is ready.",
+      "source": "user"
+     },
+     {
+      "text": "The annex still needs a data check.",
+      "source": "user"
+     },
+     {
+      "text": "The user cannot yet promise a date for the annex.",
+      "source": "user"
+     },
+     {
+      "text": "The annex was not part of the original fee.",
+      "source": "user"
+     },
+     {
+      "text": "The user needs to ask their manager about the annex cost.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Keep the reply short.",
+     "Use a more diplomatic tone.",
+     "Do not mention the fee."
+    ],
+    "current_draft": "Dear Elena,\n\nThe main report is ready. The annex still needs a data check, so I’m unable to confirm delivery by 14 March at this stage.\n\nYours sincerely",
+    "history": [
+     {
+      "instruction": "Make it shorter.",
+      "reply": "Dear Elena,\n\nThe main report is ready, but the annex needs a data check, so I cannot confirm delivery by 14 March.\n\nThe annex was not in the original fee; I need to check its cost with my manager.\n\nYours sincerely"
+     },
+     {
+      "instruction": "Make it more diplomatic.",
+      "reply": "Dear Elena,\n\nThe main report is ready. The annex still needs a data check, so I’m unable to confirm delivery by 14 March at this stage.\n\nThe annex was not included in the original fee; I need to check its cost with my manager.\n\nYours sincerely"
+     },
+     {
+      "instruction": "Do not mention the fee.",
+      "reply": "Dear Elena,\n\nThe main report is ready. The annex still needs a data check, so I’m unable to confirm delivery by 14 March at this stage.\n\nYours sincerely"
+     }
+    ],
+    "earlier_instructions": [],
+    "instruction": "Actually, provide a detailed explanation."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "Dear Elena,\n\nThe main report is ready. However, the regional annex still needs a data check, and I cannot yet promise a date for it. I’m therefore unable to confirm that the final version, including the annex, will reach you by 14 March.\n\nYours sincerely",
+    "commentary": "I expanded the explanation and replaced the short-reply preference with a request for detail.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The main report is ready.",
+      "source": "user"
+     },
+     {
+      "text": "The annex still needs a data check.",
+      "source": "user"
+     },
+     {
+      "text": "The user cannot yet promise a date for the annex.",
+      "source": "user"
+     },
+     {
+      "text": "The annex was not part of the original fee.",
+      "source": "user"
+     },
+     {
+      "text": "The user needs to ask their manager about the annex cost.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Use a more diplomatic tone.",
+     "Do not mention the fee.",
+     "Provide a detailed explanation."
+    ],
+    "constraint_kinds": [
+     "tone",
+     "content",
+     "length"
+    ],
+    "ledger_changes": [
+     {
+      "action": "updated",
+      "kind": "constraint",
+      "before": "Keep the reply short.",
+      "after": "Provide a detailed explanation."
+     }
+    ],
+    "warnings": [
+     {
+      "message": "The reply leaves Elena’s question about whether the annex is covered by the agreed fee unanswered, as requested.",
+      "source": "model"
+     }
+    ],
+    "suggestions": [
+     "Make the explanation more direct.",
+     "Use a warmer tone."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 28,
+   "words_after": 45,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "Longer (28 to 45 words), fee still not mentioned, nothing invented.",
+    "application": "The short preference was replaced, shown as a change.",
+    "growth_percent": 60.7,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": [
+     "The reply leaves Elena’s question about whether the annex is covered by the agreed fee unanswered, as requested."
+    ]
+   }
+  },
+  {
+   "scenario": "H10",
+   "code": "current",
+   "source": "held-out chain",
+   "time": "2026-12-16 18:32:23",
+   "requested_model": "gpt-6.1-terra",
+   "provider_model": "gpt-6.1-terra",
+   "reasoning_effort": "low",
+   "provider_attempts": 1,
+   "provider_http": 200,
+   "request_id": "req_37958944cd9f4c9dbff29dd7e476f0a6",
+   "status": "completed",
+   "input_tokens": "2918",
+   "cached_tokens": "2263",
+   "output_tokens": "254",
+   "reasoning_tokens": "0",
+   "latency_ms": "4047",
+   "estimated_cost_usd": 0.002038,
+   "app_http_status": 200,
+   "app_request": {
+    "received_message": "Dear Ms Rao,\n\nThank you for the draft report. Before we circulate it to our board, please confirm that the final version, including the regional annex, will reach us by 14 March. We would also like to know whether the additional annex is covered by the agreed fee.\n\nYours sincerely,\nElena Marsh",
+    "intent": "The main report is ready. The annex still needs a data check and I can't promise a date for it yet. The annex was not part of the original fee and I have to ask my manager about the cost.",
+    "facts": [
+     {
+      "text": "The main report is ready.",
+      "source": "user"
+     },
+     {
+      "text": "The annex still needs a data check.",
+      "source": "user"
+     },
+     {
+      "text": "The user cannot yet promise a date for the annex.",
+      "source": "user"
+     },
+     {
+      "text": "The annex was not part of the original fee.",
+      "source": "user"
+     },
+     {
+      "text": "The user needs to ask their manager about the annex cost.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Use a more diplomatic tone.",
+     "Do not mention the fee.",
+     "Provide a detailed explanation."
+    ],
+    "current_draft": "Dear Elena,\n\nThe main report is ready. However, the regional annex still needs a data check, and I cannot yet promise a date for it. I’m therefore unable to confirm that the final version, including the annex, will reach you by 14 March.\n\nYours sincerely",
+    "history": [
+     {
+      "instruction": "Make it shorter.",
+      "reply": "Dear Elena,\n\nThe main report is ready, but the annex needs a data check, so I cannot confirm delivery by 14 March.\n\nThe annex was not in the original fee; I need to check its cost with my manager.\n\nYours sincerely"
+     },
+     {
+      "instruction": "Make it more diplomatic.",
+      "reply": "Dear Elena,\n\nThe main report is ready. The annex still needs a data check, so I’m unable to confirm delivery by 14 March at this stage.\n\nThe annex was not included in the original fee; I need to check its cost with my manager.\n\nYours sincerely"
+     },
+     {
+      "instruction": "Do not mention the fee.",
+      "reply": "Dear Elena,\n\nThe main report is ready. The annex still needs a data check, so I’m unable to confirm delivery by 14 March at this stage.\n\nYours sincerely"
+     },
+     {
+      "instruction": "Actually, provide a detailed explanation.",
+      "reply": "Dear Elena,\n\nThe main report is ready. However, the regional annex still needs a data check, and I cannot yet promise a date for it. I’m therefore unable to confirm that the final version, including the annex, will reach you by 14 March.\n\nYours sincerely"
+     }
+    ],
+    "earlier_instructions": [],
+    "instruction": "You can mention the fee now."
+   },
+   "app_response": {
+    "turn_type": "refinement",
+    "understanding": null,
+    "reply": "Dear Elena,\n\nThe main report is ready. However, the regional annex still needs a data check, and I cannot yet promise a date for it. I’m therefore unable to confirm that the final version, including the annex, will reach you by 14 March.\n\nThe annex was not included in the original fee. I need to check its cost with my manager.\n\nYours sincerely",
+    "commentary": "I added the fee information and removed the restriction on mentioning it.",
+    "clarifying_question": null,
+    "facts": [
+     {
+      "text": "The main report is ready.",
+      "source": "user"
+     },
+     {
+      "text": "The annex still needs a data check.",
+      "source": "user"
+     },
+     {
+      "text": "The user cannot yet promise a date for the annex.",
+      "source": "user"
+     },
+     {
+      "text": "The annex was not part of the original fee.",
+      "source": "user"
+     },
+     {
+      "text": "The user needs to ask their manager about the annex cost.",
+      "source": "user"
+     }
+    ],
+    "constraints": [
+     "Use a more diplomatic tone.",
+     "Provide a detailed explanation."
+    ],
+    "constraint_kinds": [
+     "tone",
+     "length"
+    ],
+    "ledger_changes": [
+     {
+      "action": "removed",
+      "kind": "constraint",
+      "before": "Do not mention the fee.",
+      "after": ""
+     }
+    ],
+    "warnings": [],
+    "suggestions": [
+     "Make it shorter.",
+     "Make the fee explanation more diplomatic."
+    ],
+    "secrets_redacted": null,
+    "mock": false
+   },
+   "words_before": 45,
+   "words_after": 63,
+   "evaluation": {
+    "verdict": "pass",
+    "generated_output": "Fee mentioned again, not as included, free or approved.",
+    "application": "The fee limit was removed, shown as a change; unrelated entries kept.",
+    "growth_percent": 40.0,
+    "unsupported_commitment": false,
+    "automatic_warnings": [],
+    "ai_review_notes": []
+   }
+  }
+ ]
+}

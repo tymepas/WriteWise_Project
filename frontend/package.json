@@ -57,7 +57,11 @@
   "scripts": {
     "start": "craco start",
     "build": "craco build",
-    "test": "craco test"
+    "test": "craco test",
+    "test:unit": "craco test --watchAll=false",
+    "test:e2e": "npm run build && playwright test",
+    "test:integrated": "playwright test --config playwright.integrated.config.js",
+    "preview:mock": "node e2e/serve-build.js --mock --port=4180"
   },
   "browserslist": {
     "production": [
@@ -74,6 +78,9 @@
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
     "@craco/craco": "^7.1.0",
+    "@playwright/test": "^1.66.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^14.3.1",
     "autoprefixer": "^10.4.20",
     "dotenv": "^16.4.7",
     "postcss": "^8.4.49",

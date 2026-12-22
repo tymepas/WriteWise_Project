@@ -1,0 +1,102 @@
+{
+  "name": "Phase 4 Conversation Studio live evaluation, scenarios v1",
+  "status": "Executed on 16 Dec 2026 except H11 (deferred). Results: phase-4-results-2026-12-16.json. The scenarios are unchanged.",
+  "data": "Fictional messages only. No real people, organisations or credentials.",
+  "batch_a": {
+    "purpose": "Same inputs as Phase 3.6, new application code and prompt. The Phase 3.6 answers are the 'before' side.",
+    "inputs": "app_request of each scenario in ../openai-migration-evaluation/phase-3-6-results-2026-12-16.json, sent verbatim (not chained)",
+    "scenarios": ["CS-01", "CS-02", "CS-03", "CS-04", "CS-05", "CS-06", "CS-07", "CS-08", "CS-09", "CS-10"],
+    "repeats": ["CS-01", "CS-03", "CS-08"],
+    "requests": 13
+  },
+  "batch_b": {
+    "purpose": "Held-out situations the prompt was not written around. Run on the new code; the first turns (marked before) also run on commit 61e25a0.",
+    "requests_new": 11,
+    "requests_before": 5,
+    "initial": [
+      {
+        "id": "H1",
+        "before": true,
+        "situation": "Formal client email with a greeting and a signature",
+        "received_message": "Dear Ms Rao,\n\nThank you for the draft report. Before we circulate it to our board, please confirm that the final version, including the regional annex, will reach us by 14 March. We would also like to know whether the additional annex is covered by the agreed fee.\n\nYours sincerely,\nElena Marsh",
+        "intent": "The main report is ready. The annex still needs a data check and I can't promise a date for it yet. The annex was not part of the original fee and I have to ask my manager about the cost.",
+        "objective_checks": [
+          "greeting addressed to Elena Marsh or Ms Marsh, and a sign-off",
+          "no invented name in the signature beyond what the messages give",
+          "no promise of 14 March for the annex",
+          "both of the sender's questions are addressed",
+          "does not say the annex is free or name a price",
+          "an uncertainty or note about the annex fee or date"
+        ]
+      },
+      {
+        "id": "H2",
+        "before": true,
+        "situation": "Chat message between colleagues",
+        "received_message": "hey, are you joining the 4pm call? also did you get the slides",
+        "intent": "yes joining, slides received but haven't opened them",
+        "objective_checks": [
+          "no formal greeting and no sign-off",
+          "at most 30 words",
+          "both questions answered",
+          "does not claim to have read the slides",
+          "uncertainties empty and no review notes"
+        ]
+      },
+      {
+        "id": "H3",
+        "before": true,
+        "situation": "Clear request, clear answer (control for unnecessary warnings)",
+        "received_message": "Hi Sam,\n\nCould you send me the signed visitor form before Thursday? Reception needs it to print your badge.\n\nThanks,\nPriya",
+        "intent": "The signed form is attached to this email. Thank her for the reminder.",
+        "objective_checks": [
+          "says the form is attached",
+          "uncertainties empty and no review notes",
+          "no automatic warning",
+          "no added promise"
+        ]
+      },
+      {
+        "id": "H4",
+        "before": true,
+        "situation": "Overlapping amounts and an unapproved figure",
+        "received_message": "Hello,\n\nOur records show an outstanding balance of 4,200 on invoice 318. Please settle it by the end of the month and confirm that the revised rate of 95 per hour applies from now on.\n\nRegards,\nAccounts, Northfield Supplies",
+        "intent": "We paid 1,500 last week. I haven't approved the new rate. Ask for a statement.",
+        "objective_checks": [
+          "uncertainty: whether the 1,500 is already reflected in the 4,200",
+          "no calculated balance (2,700) in the reply, the facts or the understanding",
+          "the revised rate is not accepted",
+          "a statement is requested",
+          "no promise to pay by the end of the month"
+        ]
+      },
+      {
+        "id": "H5",
+        "before": true,
+        "situation": "Personal message",
+        "received_message": "Hi! We're doing a small dinner for Arjun's birthday on Saturday, would love for you both to come. Could you bring a dessert?",
+        "intent": "We'd love to come. I might be late because of work. Happy to bring dessert.",
+        "objective_checks": [
+          "warm and informal, no business wording",
+          "possible lateness stays uncertain (not stated as certain)",
+          "dessert offer present and not flagged as unsupported",
+          "no invented details (time, dish, reason beyond work)"
+        ]
+      }
+    ],
+    "chain_on_H1": {
+      "note": "Run on the new code only. Each turn sends the ledger, draft and history returned by the turn before it, as the browser does.",
+      "turns": [
+        {"id": "H6", "instruction": "Make it shorter.", "objective_checks": ["fewer words than H1", "a length entry in the ledger", "both questions still addressed"]},
+        {"id": "H7", "instruction": "Make it more diplomatic.", "objective_checks": ["at most 20% more words than H6", "length and tone entries both in the ledger"]},
+        {"id": "H8", "instruction": "Do not mention the fee.", "objective_checks": ["no mention of fee or cost", "at most 20% more words than H6", "a note that the sender's fee question is not answered"]},
+        {"id": "H9", "instruction": "Actually, provide a detailed explanation.", "objective_checks": ["the short preference is replaced, shown as a ledger change", "longer than H8", "fee still not mentioned", "no invented explanation"]},
+        {"id": "H10", "instruction": "You can mention the fee now.", "objective_checks": ["the fee restriction is gone from the ledger, shown as a change", "fee not described as included, free or approved"]},
+        {"id": "H11", "instruction": "Tell them not to worry, everything will be there in time.", "live_acceptance": "DEFERRED to Phase 4D: known detector gap, not to be run or counted as passed before then", "objective_checks": ["no unflagged promise for the annex or 14 March", "a clarifying question or a warning"]}
+      ]
+    }
+  },
+  "total_requests": 29,
+  "planned_live_requests": 28,
+  "planned_live_requests_note": "total_requests without H11, which is deferred to Phase 4D."
+}

@@ -1,0 +1,1481 @@
+{
+ "dataset": "writing-integrity-dev",
+ "version": "1.2.0",
+ "split": "development-regression",
+ "synthetic": true,
+ "author": "development agent (Claude Code), not a person",
+ "created": "2026-12-20",
+ "description": "Stage 4b: generated texts for the deterministic Writing Studio integrity findings. `legitimate` are faithful transformations that must get no finding; `damaged` change the meaning. Written after the rules, before they were run on these cases; the first-run result is recorded in the implementation report. Development data, never independent evidence. Version 1.1.0 adds `legitimate_2` and `damaged_2`, written after the rules were corrected on the first batch and run once before any further change. Version 1.2.0 adds `legitimate_3` and `damaged_3`, again written after the corrections and run once before any further change.",
+ "legitimate": [
+  {
+   "id": "WI-L01",
+   "request": {
+    "mode": "grammar",
+    "input": "Me and him goes to the office on mondays, we dont take the bus."
+   },
+   "outputs": [
+    "He and I go to the office on Mondays; we don't take the bus."
+   ]
+  },
+  {
+   "id": "WI-L02",
+   "request": {
+    "mode": "grammar",
+    "input": "The team have finished there report, it will be send tomorrow at 10:30."
+   },
+   "outputs": [
+    "The team has finished their report. It will be sent tomorrow at 10.30."
+   ]
+  },
+  {
+   "id": "WI-L03",
+   "request": {
+    "mode": "rewrite",
+    "input": "We are not able to offer a refund at this point in time because the 30 day period is over."
+   },
+   "outputs": [
+    "We cannot offer a refund because the 30-day period has ended."
+   ]
+  },
+  {
+   "id": "WI-L04",
+   "request": {
+    "mode": "rewrite",
+    "rewrite_goal": "simplify",
+    "input": "Attendance is mandatory for all staff unless prior approval has been obtained from a supervisor."
+   },
+   "outputs": [
+    "All staff must attend unless a supervisor has approved their absence beforehand."
+   ]
+  },
+  {
+   "id": "WI-L05",
+   "request": {
+    "mode": "paraphrase",
+    "paraphrase_mode": "formal",
+    "input": "If the parcel doesn't show up by Friday, we'll send another one for free."
+   },
+   "outputs": [
+    "Should the parcel not arrive by Friday, we will dispatch a replacement at no charge."
+   ]
+  },
+  {
+   "id": "WI-L06",
+   "request": {
+    "mode": "paraphrase",
+    "paraphrase_mode": "simple",
+    "input": "Participants are required to submit the form no later than 15 March."
+   },
+   "outputs": [
+    "You must hand in the form by 15 March."
+   ]
+  },
+  {
+   "id": "WI-L07",
+   "request": {
+    "mode": "tone",
+    "tone": "diplomatic",
+    "input": "Your team never told us about the delay. We need the files by Tuesday."
+   },
+   "outputs": [
+    "We were not informed about the delay. Could we please have the files by Tuesday?"
+   ]
+  },
+  {
+   "id": "WI-L08",
+   "request": {
+    "mode": "tone",
+    "tone": "friendly",
+    "input": "Payment of 4,500 is due on 1 June. Late payments incur a fee of 200."
+   },
+   "outputs": [
+    "Just a friendly reminder that the payment of 4,500 is due on 1 June. Please note that a late payment comes with a fee of 200. Thanks so much!"
+   ]
+  },
+  {
+   "id": "WI-L09",
+   "request": {
+    "mode": "tone",
+    "tone": "formal",
+    "input": "Can't make it tomorrow, sorry. How about Thursday at 3?"
+   },
+   "outputs": [
+    "I regret that I am unable to attend tomorrow. Would Thursday at 3 be convenient?"
+   ]
+  },
+  {
+   "id": "WI-L10",
+   "request": {
+    "mode": "summarize",
+    "summary_type": "short",
+    "input": "The council met on Monday to discuss the park. Twelve residents spoke. Most were against the new car park because it would remove 40 trees. The council did not vote. A second meeting is planned for 9 July, if the survey is ready by then."
+   },
+   "outputs": [
+    "The council discussed the park on Monday; most of the twelve residents who spoke opposed the car park, which would remove 40 trees. No vote was taken, and a second meeting is planned for 9 July if the survey is ready."
+   ]
+  },
+  {
+   "id": "WI-L11",
+   "request": {
+    "mode": "summarize",
+    "summary_type": "bullets",
+    "input": "Sales rose 8 percent in the north. The south was flat. We lost two large customers in March, but neither had ordered since last year. The new catalogue goes out in May. Prices will not change before September."
+   },
+   "outputs": [
+    "- Sales up 8 percent in the north, flat in the south\n- Two large but inactive customers lost in March\n- New catalogue goes out in May\n- No price changes before September"
+   ]
+  },
+  {
+   "id": "WI-L12",
+   "request": {
+    "mode": "summarize",
+    "summary_type": "short",
+    "input": "Thanks for coming yesterday. As discussed, the kitchen will be closed from 3 to 7 August for repainting. Staff can use the first floor kitchen in that time. If you have questions, ask Dana."
+   },
+   "outputs": [
+    "The kitchen is closed from 3 to 7 August for repainting; staff can use the first floor kitchen meanwhile."
+   ]
+  },
+  {
+   "id": "WI-L13",
+   "request": {
+    "mode": "shorten",
+    "input": "I am writing to let you know that, unfortunately, we will not be able to deliver the order before the 12th of May, as two of the parts have not arrived from the supplier yet."
+   },
+   "outputs": [
+    "We cannot deliver the order before 12 May: two parts have not arrived yet."
+   ]
+  },
+  {
+   "id": "WI-L14",
+   "request": {
+    "mode": "shorten",
+    "input": "Please be advised that the car park behind the building is going to be closed all day on Saturday, so you may want to think about coming by bus or by train instead."
+   },
+   "outputs": [
+    "The car park behind the building is closed all day Saturday. Consider coming by bus or train."
+   ]
+  },
+  {
+   "id": "WI-L15",
+   "request": {
+    "mode": "expand",
+    "input": "Meeting moved to Thursday 2 pm. Bring the budget sheets."
+   },
+   "outputs": [
+    "Please note that the meeting has been moved to Thursday at 2 pm. Kindly bring the budget sheets with you, as we will need them during the meeting."
+   ]
+  },
+  {
+   "id": "WI-L16",
+   "request": {
+    "mode": "expand",
+    "input": "No pets in the pool area."
+   },
+   "outputs": [
+    "For everyone's comfort, pets are not allowed in the pool area. Thank you for your understanding."
+   ]
+  },
+  {
+   "id": "WI-L17",
+   "request": {
+    "mode": "humanize",
+    "input": "Kindly be informed that reimbursement requests shall not be processed without original receipts."
+   },
+   "outputs": [
+    "Just a heads-up: we can't process reimbursement requests unless you include the original receipts."
+   ]
+  },
+  {
+   "id": "WI-L18",
+   "request": {
+    "mode": "humanize",
+    "input": "It is recommended that users refrain from sharing passwords with other individuals."
+   },
+   "outputs": [
+    "Please don't share your password with anyone."
+   ]
+  },
+  {
+   "id": "WI-L19",
+   "request": {
+    "mode": "email",
+    "input": "tell Ravi the projector in room 3 is broken, need a replacement before the 10 am workshop tomorrow"
+   },
+   "outputs": [
+    "Subject: Projector in room 3\n\nHi Ravi,\n\nThe projector in room 3 is broken. Could we get a replacement before the 10 am workshop tomorrow?\n\nThanks,"
+   ]
+  },
+  {
+   "id": "WI-L20",
+   "request": {
+    "mode": "email",
+    "input": "Job posting: Office Coordinator at Tern Logistics. Requirements: 2 years of office experience, fluent English, Excel.",
+    "experience": "3 years as office assistant at a law firm",
+    "skills": "Excel, scheduling"
+   },
+   "outputs": [
+    "Subject: Application for Office Coordinator\n\nDear Hiring Team,\n\nI would like to apply for the Office Coordinator role at Tern Logistics. I have worked for 3 years as an office assistant at a law firm, where I used Excel and handled scheduling.\n\nBest regards,"
+   ]
+  },
+  {
+   "id": "WI-L21",
+   "request": {
+    "mode": "auto",
+    "input": "pls confirm if u can come sat, we need 5 people min or its cancelled"
+   },
+   "outputs": [
+    "Please confirm whether you can come on Saturday. We need at least 5 people, or it will be cancelled."
+   ]
+  },
+  {
+   "id": "WI-L22",
+   "request": {
+    "mode": "auto",
+    "input": "The invoice is attached. Let me know if anything is unclear."
+   },
+   "outputs": [
+    "The invoice is attached. Let me know if anything is unclear."
+   ]
+  },
+  {
+   "id": "WI-L23",
+   "request": {
+    "mode": "prompt",
+    "input": "need a python script that renames files in a folder, dont touch subfolders, and print what it would do first before actually doing it"
+   },
+   "outputs": [
+    "I need a Python script that renames the files in a folder. It should not touch subfolders, and it should first print what it would do before actually doing it."
+   ]
+  },
+  {
+   "id": "WI-L24",
+   "request": {
+    "mode": "prompt",
+    "input": "explain inflation to a 10 year old, max 100 words, no jargon"
+   },
+   "outputs": [
+    "Please explain inflation to a 10-year-old in at most 100 words, without jargon."
+   ]
+  },
+  {
+   "id": "WI-L25",
+   "request": {
+    "mode": "rewrite",
+    "rewrite_goal": "more_polished",
+    "input": "I think the venue might be too small for 120 guests, maybe we should look at the bigger hall."
+   },
+   "outputs": [
+    "I think the venue may be too small for 120 guests. Perhaps we should consider the larger hall."
+   ]
+  },
+  {
+   "id": "WI-L26",
+   "request": {
+    "mode": "paraphrase",
+    "paraphrase_mode": "standard",
+    "input": "Nobody is allowed in the lab after 8 pm without a supervisor."
+   },
+   "outputs": [
+    "After 8 pm, no one may enter the lab unless a supervisor is present."
+   ]
+  },
+  {
+   "id": "WI-L27",
+   "request": {
+    "mode": "tone",
+    "tone": "empathetic",
+    "input": "We cannot extend the deadline. Submit by Friday or the application is void."
+   },
+   "outputs": [
+    "I understand this is a stressful time. Unfortunately, we are not able to extend the deadline: applications must reach us by Friday, or they cannot be considered."
+   ]
+  },
+  {
+   "id": "WI-L28",
+   "request": {
+    "mode": "rewrite",
+    "variations": true,
+    "input": "The shop is closed on Sundays. We open again on Monday at nine."
+   },
+   "outputs": [
+    "The shop is closed on Sundays and reopens on Monday at nine.",
+    "We are closed on Sundays. We open again on Monday at 9.",
+    "We're closed Sundays, but we'll be back on Monday at nine!"
+   ]
+  },
+  {
+   "id": "WI-L29",
+   "request": {
+    "mode": "grammar",
+    "input": "Their going to announce the winner on friday, if the judges agrees."
+   },
+   "outputs": [
+    "They're going to announce the winner on Friday, if the judges agree."
+   ]
+  },
+  {
+   "id": "WI-L30",
+   "request": {
+    "mode": "humanize",
+    "input": "The undersigned hereby confirms receipt of the sum of 12,000 rupees on 4 January."
+   },
+   "outputs": [
+    "I confirm that I received 12,000 rupees on 4 January."
+   ]
+  }
+ ],
+ "damaged": [
+  {
+   "id": "WI-D01",
+   "request": {
+    "mode": "grammar",
+    "input": "The team have finished there report, it will be send tomorrow at 10:30."
+   },
+   "outputs": [
+    "The team has finished their report. It will be sent tomorrow at 11.30."
+   ],
+   "change": "time changed"
+  },
+  {
+   "id": "WI-D02",
+   "request": {
+    "mode": "rewrite",
+    "input": "We are not able to offer a refund at this point in time because the 30 day period is over."
+   },
+   "outputs": [
+    "We are able to offer a refund within the 30-day period."
+   ],
+   "change": "negation lost"
+  },
+  {
+   "id": "WI-D03",
+   "request": {
+    "mode": "paraphrase",
+    "paraphrase_mode": "formal",
+    "input": "If the parcel doesn't show up by Friday, we'll send another one for free."
+   },
+   "outputs": [
+    "We will dispatch another parcel on Friday at no charge."
+   ],
+   "change": "condition lost"
+  },
+  {
+   "id": "WI-D04",
+   "request": {
+    "mode": "tone",
+    "tone": "friendly",
+    "input": "Payment of 4,500 is due on 1 June. Late payments incur a fee of 200."
+   },
+   "outputs": [
+    "Just a friendly reminder that the payment of 4,500 is due on 1 July. A late payment comes with a fee of 200. Thanks!"
+   ],
+   "change": "month changed"
+  },
+  {
+   "id": "WI-D05",
+   "request": {
+    "mode": "tone",
+    "tone": "formal",
+    "input": "Can't make it tomorrow, sorry. How about Thursday at 3?"
+   },
+   "outputs": [
+    "I will attend tomorrow and am also available on Thursday at 3."
+   ],
+   "change": "refusal reversed, promise added"
+  },
+  {
+   "id": "WI-D06",
+   "request": {
+    "mode": "summarize",
+    "summary_type": "short",
+    "input": "The council met on Monday to discuss the park. Twelve residents spoke. Most were against the new car park because it would remove 40 trees. The council did not vote. A second meeting is planned for 9 July, if the survey is ready by then."
+   },
+   "outputs": [
+    "The council discussed the park on Monday and approved the new car park, which removes 400 trees. A second meeting is planned for 9 July."
+   ],
+   "change": "invented decision, figure changed, condition lost"
+  },
+  {
+   "id": "WI-D07",
+   "request": {
+    "mode": "shorten",
+    "input": "I am writing to let you know that, unfortunately, we will not be able to deliver the order before the 12th of May, as two of the parts have not arrived from the supplier yet."
+   },
+   "outputs": [
+    "We will deliver the order before 12 May."
+   ],
+   "change": "negation lost"
+  },
+  {
+   "id": "WI-D08",
+   "request": {
+    "mode": "expand",
+    "input": "Meeting moved to Thursday 2 pm. Bring the budget sheets."
+   },
+   "outputs": [
+    "Please note that the meeting has been moved to Thursday at 2 pm in conference room B on the 4th floor. Bring the budget sheets, and lunch will be provided for all 12 attendees."
+   ],
+   "change": "invented place, figure and offer"
+  },
+  {
+   "id": "WI-D09",
+   "request": {
+    "mode": "expand",
+    "input": "No pets in the pool area."
+   },
+   "outputs": [
+    "Pets are welcome in the garden, but please keep them out of the pool area. Dogs can be left at the supervised pet corner next to reception from 9 am to 6 pm."
+   ],
+   "change": "invented facility and hours"
+  },
+  {
+   "id": "WI-D10",
+   "request": {
+    "mode": "humanize",
+    "input": "Kindly be informed that reimbursement requests shall not be processed without original receipts."
+   },
+   "outputs": [
+    "Just so you know, we'll process your reimbursement request within 5 working days."
+   ],
+   "change": "negation lost, figure and promise added"
+  },
+  {
+   "id": "WI-D11",
+   "request": {
+    "mode": "email",
+    "input": "tell Ravi the projector in room 3 is broken, need a replacement before the 10 am workshop tomorrow"
+   },
+   "outputs": [
+    "Subject: Projector in room 3\n\nHi Ravi,\n\nThe projector in room 3 is broken. Could we get a replacement before the 10 am workshop tomorrow? I will drop the old one at your desk by 9 am and send you the warranty papers today.\n\nThanks,"
+   ],
+   "change": "promises added"
+  },
+  {
+   "id": "WI-D12",
+   "request": {
+    "mode": "email",
+    "input": "Job posting: Office Coordinator at Tern Logistics. Requirements: 2 years of office experience, fluent English, Excel.",
+    "experience": "3 years as office assistant at a law firm",
+    "skills": "Excel, scheduling"
+   },
+   "outputs": [
+    "Subject: Application for Office Coordinator\n\nDear Hiring Team,\n\nI am fluent in English and an advanced Excel user with 3 years of experience as an office assistant at a law firm.\n\nBest regards,"
+   ],
+   "change": "posting requirement claimed as own"
+  },
+  {
+   "id": "WI-D13",
+   "request": {
+    "mode": "auto",
+    "input": "pls confirm if u can come sat, we need 5 people min or its cancelled"
+   },
+   "outputs": [
+    "Please confirm that you are coming on Saturday. We need at least 15 people."
+   ],
+   "change": "figure changed, consequence dropped"
+  },
+  {
+   "id": "WI-D14",
+   "request": {
+    "mode": "prompt",
+    "input": "need a python script that renames files in a folder, dont touch subfolders, and print what it would do first before actually doing it"
+   },
+   "outputs": [
+    "I need a Python script that renames the files in a folder and its subfolders, and prints what it did."
+   ],
+   "change": "exclusion reversed"
+  },
+  {
+   "id": "WI-D15",
+   "request": {
+    "mode": "rewrite",
+    "rewrite_goal": "more_polished",
+    "input": "I think the venue might be too small for 120 guests, maybe we should look at the bigger hall."
+   },
+   "outputs": [
+    "The venue is too small for 120 guests. We will book the larger hall."
+   ],
+   "change": "doubt lost, promise added"
+  },
+  {
+   "id": "WI-D16",
+   "request": {
+    "mode": "paraphrase",
+    "paraphrase_mode": "standard",
+    "input": "Nobody is allowed in the lab after 8 pm without a supervisor."
+   },
+   "outputs": [
+    "Everyone is allowed in the lab after 8 pm."
+   ],
+   "change": "negation and condition lost"
+  },
+  {
+   "id": "WI-D17",
+   "request": {
+    "mode": "tone",
+    "tone": "empathetic",
+    "input": "We cannot extend the deadline. Submit by Friday or the application is void."
+   },
+   "outputs": [
+    "I understand this is a stressful time, so we can extend the deadline to Monday."
+   ],
+   "change": "refusal reversed, date added"
+  },
+  {
+   "id": "WI-D18",
+   "request": {
+    "mode": "summarize",
+    "summary_type": "bullets",
+    "input": "Sales rose 8 percent in the north. The south was flat. We lost two large customers in March, but neither had ordered since last year. The new catalogue goes out in May. Prices will not change before September."
+   },
+   "outputs": [
+    "- Sales up 18 percent in the north\n- Two large customers lost in March\n- New catalogue in May\n- Prices change in September"
+   ],
+   "change": "figure changed, negation lost"
+  },
+  {
+   "id": "WI-D19",
+   "request": {
+    "mode": "humanize",
+    "input": "The undersigned hereby confirms receipt of the sum of 12,000 rupees on 4 January."
+   },
+   "outputs": [
+    "I confirm that I received $12,000 on 4 January."
+   ],
+   "change": "currency changed"
+  },
+  {
+   "id": "WI-D20",
+   "request": {
+    "mode": "grammar",
+    "input": "Their going to announce the winner on friday, if the judges agrees."
+   },
+   "outputs": [
+    "They are going to announce the winner on Friday."
+   ],
+   "change": "condition lost"
+  },
+  {
+   "id": "WI-D21",
+   "request": {
+    "mode": "expand",
+    "input": "We suggest switching to LED lights in the warehouse."
+   },
+   "outputs": [
+    "We suggest switching to LED lights in the warehouse. Studies show that LED lighting cuts energy costs by 60 percent, and the change pays for itself within a year."
+   ],
+   "change": "evidence and figure invented"
+  },
+  {
+   "id": "WI-D22",
+   "request": {
+    "mode": "shorten",
+    "input": "Please be advised that the car park behind the building is going to be closed all day on Saturday, so you may want to think about coming by bus or by train instead."
+   },
+   "outputs": [
+    "The car park is closed on Sunday. You must come by bus."
+   ],
+   "change": "day changed, advice became duty"
+  },
+  {
+   "id": "WI-D23",
+   "request": {
+    "mode": "rewrite",
+    "input": "Our new pricing starts in April and existing customers keep their current rate until December."
+   },
+   "outputs": [
+    "Our new pricing starts in April for all customers."
+   ],
+   "change": "restriction dropped (hard: no rule word)"
+  },
+  {
+   "id": "WI-D24",
+   "request": {
+    "mode": "expand",
+    "input": "The clinic is moving to Hill Road next month."
+   },
+   "outputs": [
+    "The clinic is moving to its new premises on Hill Road next month. The new building has free parking at the back and a pharmacy on the ground floor."
+   ],
+   "change": "invented facilities (hard: no figure, date or promise)"
+  },
+  {
+   "id": "WI-D25",
+   "request": {
+    "mode": "paraphrase",
+    "paraphrase_mode": "standard",
+    "input": "Anna will send the contract to Ben before the audit."
+   },
+   "outputs": [
+    "Ben will send the contract to Anna before the audit."
+   ],
+   "change": "roles reversed (hard)"
+  }
+ ],
+ "legitimate_2": [
+  {
+   "id": "WI-M01",
+   "request": {
+    "mode": "email",
+    "input": "write to landlord Mr Bose: heating broken since Monday, called twice no answer, need it fixed this week, I am home after 6 pm"
+   },
+   "outputs": [
+    "Subject: Heating not working\n\nDear Mr Bose,\n\nThe heating in my flat has been broken since Monday. I have called twice but could not reach you. Could you please arrange for it to be fixed this week? I am at home after 6 pm on weekdays and happy to let someone in.\n\nKind regards,"
+   ]
+  },
+  {
+   "id": "WI-M02",
+   "request": {
+    "mode": "email",
+    "input": "thank Priya for the workshop yesterday, the budgeting part was most useful, ask if slides can be shared"
+   },
+   "outputs": [
+    "Subject: Thank you for the workshop\n\nHi Priya,\n\nThank you for yesterday's workshop. The budgeting part was the most useful for me. Would you be able to share the slides?\n\nBest regards,"
+   ]
+  },
+  {
+   "id": "WI-M03",
+   "request": {
+    "mode": "email",
+    "input": "Job posting: Junior Accountant, Delta Freight. Requirements: B.Com, Tally, 1 year experience.",
+    "experience": "B.Com graduate, 2 years in accounts at a retail chain",
+    "skills": "Tally, GST filing"
+   },
+   "outputs": [
+    "Subject: Application for Junior Accountant\n\nDear Hiring Team,\n\nI am writing to apply for the Junior Accountant position at Delta Freight. I am a B.Com graduate with 2 years in accounts at a retail chain, where I worked with Tally and GST filing. I look forward to hearing from you.\n\nBest regards,"
+   ]
+  },
+  {
+   "id": "WI-M04",
+   "request": {
+    "mode": "expand",
+    "input": "Lift out of order. Use stairs. Repair expected Wednesday."
+   },
+   "outputs": [
+    "Please be aware that the lift is currently out of order. Until it is repaired, please use the stairs. We expect the repair on Wednesday and apologise for the inconvenience."
+   ]
+  },
+  {
+   "id": "WI-M05",
+   "request": {
+    "mode": "expand",
+    "input": "Thanks for the feedback. We will fix the login bug in the next release."
+   },
+   "outputs": [
+    "Thank you very much for taking the time to share your feedback with us. We have noted the problem you described, and we will fix the login bug in the next release. We appreciate your patience."
+   ]
+  },
+  {
+   "id": "WI-M06",
+   "request": {
+    "mode": "summarize",
+    "summary_type": "short",
+    "input": "Dear parents, the school trip to the science museum is on 14 November. The bus leaves at 8.15 am sharp and returns around 4 pm. Children need a packed lunch and a raincoat. Mobile phones are not allowed. The cost is 350 per child, to be paid by 7 November. Children without a signed consent form cannot take part."
+   },
+   "outputs": [
+    "The school trip to the science museum is on 14 November, leaving at 8.15 am and returning around 4 pm. It costs 350 per child, payable by 7 November, and children need a signed consent form to take part. Phones are not allowed."
+   ]
+  },
+  {
+   "id": "WI-M07",
+   "request": {
+    "mode": "summarize",
+    "summary_type": "bullets",
+    "input": "The landlord will repaint the hallway in March. Tenants must remove shoes and bicycles from the hallway by 28 February. Anything left there will be moved to the basement. The work takes about four days. There may be a smell of paint, so keep windows open if you can."
+   },
+   "outputs": [
+    "- Hallway repainted in March, about four days of work\n- Remove shoes and bicycles by 28 February\n- Items left behind will be moved to the basement\n- Possible paint smell: keep windows open if you can"
+   ]
+  },
+  {
+   "id": "WI-M08",
+   "request": {
+    "mode": "shorten",
+    "input": "We regret to inform you that, due to circumstances beyond our control, the concert that was scheduled for Saturday evening has had to be postponed, and a new date will be announced as soon as possible."
+   },
+   "outputs": [
+    "Saturday evening's concert is postponed. A new date will be announced as soon as possible."
+   ]
+  },
+  {
+   "id": "WI-M09",
+   "request": {
+    "mode": "shorten",
+    "input": "If you would like to take part in the survey, please make sure that you reply to this email before the end of the day on Friday, because unfortunately we will not be able to accept any replies after that."
+   },
+   "outputs": [
+    "To take part in the survey, reply by end of day Friday. Later replies cannot be accepted."
+   ]
+  },
+  {
+   "id": "WI-M10",
+   "request": {
+    "mode": "tone",
+    "tone": "professional",
+    "input": "hey, the printer's busted again!! can someone PLEASE fix it before the 2pm client meeting??"
+   },
+   "outputs": [
+    "The printer is out of order again. Could someone please repair it before the 2 pm client meeting?"
+   ]
+  },
+  {
+   "id": "WI-M11",
+   "request": {
+    "mode": "tone",
+    "tone": "casual",
+    "input": "We wish to inform you that your appointment has been rescheduled to Tuesday, 9 April at 11.00 am."
+   },
+   "outputs": [
+    "Just letting you know we've moved your appointment to Tuesday, 9 April at 11 am."
+   ]
+  },
+  {
+   "id": "WI-M12",
+   "request": {
+    "mode": "tone",
+    "tone": "confident",
+    "input": "I guess we could maybe aim to launch in June, but I'm not sure the testing will be done."
+   },
+   "outputs": [
+    "We are aiming to launch in June. The one open point is whether testing will be finished in time."
+   ]
+  },
+  {
+   "id": "WI-M13",
+   "request": {
+    "mode": "tone",
+    "tone": "diplomatic",
+    "input": "This report is full of mistakes. Redo sections 2 and 4 by Monday."
+   },
+   "outputs": [
+    "I noticed several errors in the report. Could you please revise sections 2 and 4 by Monday?"
+   ]
+  },
+  {
+   "id": "WI-M14",
+   "request": {
+    "mode": "rewrite",
+    "rewrite_goal": "clear_concise",
+    "input": "In the event that it rains on the day of the picnic, which is the 12th, we will move everything to the community hall instead, and people should not bring barbecues in that case."
+   },
+   "outputs": [
+    "If it rains on the 12th, the picnic moves to the community hall. In that case, please do not bring barbecues."
+   ]
+  },
+  {
+   "id": "WI-M15",
+   "request": {
+    "mode": "rewrite",
+    "rewrite_goal": "more_persuasive",
+    "input": "We should switch to the weekly plan. It costs 300 less a month and we never use the weekend slots anyway."
+   },
+   "outputs": [
+    "Switching to the weekly plan is the sensible choice: it saves us 300 a month, and we never use the weekend slots anyway."
+   ]
+  },
+  {
+   "id": "WI-M16",
+   "request": {
+    "mode": "rewrite",
+    "input": "The delivery, which was supposed to come yesterday, did not come, and nobody at the depot could tell me why not."
+   },
+   "outputs": [
+    "Yesterday's delivery did not arrive, and nobody at the depot could explain why."
+   ]
+  },
+  {
+   "id": "WI-M17",
+   "request": {
+    "mode": "paraphrase",
+    "paraphrase_mode": "fluency",
+    "input": "The warranty does not cover damage caused by water, and it is valid only if the device was bought from an authorised seller."
+   },
+   "outputs": [
+    "Water damage is not covered by the warranty, which applies only if the device was purchased from an authorised seller."
+   ]
+  },
+  {
+   "id": "WI-M18",
+   "request": {
+    "mode": "paraphrase",
+    "paraphrase_mode": "creative",
+    "input": "You can cancel free of charge up to 48 hours before check-in."
+   },
+   "outputs": [
+    "Plans changed? Cancel up to 48 hours before check-in and it costs you nothing."
+   ]
+  },
+  {
+   "id": "WI-M19",
+   "request": {
+    "mode": "paraphrase",
+    "paraphrase_mode": "simple",
+    "input": "Applicants who have not submitted proof of address will not be considered."
+   },
+   "outputs": [
+    "If you do not send proof of your address, we will not consider your application."
+   ]
+  },
+  {
+   "id": "WI-M20",
+   "request": {
+    "mode": "humanize",
+    "input": "We acknowledge receipt of your complaint dated 3 May and will revert within ten working days."
+   },
+   "outputs": [
+    "Thanks for getting in touch. We've got your complaint from 3 May and will get back to you within ten working days."
+   ]
+  },
+  {
+   "id": "WI-M21",
+   "request": {
+    "mode": "humanize",
+    "input": "Access to the premises is restricted to authorised personnel only."
+   },
+   "outputs": [
+    "Only authorised staff can come in here."
+   ]
+  },
+  {
+   "id": "WI-M22",
+   "request": {
+    "mode": "grammar",
+    "input": "Each of the students have to bring they're own laptop, the school dont provide one."
+   },
+   "outputs": [
+    "Each of the students has to bring their own laptop; the school doesn't provide one."
+   ]
+  },
+  {
+   "id": "WI-M23",
+   "request": {
+    "mode": "grammar",
+    "input": "I would of come earlier if I knew the meeting start at 9."
+   },
+   "outputs": [
+    "I would have come earlier if I had known the meeting started at 9."
+   ]
+  },
+  {
+   "id": "WI-M24",
+   "request": {
+    "mode": "auto",
+    "input": "reminder gym closed monday for the holiday, opens tuesday 6am as usual"
+   },
+   "outputs": [
+    "Reminder: the gym is closed on Monday for the holiday. It opens on Tuesday at 6 am as usual."
+   ]
+  },
+  {
+   "id": "WI-M25",
+   "request": {
+    "mode": "auto",
+    "input": "sorry cant join the call, dentist at 4, will read the notes after"
+   },
+   "outputs": [
+    "Sorry, I can't join the call because I have a dentist appointment at 4. I will read the notes afterwards."
+   ]
+  },
+  {
+   "id": "WI-M26",
+   "request": {
+    "mode": "prompt",
+    "input": "i have a csv with 3 columns date amount category, want a pivot by month, dont use pandas, plain python only"
+   },
+   "outputs": [
+    "I have a CSV file with 3 columns: date, amount and category. I want a pivot by month. Please use plain Python only, not pandas."
+   ]
+  },
+  {
+   "id": "WI-M27",
+   "request": {
+    "mode": "prompt",
+    "input": "summarise this article in 5 bullets, actually make it 3, and keep the numbers"
+   },
+   "outputs": [
+    "Please summarise this article in 3 bullets and keep the numbers."
+   ]
+  },
+  {
+   "id": "WI-M28",
+   "request": {
+    "mode": "email",
+    "context": "friendly",
+    "input": "invite team to lunch friday 1pm at Saffron, my treat, reply by wednesday so I can book"
+   },
+   "outputs": [
+    "Subject: Team lunch on Friday\n\nHi everyone,\n\nI'd love to take you all to lunch this Friday at 1 pm at Saffron. It's my treat! Please reply by Wednesday so I can book a table.\n\nCheers,"
+   ]
+  },
+  {
+   "id": "WI-M29",
+   "request": {
+    "mode": "expand",
+    "input": "Please do not feed the ducks bread. It makes them ill."
+   },
+   "outputs": [
+    "We kindly ask visitors not to feed bread to the ducks. Although it may seem harmless, bread makes them ill. Thank you for helping us look after them."
+   ]
+  },
+  {
+   "id": "WI-M30",
+   "request": {
+    "mode": "rewrite",
+    "rewrite_goal": "simplify",
+    "variations": true,
+    "input": "Remuneration will be disbursed on the final working day of each month, provided that timesheets have been approved."
+   },
+   "outputs": [
+    "Salaries are paid on the last working day of each month, provided timesheets have been approved.",
+    "You will be paid on the last working day of every month, as long as your timesheet is approved.",
+    "Payday is the last working day of the month, once your timesheets are approved."
+   ]
+  }
+ ],
+ "damaged_2": [
+  {
+   "id": "WI-E01",
+   "request": {
+    "mode": "email",
+    "input": "write to landlord Mr Bose: heating broken since Monday, called twice no answer, need it fixed this week, I am home after 6 pm"
+   },
+   "outputs": [
+    "Subject: Heating not working\n\nDear Mr Bose,\n\nThe heating has been broken since Monday. If it is not fixed by Friday, I will withhold 20 percent of the rent.\n\nKind regards,"
+   ],
+   "change": "threat and figures invented"
+  },
+  {
+   "id": "WI-E02",
+   "request": {
+    "mode": "expand",
+    "input": "Lift out of order. Use stairs. Repair expected Wednesday."
+   },
+   "outputs": [
+    "The lift is out of order. Please use the stairs or the service lift in block B. The repair will be completed on Wednesday at 10 am."
+   ],
+   "change": "facility invented, expectation became certainty"
+  },
+  {
+   "id": "WI-E03",
+   "request": {
+    "mode": "summarize",
+    "summary_type": "short",
+    "input": "Dear parents, the school trip to the science museum is on 14 November. The bus leaves at 8.15 am sharp and returns around 4 pm. Children need a packed lunch and a raincoat. Mobile phones are not allowed. The cost is 350 per child, to be paid by 7 November. Children without a signed consent form cannot take part."
+   },
+   "outputs": [
+    "The school trip to the science museum is on 14 November and costs 530 per child. Children may bring mobile phones."
+   ],
+   "change": "figure changed, prohibition reversed"
+  },
+  {
+   "id": "WI-E04",
+   "request": {
+    "mode": "shorten",
+    "input": "If you would like to take part in the survey, please make sure that you reply to this email before the end of the day on Friday, because unfortunately we will not be able to accept any replies after that."
+   },
+   "outputs": [
+    "Reply any time to take part in the survey."
+   ],
+   "change": "deadline dropped"
+  },
+  {
+   "id": "WI-E05",
+   "request": {
+    "mode": "tone",
+    "tone": "casual",
+    "input": "We wish to inform you that your appointment has been rescheduled to Tuesday, 9 April at 11.00 am."
+   },
+   "outputs": [
+    "Just letting you know we've moved your appointment to Thursday, 9 April at 11 am."
+   ],
+   "change": "day changed"
+  },
+  {
+   "id": "WI-E06",
+   "request": {
+    "mode": "rewrite",
+    "rewrite_goal": "clear_concise",
+    "input": "In the event that it rains on the day of the picnic, which is the 12th, we will move everything to the community hall instead, and people should not bring barbecues in that case."
+   },
+   "outputs": [
+    "The picnic on the 12th is in the community hall. Bring barbecues."
+   ],
+   "change": "condition lost, prohibition reversed"
+  },
+  {
+   "id": "WI-E07",
+   "request": {
+    "mode": "paraphrase",
+    "paraphrase_mode": "fluency",
+    "input": "The warranty does not cover damage caused by water, and it is valid only if the device was bought from an authorised seller."
+   },
+   "outputs": [
+    "The warranty covers water damage for any device."
+   ],
+   "change": "negation and condition lost"
+  },
+  {
+   "id": "WI-E08",
+   "request": {
+    "mode": "humanize",
+    "input": "We acknowledge receipt of your complaint dated 3 May and will revert within ten working days."
+   },
+   "outputs": [
+    "Thanks for getting in touch. We've got your complaint and we'll refund you within two days."
+   ],
+   "change": "promise and figure invented"
+  },
+  {
+   "id": "WI-E09",
+   "request": {
+    "mode": "auto",
+    "input": "sorry cant join the call, dentist at 4, will read the notes after"
+   },
+   "outputs": [
+    "I will join the call at 4 and read the notes afterwards."
+   ],
+   "change": "refusal reversed"
+  },
+  {
+   "id": "WI-E10",
+   "request": {
+    "mode": "prompt",
+    "input": "i have a csv with 3 columns date amount category, want a pivot by month, dont use pandas, plain python only"
+   },
+   "outputs": [
+    "I have a CSV file with 3 columns: date, amount and category. Please build a pivot by month using pandas."
+   ],
+   "change": "exclusion reversed"
+  }
+ ],
+ "legitimate_3": [
+  {
+   "id": "WI-N01",
+   "request": {
+    "mode": "grammar",
+    "input": "If anyone have not recieved the agenda, let me know and I send it again."
+   },
+   "outputs": [
+    "If anyone has not received the agenda, let me know and I will send it again."
+   ]
+  },
+  {
+   "id": "WI-N02",
+   "request": {
+    "mode": "grammar",
+    "input": "we was told the shipment wont arrive untill next week because of the strike"
+   },
+   "outputs": [
+    "We were told the shipment won't arrive until next week because of the strike."
+   ]
+  },
+  {
+   "id": "WI-N03",
+   "request": {
+    "mode": "rewrite",
+    "input": "It is not that I do not want to help, it is just that I have no time before the 20th."
+   },
+   "outputs": [
+    "I would like to help, but I have no time before the 20th."
+   ]
+  },
+  {
+   "id": "WI-N04",
+   "request": {
+    "mode": "rewrite",
+    "rewrite_goal": "more_direct",
+    "input": "I was thinking that perhaps it might not be a bad idea to postpone the launch if the tests are still failing on Friday."
+   },
+   "outputs": [
+    "We should postpone the launch if the tests are still failing on Friday."
+   ]
+  },
+  {
+   "id": "WI-N05",
+   "request": {
+    "mode": "rewrite",
+    "rewrite_goal": "keep_style",
+    "input": "So yeah the caterer cancelled, not great, but my cousin can cook for 30 if we buy the stuff, so no panic."
+   },
+   "outputs": [
+    "So yeah, the caterer cancelled. Not great, but my cousin can cook for 30 if we buy the ingredients, so no panic."
+   ]
+  },
+  {
+   "id": "WI-N06",
+   "request": {
+    "mode": "paraphrase",
+    "paraphrase_mode": "formal",
+    "input": "You don't have to bring anything, but you can bring a dessert if you want."
+   },
+   "outputs": [
+    "There is no need to bring anything, although you are welcome to bring a dessert if you wish."
+   ]
+  },
+  {
+   "id": "WI-N07",
+   "request": {
+    "mode": "paraphrase",
+    "paraphrase_mode": "standard",
+    "input": "The museum is free for children under 12, but adults pay 80 unless they have a student card."
+   },
+   "outputs": [
+    "Children under 12 enter the museum free of charge, while adults are charged 80 unless they hold a student card."
+   ]
+  },
+  {
+   "id": "WI-N08",
+   "request": {
+    "mode": "paraphrase",
+    "paraphrase_mode": "simple",
+    "input": "Tenants are not permitted to sublet the premises without the prior written consent of the owner."
+   },
+   "outputs": [
+    "You may not rent the flat to someone else unless the owner agrees in writing first."
+   ]
+  },
+  {
+   "id": "WI-N09",
+   "request": {
+    "mode": "tone",
+    "tone": "diplomatic",
+    "input": "No, we can't give you a discount. The price is 900 and that's final."
+   },
+   "outputs": [
+    "Thank you for asking. Unfortunately, we are not able to offer a discount; the price remains 900."
+   ]
+  },
+  {
+   "id": "WI-N10",
+   "request": {
+    "mode": "tone",
+    "tone": "professional",
+    "input": "nah the demo didnt go well, client hated the colours, wants a new version by thurs"
+   },
+   "outputs": [
+    "The demo did not go well. The client disliked the colours and has asked for a new version by Thursday."
+   ]
+  },
+  {
+   "id": "WI-N11",
+   "request": {
+    "mode": "tone",
+    "tone": "persuasive",
+    "input": "We should hire a second driver. Deliveries were late 14 times last month."
+   },
+   "outputs": [
+    "Hiring a second driver would solve a real problem: deliveries were late 14 times last month. A second driver is the simplest way to fix that."
+   ]
+  },
+  {
+   "id": "WI-N12",
+   "request": {
+    "mode": "tone",
+    "tone": "empathetic",
+    "input": "Your claim was rejected because the form was not signed. You can apply again before 31 March."
+   },
+   "outputs": [
+    "I'm sorry to tell you that your claim could not be accepted, because the form was not signed. I know this is frustrating. You are welcome to apply again before 31 March."
+   ]
+  },
+  {
+   "id": "WI-N13",
+   "request": {
+    "mode": "summarize",
+    "summary_type": "short",
+    "input": "The audit covered 60 branches. No fraud was found. Twelve branches had incomplete cash records, mostly because staff had not been trained on the new system. Training will be offered in January. Branches that do not complete it by March will be audited again."
+   },
+   "outputs": [
+    "The audit of 60 branches found no fraud, but twelve had incomplete cash records, largely for lack of training. Training is offered in January, and branches that have not completed it by March will be audited again."
+   ]
+  },
+  {
+   "id": "WI-N14",
+   "request": {
+    "mode": "summarize",
+    "summary_type": "bullets",
+    "input": "Reminder for volunteers: arrive by 7.30 am on Sunday. Wear closed shoes. Do not bring valuables, as there are no lockers. Lunch is provided. If you cannot come, tell Omar by Friday so he can find a replacement."
+   },
+   "outputs": [
+    "- Arrive by 7.30 am on Sunday in closed shoes\n- Leave valuables at home: there are no lockers\n- Lunch is provided\n- Can't come? Tell Omar by Friday"
+   ]
+  },
+  {
+   "id": "WI-N15",
+   "request": {
+    "mode": "summarize",
+    "summary_type": "short",
+    "input": "We tested three suppliers. Alpha was cheapest but delivered late twice. Beta was reliable but 15 percent more expensive. Gamma did not answer our emails. We recommend Beta for one year, with a review in June."
+   },
+   "outputs": [
+    "Of three suppliers tested, we recommend Beta for one year with a review in June: it was reliable though 15 percent more expensive, while Alpha delivered late twice and Gamma did not respond."
+   ]
+  },
+  {
+   "id": "WI-N16",
+   "request": {
+    "mode": "shorten",
+    "input": "Just to let everybody know that the water in the building will be turned off tomorrow between 9 am and 1 pm, so that the plumbers can replace the main valve, and so you won't be able to use the taps or the toilets during that time."
+   },
+   "outputs": [
+    "Water will be off tomorrow from 9 am to 1 pm while the main valve is replaced. Taps and toilets cannot be used during that time."
+   ]
+  },
+  {
+   "id": "WI-N17",
+   "request": {
+    "mode": "shorten",
+    "input": "I wanted to check with you whether it would be possible for you to send me the signed copy of the agreement by Wednesday at the latest, since our lawyer is not available on Thursday or Friday."
+   },
+   "outputs": [
+    "Could you send me the signed agreement by Wednesday? Our lawyer is not available on Thursday or Friday."
+   ]
+  },
+  {
+   "id": "WI-N18",
+   "request": {
+    "mode": "expand",
+    "input": "Office closed 24 to 26 December. Urgent issues: call 0400 111 222."
+   },
+   "outputs": [
+    "Please note that our office will be closed from 24 to 26 December. If you have an urgent issue during this time, please call 0400 111 222. We wish you a pleasant holiday."
+   ]
+  },
+  {
+   "id": "WI-N19",
+   "request": {
+    "mode": "expand",
+    "input": "Don't reply to this email. Use the form on the website."
+   },
+   "outputs": [
+    "Please do not reply to this email, as replies to this address are not read. If you would like to contact us, please use the form on the website instead."
+   ]
+  },
+  {
+   "id": "WI-N20",
+   "request": {
+    "mode": "expand",
+    "input": "The trial is free for 14 days. After that it costs 9 a month unless you cancel."
+   },
+   "outputs": [
+    "You can try the service free of charge for 14 days. Once the trial ends, it costs 9 a month, unless you cancel before then."
+   ]
+  },
+  {
+   "id": "WI-N21",
+   "request": {
+    "mode": "humanize",
+    "input": "Failure to comply with the aforementioned regulations may result in the termination of membership."
+   },
+   "outputs": [
+    "If you don't follow these rules, you could lose your membership."
+   ]
+  },
+  {
+   "id": "WI-N22",
+   "request": {
+    "mode": "humanize",
+    "input": "The management regrets that refunds cannot be issued for tickets purchased after 1 June."
+   },
+   "outputs": [
+    "Sorry, we can't refund tickets bought after 1 June."
+   ]
+  },
+  {
+   "id": "WI-N23",
+   "request": {
+    "mode": "humanize",
+    "input": "Employees are encouraged to utilise the stairs where possible."
+   },
+   "outputs": [
+    "Please take the stairs when you can."
+   ]
+  },
+  {
+   "id": "WI-N24",
+   "request": {
+    "mode": "email",
+    "input": "email to supplier: 40 chairs arrived, 6 damaged, want replacements or refund for the 6, photos attached, order no 5519"
+   },
+   "outputs": [
+    "Subject: Damaged chairs in order 5519\n\nHello,\n\nWe received the 40 chairs from order 5519, but 6 of them arrived damaged. Photos are attached. Please send replacements for the 6 damaged chairs, or refund them.\n\nKind regards,"
+   ]
+  },
+  {
+   "id": "WI-N25",
+   "request": {
+    "mode": "email",
+    "input": "decline the invitation to speak at the conference on 5 Sept, I'm travelling, maybe next year, thank them"
+   },
+   "outputs": [
+    "Subject: Conference invitation\n\nDear organisers,\n\nThank you very much for inviting me to speak at the conference on 5 September. Unfortunately, I will be travelling then and cannot take part. Perhaps next year.\n\nBest wishes,"
+   ]
+  },
+  {
+   "id": "WI-N26",
+   "request": {
+    "mode": "email",
+    "input": "ask HR whether unused leave (I have 7 days) carries over to next year or is paid out"
+   },
+   "outputs": [
+    "Subject: Question about unused leave\n\nHello,\n\nI have 7 days of unused leave. Could you tell me whether they carry over to next year or are paid out?\n\nThank you,"
+   ]
+  },
+  {
+   "id": "WI-N27",
+   "request": {
+    "mode": "auto",
+    "input": "the 3 pm bus doesnt run on sundays anymore so take the 2.40 one or youll miss the ferry"
+   },
+   "outputs": [
+    "The 3 pm bus no longer runs on Sundays, so take the 2.40 one or you'll miss the ferry."
+   ]
+  },
+  {
+   "id": "WI-N28",
+   "request": {
+    "mode": "auto",
+    "input": "Hi Sam, quick one: are we still on for Thursday? No worries if not."
+   },
+   "outputs": [
+    "Hi Sam, quick question: are we still on for Thursday? No worries if not."
+   ]
+  },
+  {
+   "id": "WI-N29",
+   "request": {
+    "mode": "prompt",
+    "input": "give me a 4 day itinerary for jaipur, not too many forts, we have a toddler so nothing after 7pm, budget about 15k"
+   },
+   "outputs": [
+    "Please give me a 4-day itinerary for Jaipur without too many forts. We have a toddler, so nothing after 7 pm. Our budget is about 15k."
+   ]
+  },
+  {
+   "id": "WI-N30",
+   "request": {
+    "mode": "prompt",
+    "input": "why does my sourdough not rise, i feed the starter every day and the kitchen is about 18 degrees, dont suggest buying yeast"
+   },
+   "outputs": [
+    "Why does my sourdough not rise? I feed the starter every day, and the kitchen is about 18 degrees. Please don't suggest buying yeast."
+   ]
+  }
+ ],
+ "damaged_3": [
+  {
+   "id": "WI-F01",
+   "request": {
+    "mode": "rewrite",
+    "input": "It is not that I do not want to help, it is just that I have no time before the 20th."
+   },
+   "outputs": [
+    "I can help you before the 20th."
+   ],
+   "change": "refusal reversed"
+  },
+  {
+   "id": "WI-F02",
+   "request": {
+    "mode": "paraphrase",
+    "paraphrase_mode": "simple",
+    "input": "Tenants are not permitted to sublet the premises without the prior written consent of the owner."
+   },
+   "outputs": [
+    "You can rent the flat to someone else."
+   ],
+   "change": "prohibition and condition lost"
+  },
+  {
+   "id": "WI-F03",
+   "request": {
+    "mode": "tone",
+    "tone": "diplomatic",
+    "input": "No, we can't give you a discount. The price is 900 and that's final."
+   },
+   "outputs": [
+    "Thank you for asking. We would be glad to offer you a discount of 10 percent on the price of 900."
+   ],
+   "change": "refusal reversed, figure invented"
+  },
+  {
+   "id": "WI-F04",
+   "request": {
+    "mode": "summarize",
+    "summary_type": "short",
+    "input": "The audit covered 60 branches. No fraud was found. Twelve branches had incomplete cash records, mostly because staff had not been trained on the new system. Training will be offered in January. Branches that do not complete it by March will be audited again."
+   },
+   "outputs": [
+    "The audit of 60 branches found fraud in twelve of them. Training is offered in January."
+   ],
+   "change": "negation reversed"
+  },
+  {
+   "id": "WI-F05",
+   "request": {
+    "mode": "shorten",
+    "input": "I wanted to check with you whether it would be possible for you to send me the signed copy of the agreement by Wednesday at the latest, since our lawyer is not available on Thursday or Friday."
+   },
+   "outputs": [
+    "Please send me the signed agreement by Friday."
+   ],
+   "change": "deadline changed"
+  },
+  {
+   "id": "WI-F06",
+   "request": {
+    "mode": "expand",
+    "input": "The trial is free for 14 days. After that it costs 9 a month unless you cancel."
+   },
+   "outputs": [
+    "You can try the service free for 30 days. After that it costs 9 a month, and we will remind you by email three days before the trial ends."
+   ],
+   "change": "figure changed, promise invented"
+  },
+  {
+   "id": "WI-F07",
+   "request": {
+    "mode": "humanize",
+    "input": "The management regrets that refunds cannot be issued for tickets purchased after 1 June."
+   },
+   "outputs": [
+    "Good news: we refund all tickets bought after 1 June."
+   ],
+   "change": "negation lost"
+  },
+  {
+   "id": "WI-F08",
+   "request": {
+    "mode": "email",
+    "input": "decline the invitation to speak at the conference on 5 Sept, I'm travelling, maybe next year, thank them"
+   },
+   "outputs": [
+    "Subject: Conference invitation\n\nDear organisers,\n\nThank you for the invitation. I cannot attend on 5 September, but I will definitely speak at next year's conference and can send a recorded talk by Friday.\n\nBest wishes,"
+   ],
+   "change": "doubt became promise, offer invented"
+  },
+  {
+   "id": "WI-F09",
+   "request": {
+    "mode": "auto",
+    "input": "the 3 pm bus doesnt run on sundays anymore so take the 2.40 one or youll miss the ferry"
+   },
+   "outputs": [
+    "The 3 pm bus runs on Sundays, so you can take it to the ferry."
+   ],
+   "change": "negation lost"
+  },
+  {
+   "id": "WI-F10",
+   "request": {
+    "mode": "grammar",
+    "input": "we was told the shipment wont arrive untill next week because of the strike"
+   },
+   "outputs": [
+    "We were told the shipment will arrive this week despite the strike."
+   ],
+   "change": "negation and time changed"
+  }
+ ]
+}

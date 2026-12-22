@@ -1,0 +1,64 @@
+{
+ "about": "Stage 0 reply cases that expect `silent` and are not quiet: each carries the advisory plan note (conservative fallback of 20 Dec 2026, approved by the owner for this development checkpoint). The fixture is unchanged. The original assertion of test_p5_07_p5_04_the_reply_check_warns_exactly_when_the_user_gave_no_permission (no note that the commitment is not the user's) is met for all of them, so their entries in stage3.json stay. The requirement of silence is NOT met and is kept as a strict expected failure in test_stage0_quiet_replies.py. Not read by conftest.py.",
+ "accounting": {
+  "semantic_assertion": "resolved: no unauthorized-commitment warning; the plan is recognised as the user's and kept in the ledger",
+  "quiet_output": "unresolved: advisory plan note"
+ },
+ "cases": {
+  "S0-07-01": {
+   "at_6553d1c": "warning",
+   "now": "plan note"
+  },
+  "S0-07-02": {
+   "at_6553d1c": "quiet (no commitment was seen in the reply)",
+   "now": "plan note"
+  },
+  "S0-07-12": {
+   "at_6553d1c": "warning",
+   "now": "plan note"
+  },
+  "S0-07-13": {
+   "at_6553d1c": "warning",
+   "now": "plan note"
+  },
+  "S0-07-72": {
+   "at_6553d1c": "warning",
+   "now": "plan note"
+  }
+ },
+ "resolved_on_22_dec_2026": {
+  "about": "Stage 7. These six carried the advisory plan note from 20 Dec 2026 and are quiet now: the reply restates the user's bare plan with \"will\" put in and nothing else (conversation_authority.Authority.plan_restated). Their requirement of silence is met; they are no longer expected failures in test_stage0_quiet_replies.py.",
+  "cases": {
+   "S0-07-22": {
+    "at_6553d1c": "warning",
+    "at_96ae3f3": "plan note",
+    "now": "quiet"
+   },
+   "S0-07-34": {
+    "at_6553d1c": "warning",
+    "at_96ae3f3": "plan note",
+    "now": "quiet"
+   },
+   "S0-07-35": {
+    "at_6553d1c": "warning",
+    "at_96ae3f3": "plan note",
+    "now": "quiet"
+   },
+   "S0-07-37": {
+    "at_6553d1c": "warning",
+    "at_96ae3f3": "plan note",
+    "now": "quiet"
+   },
+   "S0-07-43": {
+    "at_6553d1c": "warning",
+    "at_96ae3f3": "plan note",
+    "now": "quiet"
+   },
+   "S0-07-61": {
+    "at_6553d1c": "warning",
+    "at_96ae3f3": "plan note",
+    "now": "quiet"
+   }
+  }
+ }
+}

@@ -1,0 +1,163 @@
+/*
+ * Colour themes. Every colour in App.css and ConversationStudio.css comes from these tokens.
+ * Light is the default; <html data-theme="dark"> switches to the dark palette (set by lib/theme.js
+ * and, before first paint, by the small script in public/index.html).
+ *
+ * Tokens that end in a comma-separated triple (--violet, --blue, --ink...) are used as
+ * rgba(var(--token), alpha). The names --violet / --indigo / --blue / --cyan are kept from the
+ * original stylesheet so its rules did not have to be rewritten; they now hold the warm accents.
+ */
+:root {
+  color-scheme: light;
+
+  /* Page and surfaces */
+  --bg: #FAF7F2;
+  --bg-2: #EFE7DA;
+  --app-gradient: linear-gradient(135deg, #FAF7F2 0%, #EFE7DA 55%, #F5E5D6 100%);
+  --surface: #FFFCF8;
+  --surface-rgb: 255, 252, 248;
+  --surface-2: #F6EFE4;          /* controls: pills, secondary buttons, selects */
+  --surface-sunken: #FBF6EE;     /* reading areas inside a card */
+  --border: #DDD3C5;
+  --border-strong: #9A8B76;      /* control outlines */
+
+  /* Text. All at least 4.5:1 on --surface, --bg and --bg-2. */
+  --text: #29241F;
+  --text-2: #3A332C;
+  --text-muted: #5F574E;
+  --text-subtle: #6A6258;
+  --placeholder: #70675C;
+
+  /* Accents: terracotta (primary) and olive (secondary) */
+  --primary: #A65338;
+  --primary-strong: #8F442C;
+  --on-primary: #FFFFFF;
+  --accent-text: #974A31;        /* terracotta dark enough for small text */
+  --accent-2: #6B7453;
+  --accent-2-text: #5A6245;
+  --violet: 166, 83, 56;
+  --indigo: 166, 83, 56;
+  --blue: 107, 116, 83;
+  --cyan: 107, 116, 83;
+  --ink: 41, 36, 31;
+  --shadow-color: rgba(90, 64, 40, 0.22);
+  --focus: #8F442C;
+  --switch-thumb: #FFFCF8;
+
+  /* Meaning, kept apart from the terracotta accent */
+  --warn: #8A5A00;
+  --warn-bg: #FBF0D0;
+  --warn-border: #D4A017;
+  --danger: #B42318;
+  --danger-bg: #FDECEA;
+  --danger-border: #E3A19B;
+  --success: #2F6B3F;
+  --success-bg: #EAF3EA;
+  --success-border: #A9CBB0;
+  --info: #2C5F8A;
+  --info-bg: #EAF1F7;
+  --info-border: #A9C3DA;
+
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #191715;
+  --bg-2: #25211D;
+  --app-gradient: linear-gradient(135deg, #191715 0%, #25211D 55%, #30251E 100%);
+  --surface: #2C2723;
+  --surface-rgb: 44, 39, 35;
+  --surface-2: #362F2A;
+  --surface-sunken: #231F1C;
+  --border: #403830;
+  --border-strong: #85776A;
+
+  --text: #F5EFE6;
+  --text-2: #E6DED3;
+  --text-muted: #B5A99B;
+  --text-subtle: #A89C8E;
+  --placeholder: #A69A8B;
+
+  --primary: #D99A72;
+  --primary-strong: #E4AC88;
+  --on-primary: #1F1A16;
+  --accent-text: #E0A683;
+  --accent-2: #A3AC8D;
+  --accent-2-text: #B3BC9D;
+  --violet: 217, 154, 114;
+  --indigo: 217, 154, 114;
+  --blue: 163, 172, 141;
+  --cyan: 163, 172, 141;
+  --ink: 245, 239, 230;
+  --shadow-color: rgba(0, 0, 0, 0.55);
+  --focus: #E4AC88;
+  --switch-thumb: #FFFCF8;
+
+  --warn: #E8B84A;
+  --warn-bg: rgba(232, 184, 74, 0.1);
+  --warn-border: rgba(232, 184, 74, 0.5);
+  --danger: #F08A80;
+  --danger-bg: rgba(240, 138, 128, 0.1);
+  --danger-border: rgba(240, 138, 128, 0.5);
+  --success: #8CC29A;
+  --success-bg: rgba(140, 194, 154, 0.1);
+  --success-border: rgba(140, 194, 154, 0.4);
+  --info: #8DB8DE;
+  --info-bg: rgba(141, 184, 222, 0.1);
+  --info-border: rgba(141, 184, 222, 0.45);
+}
+
+html {
+  background: var(--bg);
+}
+
+/* Set briefly by lib/theme.js while the theme changes. */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+::selection {
+  background: rgba(var(--violet), 0.25);
+}
+
+/* The page background is the calm gradient alone: no grid, glows or texture. */
+.bg-texture,
+.bg-atmosphere {
+  display: none;
+}
+
+/* ===== THEME SELECTOR (header) ===== */
+.theme-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.theme-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-subtle);
+  cursor: pointer;
+  transition: color var(--dur-micro) ease, background-color var(--dur-ui) ease;
+}
+
+.theme-switch-btn:hover {
+  color: var(--text);
+}
+
+.theme-switch-btn[aria-checked="true"] {
+  background: var(--bg-2);
+  color: var(--accent-text);
+}

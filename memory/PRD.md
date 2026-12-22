@@ -31,6 +31,7 @@ WriteWise is an AI-powered writing platform for professionals and job seekers. I
 - All 10 mode prompts: finalized and stable
 - Global rules: intent protection, tone-context matching, no meta-commentary
 - Do not modify prompts without explicit user approval
+- **Dec 2026 change, approved by the owner (integration decision D4):** the Writing Studio reliability update changed SYSTEM_MESSAGE and the mode instructions (grounding in the user's text, "return unchanged" when nothing is wrong, the stricter Expand instruction, an optional suggestion). The prompts are frozen again in that state; the rule above still applies to any further change.
 
 ## Key Features
 - Personalization Panel (Experience, Target Role, Skills)
@@ -43,6 +44,32 @@ WriteWise is an AI-powered writing platform for professionals and job seekers. I
 - WriteWise SVG logo with gradient W icon
 - Loading card with animated W icon
 - Dynamic loading messages per mode
+
+## Dec 2026: WriteWise Companion integration (local candidate, not released)
+
+Integrated by content from `tymepas/WriteWise_Companion` at commit `418fb601a58482f7a02c8427bfa9e004f028589c` on the local branch `feature/writewise-companion-integration` (base: `main` at `0a1f35e`). Nothing of it is committed, pushed or deployed until the owner reviews it.
+
+- **Two workspaces.** Writing Studio (opens first, all modes kept, Prompt mode included) and Conversation Studio (`POST /api/conversation/turn`; own model setting `OPENAI_CONVERSATION_MODEL`, no fallback; 503 while unset).
+- **Conversation Studio safeguards:** stateless sessions; server-side ledger merge; fact provenance (`user`, `sender`, `assumed`; unconfirmed facts wait for the user); commitment detection where only the user's own words authorise a promise; secret redaction; unknown request fields rejected; no message text in logs.
+- **Smart Dictation:** complete in all four fields (Writing Studio text and context, Conversation Studio intention and refinement), with transcript review, one-by-one correction suggestions and a second confirmation for high-impact corrections. **Off by default**; local test configuration uses fake providers (`DICTATION_MOCK`, `npm run preview:mock`, `npm run test:integrated`). Not validated with a real microphone.
+- **Writing Studio reliability:** grounded prompts, text returned unchanged when nothing is wrong, optional suggestion, `integrity_findings` and `unchanged` in the response, clearer error texts, and 422 instead of 502 when the provider declines a text or reports it as too long.
+- **Theme:** colour tokens with light (default), dark and system; the WriteWise name, logo, favicon, page title and link preview are unchanged.
+- **Runtime:** OpenAI only. No new runtime or frontend runtime package; three development packages for tests.
+- **Kept from the original:** `vercel.json`, `api/`, the health-check plugin, `design_guidelines.json`, this document. `design_guidelines.json` still describes the earlier dark violet design and has not been brought up to date.
+- **Not transferred:** the evaluation framework, review keys, private validation sets, recordings, local results, and the Companion's name and branding.
+
+### Known limits of the integrated candidate
+- Writing Studio can still change the meaning in ways no word rule sees; findings are prompts to look, never a verification.
+- Conversation Studio answers 502 with a generic text when the provider declines a message (deferred, decision D6).
+- The system prompt of Conversation Studio still names "WriteWise Companion" internally (not shown to users). It was left byte for byte as validated; changing it changes the prompt digest the evidence is bound to.
+- No human review, no validation on private cases and no real-microphone test of the integrated application yet.
+- No sign-in, per-user limits, provider budget alerts or widened firewall rule: the new endpoints must not be public before those exist.
+
+## Dec 2026: Phase 7 security and privacy hardening (local, not committed, not released)
+
+Details, settings, known limits and checklists: `SECURITY.md`. **Architecture decision of the owner (22 Dec 2026): database-free**, in line with the product principle of no login, no stored user communication and no application database. Rate limiting is the Vercel Firewall rule; the cap on spending is the provider's hard spend limit, with a separate key for Conversation Studio; Conversation Studio opens on a deployed server only with the explicit declaration `GUARD_PLATFORM_CONTROLS=firewall,spend-limit` and a key of its own, never the Writing Studio key. A shared counter store (Redis) is implemented as a dormant, optional upgrade. Smart Dictation is complete and is meant to be released: the server now counts the length of a recording from the audio itself and refuses what it cannot count, and dictation has a key of its own and the same fail-closed declaration; it stays closed publicly until it has been verified with real microphones and the platform configuration exists (`SECURITY.md`, section 8). Also in this phase: demo flags refused on deployed servers; the interface shows Conversation Studio only when the server confirms it; secret redaction in every Writing Studio mode; `store: false` on every text request; safe logging; measured recording length; request size and time limits; strict CORS; security headers for API answers and, through `vercel.json`, for pages. The theme, the branding and all integrated features are unchanged, and so are the reliability limits listed above.
+
+Open before any release: the firewall rule widened to every AI request, the provider's hard spend limits and the two keys (all owner-operated, steps in `SECURITY.md`); verification on a protected preview; the evaluation framework brought up to date for the hardened backend.
 
 ## Deployment Status
 - Sep 2026: migrated off Emergent to a standalone React + FastAPI + OpenAI stack
