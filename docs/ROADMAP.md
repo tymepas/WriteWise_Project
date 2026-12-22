@@ -1,0 +1,50 @@
+# WriteWise: roadmap and improvement backlog
+
+Open work after the release of 23 December 2026. Nothing here is scheduled. The order is a recommendation; each item needs its own decision.
+
+## First: the evaluation framework
+
+**E-1. Adapt the evaluation framework to this backend and bring it into this repository.**
+
+The framework (free and paid evaluation with a sealed network, datasets, blind review, cost ledger) lives in [`WriteWise_Companion`](https://github.com/tymepas/WriteWise_Companion/tree/companion-final/evaluation). It can evaluate this backend from there, and its free evaluation passed on the release candidate. Its own suite does not pass against this backend: run here, 495 tests passed, 71 failed and 17 could not start. The causes are known:
+
+- this backend sends `store: false`, and the controls for paid batches refuse a request that differs from the plan, so **a paid batch cannot be run against the released backend as things are**;
+- the framework replays eight recorded result files that live under the Companion's `docs/`; three of them hold dictation transcripts, and one test depends on an answer key that must stay closed;
+- the tests' placeholder recordings are refused now that the audio is counted;
+- this backend writes a line to the log at start.
+
+Until this is done, nothing in this repository measures the quality of the three features, and the private evaluation and the human review of the released backend cannot be run with it.
+
+## Then: keep what is live dependable
+
+| Id | Item | Why |
+|---|---|---|
+| B-8 | Pin the provider SDK in `api/requirements.txt` (today `openai>=3.19.2,<4`) | every build resolves the newest version; the tests ran on one version and production may run another |
+| B-7 | Treat a key that contains whitespace or control characters as not configured; log the class of the underlying cause when a provider call fails | on 23 December a malformed key value passed every check, the feature reported "available", and the first request failed with an unexplained connection error |
+| B-1 | Conversation Studio: refinement latency | a refinement took 107 seconds with one automatic retry (60 seconds per attempt, the route is cut off at 150); a discarded attempt may still be billed |
+| B-2 | Conversation Studio: a constraint appeared twice in the Context Ledger | correctness of what the user sees; not yet reproduced |
+| D-1 | `backend/.env.example` still opens with "One key serves every feature" | true locally, not on a deployed server |
+
+## Next: Smart Dictation quality and reach
+
+| Id | Item |
+|---|---|
+| B-3 | Transcription inaccuracies seen in the first real-microphone test: collect examples (sentence spoken, transcript, language setting), then decide between language hints, keywords and the prompt |
+| B-4 | Real-microphone tests in Chrome, Firefox and Safari (macOS and iOS). A recording that cannot be counted is refused before any provider request, so the risk is a feature that does not work in that browser |
+| B-5 | The "Additional context" and refinement fields with a real microphone, more evidence for Hindi and Hinglish, and Bot Protection with an audio upload |
+
+## Later: platform and product
+
+- A spend limit per key, so that one feature cannot use the whole budget.
+- Bot Protection: evaluate Challenge mode. Attack Mode stays the emergency switch.
+- If shared counters are ever wanted: the dormant store (SECURITY.md, section 11), with a secret salt for the client hash.
+- Conversation Studio: a clear message when the provider declines a request; rename the internal prompt.
+- B-6: run locally under uvicorn, the access log's formatter fails on every request because of the application's safe-logging records. Noise only.
+- Product ideas from the original roadmap: generation history, download as `.txt` or `.docx`, more quick templates, sharing by link. History and sharing would need storage, which the product principles exclude today.
+
+## Decisions that stand
+
+- No sign-in, no stored user communication, no application database.
+- Request limits are never described as spending caps.
+- The distinct-key safeguard stays: each feature spends on its own key.
+- Smart Dictation shows the original transcript and inserts nothing before the user has reviewed it.
