@@ -1,0 +1,63 @@
+# WriteWise: development handover
+
+State of 23 December 2026, after the release of Conversation Studio and Smart Dictation. What to do next is in the [roadmap](ROADMAP.md); what protects the application is in [SECURITY.md](../SECURITY.md).
+
+## 1. What is live
+
+Production: https://write-wise-project.vercel.app , built from `main` of this repository. The release is tagged `release-2026-12-23`.
+
+| Feature | What it does | Model setting |
+|---|---|---|
+| Writing Studio | ten writing modes, including Prompt mode; integrity findings; secret redaction in every mode | `OPENAI_MODEL` |
+| Conversation Studio | a reply to a received message from a stated intention, with a Context Ledger and refinement | `OPENAI_CONVERSATION_MODEL` |
+| Smart Dictation | record, transcribe, review the original transcript, optional cleanup with selective corrections, insert; four fields | `OPENAI_TRANSCRIPTION_MODEL`, `OPENAI_DICTATION_CLEANUP_MODEL` |
+
+Product principles: no sign-in, no stored user communication, no application database. OpenAI is the only AI provider at run time.
+
+## 2. Architecture
+
+- **Frontend:** React 18 (Create React App with CRACO) in `frontend/`. Design tokens; light, dark and system theme.
+- **Backend:** FastAPI in `backend/`, served on Vercel as one Python function through `api/index.py`. Requests are stateless (`store: false`).
+- **Deployment:** Vercel. A merge to `main` deploys to production. `vercel.json` sets the build, the `/api` rewrite and the page security headers (a Content-Security-Policy with two script hashes, Permissions-Policy and four more).
+- **Protection in the code:** `usage_guard.py` decides which feature may run where and fails closed; `request_security.py` limits body size and time per route, sets the API headers and CORS, and keeps secrets out of logs; `audio_validation.py` counts the length of every recording from the audio itself before anything is sent, and refuses what it cannot count.
+- **Protection on the platforms:** a Vercel Firewall rule (POST under `/api/`, 10 per address per 60 seconds, answered 429) and the provider's hard monthly spend limit, with a separate API key for each feature.
+- **Dormant:** a shared counter store (`usage_store.py`, Upstash REST). Implemented and tested, unused; an optional upgrade described in SECURITY.md, section 11.
+
+## 3. Production configuration (names only)
+
+Three different keys: `OPENAI_API_KEY` (Writing Studio), `OPENAI_CONVERSATION_API_KEY`, `OPENAI_DICTATION_API_KEY`. A key that repeats another feature's key closes the feature that repeats it.
+
+Models and switches: `OPENAI_MODEL`, `OPENAI_CONVERSATION_MODEL`, `OPENAI_TRANSCRIPTION_MODEL`, `OPENAI_DICTATION_CLEANUP_MODEL`, `GUARD_PLATFORM_CONTROLS` (`firewall,spend-limit`), `DICTATION_ENABLED`, `DICTATION_CLEANUP_ENABLED`, `DICTATION_ALLOW_REMOTE`, `CORS_ORIGINS`.
+
+Must stay absent in a deployment: `DICTATION_MOCK`, `CONVERSATION_STUDIO_MOCK`, `GUARD_DAILY_*` and the other `GUARD_*` count limits, `UPSTASH_*`, `KV_REST_*`, `WRITEWISE_DEPLOYED`.
+
+A variable applies only to deployments made after it was set. Preview deployments hold no provider key and sit behind Vercel Authentication.
+
+## 4. Working on it
+
+- **Change process.** `main` is protected: a pull request, the `Vercel` check, the branch up to date, no force push. Merge with a merge commit. Every merge deploys.
+- **Tests.** Backend: `python -m pytest backend/tests` (fake providers; 4,002 passed at the release candidate, plus 7 added with the key diagnostic). Frontend: `npm run test:unit` (322), `npm run test:e2e` (117, under the production page headers), `npm run test:integrated` (9, the real backend with fake providers and a fake microphone). See [FRONTEND_TESTING.md](FRONTEND_TESTING.md).
+- **Local run.** `backend/.env.example` lists every setting. Off a deployed server Smart Dictation answers local requests only.
+- **Diagnosing a deployment without spending anything.** An empty JSON `POST` to a guarded endpoint is answered differently by each failing check and can never reach the provider. The start-up log line `Protection state` shows the guard's view in names and booleans, including whether the dictation key repeats another key.
+- **Rollback.** Vercel Instant Rollback (on the Hobby plan: the previous production deployment only); a revert pull request for a lasting rollback; the Writing Studio reliability commit `3222d0f` can be reverted alone; a feature closes at once when its key is disabled at the provider.
+
+## 5. Where the history is
+
+| What | Where |
+|---|---|
+| The original WriteWise up to Prompt mode | this repository, tag `pre-companion` |
+| The release with all three features | this repository, tag `release-2026-12-23` (pull requests 2 and 3) |
+| The hackathon submission of 15 December 2026 (Conversation Studio) | [`WriteWise_Companion`](https://github.com/tymepas/WriteWise_Companion), tag `hackathon-submission-2026-12-15` |
+| Development after the hackathon: reliability stages 1 to 7, Smart Dictation, the evaluation framework and its reports | [`WriteWise_Companion`](https://github.com/tymepas/WriteWise_Companion/tree/companion-final), tag `companion-final` |
+
+The application code of the Companion was brought into this repository by content, without its history. The two repositories share no commits.
+
+**The evaluation framework stays in the Companion repository for now.** It evaluates this backend from there (`python -m evaluation free --backend <path to backend>`), but its own test suite and its controls for paid batches expect the Companion's backend. Adapting it is the first item of the roadmap.
+
+## 6. Known limitations
+
+- **Writing Studio** can change meaning in ways no word rule sees. See [COMMUNICATION_INTEGRITY.md](COMMUNICATION_INTEGRITY.md).
+- **Conversation Studio:** refinements can be slow (one took 107 seconds with an automatic retry); a constraint appeared twice in the Context Ledger once; the answer to a provider refusal is a generic error; the system prompt still names "WriteWise Companion" internally.
+- **Smart Dictation:** verified with a real microphone in Edge only; transcription inaccuracies were observed; the evidence for Hindi and Hinglish is one speaker before the integration, and two of the four fields were not tested with a real microphone. See [SMART_DICTATION.md](SMART_DICTATION.md).
+- **Spending:** one monthly limit is shared by the three keys and is enforced with a delay. Request limits are per address and region; they are not spending caps. There is no sign-in.
+- **Evidence:** the private evaluation and the human review have not been run on the released backend.

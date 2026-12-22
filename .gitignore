@@ -87,3 +87,8 @@ android-sdk/
 credentials.json
 *.key
 .credentials
+
+# Local-only development material: never committed.
+/evaluation/local/
+.writewise-evaluation/
+.claude/

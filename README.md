@@ -15,7 +15,9 @@ The app has two workspaces, chosen in the header:
 - **Writing Studio** (opens first): the writing modes below.
 - **Conversation Studio**: paste a message you received, say what you want, and get a reply you can refine by talking, with your facts and limits kept in a ledger. See [Conversation Studio](#conversation-studio).
 
-**Smart Dictation** (speak instead of typing) is included but switched off by default. See [Smart Dictation](#smart-dictation).
+**Smart Dictation** (speak instead of typing) is included and switched off by default in the code. See [Smart Dictation](#smart-dictation).
+
+**Live:** https://write-wise-project.vercel.app runs all three (Writing Studio, Conversation Studio and Smart Dictation) since December 2026, without sign-in and without a database. For the state of the project see the [development handover](docs/DEVELOPMENT_HANDOVER.md), the [roadmap](docs/ROADMAP.md) and [SECURITY.md](SECURITY.md).
 
 ---
 
@@ -158,6 +160,9 @@ writewise/
 │   ├── .env.example       # Template for frontend/.env
 │   └── .env               # REACT_APP_BACKEND_URL (not committed)
 │
+├── docs/                  # Development handover, roadmap, Smart Dictation, integrity rules, frontend testing
+├── SECURITY.md            # Protection, configuration of a deployment, limits, release record
+├── vercel.json            # Build, /api rewrite, page security headers, files kept out of the function
 └── README.md
 ```
 
@@ -318,7 +323,7 @@ The Python runtime version is pinned by `api/.python-version` (3.12), and the Py
 Both are **off** in a deployment until you add their settings, and they should stay off until the protections below exist:
 
 - **Conversation Studio** needs `OPENAI_CONVERSATION_MODEL`, and on a deployed server also a key of its own (`OPENAI_CONVERSATION_API_KEY`, never the Writing Studio key) and the declaration `GUARD_PLATFORM_CONTROLS=firewall,spend-limit` ([SECURITY.md](SECURITY.md)); without all three it answers 503 and the interface does not show it. Once they are set, `POST /api/conversation/turn` is public and every request spends OpenAI credit. Before setting it in Production: widen the Firewall rate-limit rule below from `/api/generate` to every path under `/api/`, set a provider budget with alerts, and check the function's maximum duration (a turn can take up to about two minutes in the worst case: 60 seconds, one retry). `GET /api/conversation/status` tells the interface whether to show the workspace.
-- **Smart Dictation** stays off: do not set `DICTATION_ENABLED` in a deployment. Live dictation refuses every request on Vercel unless `DICTATION_ALLOW_REMOTE=1`, which must not be set before sign-in, per-user limits and a spending limit exist. `DICTATION_MAX_TRANSCRIPTIONS` and `DICTATION_MAX_CLEANUPS` are counted in the memory of one server process: on serverless functions they are **not** a spending or rate limit.
+- **Smart Dictation** needs `DICTATION_ENABLED=1`, `OPENAI_TRANSCRIPTION_MODEL`, a key of its own (`OPENAI_DICTATION_API_KEY`, different from both other keys), the same declaration `GUARD_PLATFORM_CONTROLS=firewall,spend-limit`, and `DICTATION_ALLOW_REMOTE=1` as the public switch; cleanup additionally needs `DICTATION_CLEANUP_ENABLED=1` and `OPENAI_DICTATION_CLEANUP_MODEL`. Without all of them it answers 503 and no microphone is shown. Every recording's length is counted on the server before it is sent (at most 90 seconds). `DICTATION_MAX_TRANSCRIPTIONS` and `DICTATION_MAX_CLEANUPS` are counted in the memory of one server process: on serverless functions they are **not** a spending or rate limit. See [SECURITY.md](SECURITY.md), section 8, and [docs/SMART_DICTATION.md](docs/SMART_DICTATION.md).
 - **Never** set `CONVERSATION_STUDIO_MOCK` or `DICTATION_MOCK` in a deployment.
 - Add model settings to the **Preview** environment first, and to Production only after a preview has been checked.
 
@@ -329,8 +334,8 @@ Both are **off** in a deployment until you add their settings, and they should s
 `/api/generate` is public and every request spends OpenAI credit. The same is true of `/api/conversation/turn` once `OPENAI_CONVERSATION_MODEL` is set; the rule below must then cover `/api/` as a whole. The app itself bounds the cost of a single request (the input limits above and the 6,000 output-token cap), but it does **not** rate limit: Vercel runs the API on many short-lived instances, so a counter in application memory would not be a real global limit. Use these two platform controls instead:
 
 1. **Vercel Firewall rate limit** (available on Hobby: 1 rate-limit rule per project). In the Vercel dashboard, open the project → **Firewall** → **Configure** → **+ New Rule**:
-   - Name: `Limit /api/generate`
-   - If: **Request Path** *equals* `/api/generate`
+   - Name: `Limit POST /api`
+   - If: **Request Path** *starts with* `/api/` and **Method** *equals* `POST` (this covers Writing Studio, Conversation Studio and Smart Dictation; it is the rule in production)
    - Then: **Rate Limit**, **Fixed Window**, Time Window `60s`, Request Limit `10`, key **IP**, action **Default (429)**
    - **Save Rule**, then **Review Changes** → **Publish**
 
@@ -603,6 +608,10 @@ The UI shows a warning when something was removed. Only the number and kind of s
 ---
 
 ## Roadmap
+
+Engineering priorities, known limitations and the improvement backlog are in [docs/ROADMAP.md](docs/ROADMAP.md). Conversation Studio and Smart Dictation were developed in [WriteWise Companion](https://github.com/tymepas/WriteWise_Companion) (hackathon submission of 15 December 2026) and brought into this repository in December 2026; their history stays there.
+
+Product ideas:
 
 - [ ] Generation history with saved sessions
 - [ ] Word and character count on the textarea

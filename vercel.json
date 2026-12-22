@@ -6,7 +6,7 @@
   "outputDirectory": "frontend/build",
   "functions": {
     "api/index.py": {
-      "excludeFiles": "{frontend/**,memory/**,tests/**,backend/tests/**,**/.env}"
+      "excludeFiles": "{frontend/**,memory/**,tests/**,backend/tests/**,docs/**,evaluation/**,**/.env}"
     }
   },
   "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index" }],

@@ -1145,7 +1145,7 @@ def test_vercel_json_keeps_the_original_deployment_and_adds_only_page_headers():
     config = json.loads((REPO / "vercel.json").read_text(encoding="utf-8"))
     assert config["installCommand"] == "cd frontend && npm ci" and config["buildCommand"] == "cd frontend && npm run build"
     assert config["outputDirectory"] == "frontend/build" and config["framework"] is None
-    assert config["functions"] == {"api/index.py": {"excludeFiles": "{frontend/**,memory/**,tests/**,backend/tests/**,**/.env}"}}
+    assert config["functions"] == {"api/index.py": {"excludeFiles": "{frontend/**,memory/**,tests/**,backend/tests/**,docs/**,evaluation/**,**/.env}"}}
     assert config["rewrites"] == [{"source": "/api/(.*)", "destination": "/api/index"}]
     assert set(config) == {"$schema", "framework", "installCommand", "buildCommand", "outputDirectory", "functions", "rewrites", "headers"}
     (rule,) = config["headers"]

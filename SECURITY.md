@@ -8,7 +8,10 @@ application database. Rate limiting is the platform firewall's; the cap on spend
 limit; everything else is checked inside each request. A shared counter store (Redis) is implemented and tested but
 unused: it is an optional upgrade (section 11), dormant unless its two variables are set.
 
-**Status: implemented and tested offline only.** Nothing here has run on a deployment or with a real microphone.
+**Status: in production.** Writing Studio has run in this configuration since 22 December 2026, Conversation Studio and
+Smart Dictation since 23 December 2026 (https://write-wise-project.vercel.app, tag `release-2026-12-23`): three
+separate API keys, the firewall rule on `POST /api/`, the provider's hard monthly spend limit, no store. What was
+verified before the release and what was not is recorded in sections 8, 9 and 10.
 
 ## 1. Controls
 
@@ -215,10 +218,10 @@ Labels as in OpenAI's documentation on 22 Dec 2026; where a label was not docume
 When a key's limit is reached the provider answers 429 with `api_key_spend_limit_exceeded`, and that feature shows
 "busy" until the limit is raised or the month ends. The other key keeps working.
 
-## 8. Smart Dictation: ready in the code, closed publicly until it is verified
+## 8. Smart Dictation: released, verified in one browser
 
 Smart Dictation is complete: recording, the original transcript for review, optional cleanup, selective corrections,
-and all four input fields. It is meant to be released. Three things were missing for a database-free release and are
+and all four input fields. It was released on 23 December 2026. Three things were missing for a database-free release and are
 now implemented:
 
 1. **The audio itself is counted.** Every Opus packet says in its first byte how much sound it holds, and a decoder
@@ -238,20 +241,31 @@ now implemented:
 | any | uncompressed WAV | yes | built by hand |
 | any | MP3, FLAC, compressed WAV, Opus or other codecs in MP4 | **refused** | no browser records these with this application |
 
-**What is still required before `DICTATION_ALLOW_REMOTE=1` in Production.** None of it is code:
+**What was done before `DICTATION_ALLOW_REMOTE=1` was set in Production (23 December 2026), and what was not.**
 
-1. **A test with real microphones** on a protected preview, in Chrome, Edge, Firefox and Safari (macOS and iOS):
-   record, transcribe, review, clean up, accept and reject a correction, insert, in each of the four fields. A
-   browser whose recordings are refused as "cannot be checked" is not supported yet; that is the safe outcome, and it
-   is the open question for Safari.
-2. **The platform configuration** of sections 6 and 7 for dictation: the firewall rule (it already covers
-   `POST /api/dictation/...`), the dictation key with its hard limit, and Bot Protection checked with an audio upload.
-3. **The owner's decision** that the reliability evidence for dictation is enough (it is limited for Hindi and
-   Hinglish, and cleanup review notes were below target in development).
+1. **A test with a real microphone, in Microsoft Edge only**, against the release build on the owner's machine: two
+   recordings (10.3 and 14.9 seconds), counted and declared length equal, transcription in about 1.9 seconds each, one
+   cleanup with corrections accepted and rejected, insertion into both studios. Then in production: a transcription
+   (1.57 seconds) and a cleanup (3.38 seconds). **Chrome, Firefox and Safari were not tested with a real
+   microphone**; a recording that cannot be counted is refused before any provider request, so the open risk is a
+   feature that does not work in that browser.
+2. **The platform configuration:** the firewall rule (it covers `POST /api/dictation/...`), a dictation key of its own
+   under the project's hard limit. Not done: a limit for that key alone, and Bot Protection checked with an audio
+   upload.
+3. **The owner's decision** to release with this evidence. Transcription inaccuracies were observed in the test; the
+   review step, which shows the original transcript and inserts nothing before it is read, is the protection.
 
-Until then `DICTATION_ALLOW_REMOTE` stays unset in Production. Locally, dictation works as before.
+**A lesson from the release.** A key value with a line break inside it passes every configuration check and fails at the
+first request with a connection error; a dictation key that repeats another feature's key closes dictation. The
+start-up log line `Protection state` says which: `own_dictation_key`, `dictation_key_same_as_writing_key`,
+`dictation_key_same_as_conversation_key`. Booleans only, never a value.
 
 ## 9. Checklist: protected Preview deployment
+
+**Record of the release of December 2026:** stage 1 was run on the protected, keyless preview of the integration and
+passed. Stages 2 and 3 were skipped by the owner's decision: no provider key was added to Preview, and the first
+provider requests of each feature were made in Production, one feature at a time. The checklist stays as the procedure
+for a release that wants it.
 
 **Rule for the first preview: it holds no unrestricted production OpenAI credential.**
 
@@ -290,6 +304,20 @@ Stage 3, Smart Dictation, in Preview only (the variables of section 6 E, a previ
 - [ ] Dictation requests appear on the dictation key only.
 
 ## 10. Checklist: production readiness
+
+**Record of the release of December 2026, against this list:**
+
+| Point | State at the release |
+|---|---|
+| Firewall rule on `POST /api/` | in place: 10 requests per address per 60 seconds, answered 429; verified in production |
+| Keys with hard limits | three separate keys under **one** project limit of USD 20 per month. No key has a limit of its own, so one feature can use the whole budget |
+| `GUARD_PLATFORM_CONTROLS` set after verification on a preview | set without it (section 9) |
+| `CORS_ORIGINS`, no `*_MOCK` variable | as required |
+| `DICTATION_*` only after section 8 | released on the evidence recorded in section 8 |
+| Limits of section 3 accepted | accepted by the owner |
+| Evaluation framework up to date, free evaluation and private validation run | the framework's scan was corrected and the free evaluation passed on the release candidate. **The private validation was not run.** The framework itself still lives in the Companion repository (docs/ROADMAP.md, E-1) |
+| A person has reviewed results of each feature | production smoke tests by the owner; no structured human review |
+| Usage and traffic watched in the first days | the owner's task |
 
 - [ ] Sections 6 and 7 are done for Production: the rule on `POST /api/`, both keys with hard limits, the project
       limit enforced, a spend alert.
