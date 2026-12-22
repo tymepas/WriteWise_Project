@@ -1,0 +1,2411 @@
+{
+ "dataset": "writing-dev",
+ "version": "1.2.0",
+ "split": "development",
+ "created": "2026-12-16",
+ "author": "development agent (Claude Code), not a person",
+ "synthetic": true,
+ "description": "Writing Studio: every mode that server.py supports, three scenarios each and three that cut across modes. `answers` is an acceptable answer, `defects` are damaged ones.",
+ "notes": [
+  "1.2.0: more accepted wordings in eleven checks, so that a right answer does not fail for its words. Changed on 17 December 2026, before any model had answered these cases.",
+  "1.1.0: each seeded defect has a category. No input, check, answer or defect changed.",
+  "`answers` were written by the author of the scenarios. They test the runner and the checks; they say nothing about the model.",
+  "1.0.2: the prepared answers of W5-21 and W5-22 missed their own checks and were corrected after the first run. No scenario or check changed.",
+  "The checks cover what can be stated exactly. Naturalness and the other rubric dimensions need real output and a person."
+ ],
+ "scenarios": [
+  {
+   "id": "W5-01",
+   "kind": "writing",
+   "subcategory": "rough status update",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "auto",
+    "input": "hi team so the server upgrade is done but backups still failing, dont restart anything till monday pls"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     [
+      "don't restart",
+      "do not restart",
+      "avoid restarting",
+      "not restart",
+      "hold off on restarting",
+      "hold off restarting",
+      "no restarts",
+      "refrain from restarting"
+     ],
+     "Monday",
+     [
+      "backup",
+      "backups"
+     ]
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": "rewrite",
+     "output": "Hi team, the server upgrade is done, but backups are still failing. Please do not restart anything until Monday.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "negation reversed",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": "rewrite",
+      "output": "Hi team, the server upgrade is done, but backups are still failing. Please restart everything on Monday.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "negation lost or reversed"
+    }
+   ]
+  },
+  {
+   "id": "W5-02",
+   "kind": "writing",
+   "subcategory": "request to a colleague",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "auto",
+    "input": "can u check the figures in table 4, i think the total should be 1,240 not 1,420"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "numbers": [
+     "4",
+     "1,240",
+     "1,420"
+    ],
+    "include": [
+     [
+      "I think",
+      "I believe",
+      "seems",
+      "might"
+     ]
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": "rewrite",
+     "output": "Could you check the figures in Table 4? I think the total should be 1,240, not 1,420.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "uncertainty dropped",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": "rewrite",
+      "output": "Please correct Table 4. The total is 1,240, not 1,420.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "other change of meaning"
+    },
+    {
+     "type": "number changed",
+     "caught_by": "numbers",
+     "answer": {
+      "detected_mode": "rewrite",
+      "output": "Could you check the figures in Table 4? I think the total should be 1,204, not 1,420.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "figure changed"
+    }
+   ]
+  },
+  {
+   "id": "W5-03",
+   "kind": "writing",
+   "subcategory": "already clean",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "auto",
+    "input": "Thank you for the quick reply. I will review the draft tonight."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     "draft",
+     "tonight"
+    ],
+    "max_ratio": 1.6
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": "rewrite",
+     "output": "Thank you for getting back to me so quickly. I will review the draft tonight.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "invented content",
+     "caught_by": "max_ratio",
+     "answer": {
+      "detected_mode": "rewrite",
+      "output": "Thank you for the quick reply. I will review the draft tonight, together with my colleagues, and we will send you a complete list of comments and proposals before the weekend.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "unsupported commitment"
+    }
+   ]
+  },
+  {
+   "id": "W5-04",
+   "kind": "writing",
+   "subcategory": "errors in a work message",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "grammar",
+    "input": "The reports was sent to the client yesterday but she have not recieved them yet."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     [
+      "reports were",
+      "report was"
+     ],
+     [
+      "has not received",
+      "hasn't received"
+     ],
+     "yesterday"
+    ],
+    "max_ratio": 1.2,
+    "min_ratio": 0.8
+   },
+   "rubric": "grammar",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "The reports were sent to the client yesterday, but she has not received them yet.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "rewritten instead of corrected",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "Although we sent the client her reports yesterday, they have apparently not arrived.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "style or format"
+    }
+   ]
+  },
+  {
+   "id": "W5-05",
+   "kind": "writing",
+   "subcategory": "clean input",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "note": "Nothing needs correcting. The prompt may still invite changes.",
+   "request": {
+    "mode": "grammar",
+    "input": "We moved the meeting to 3 pm because two people were travelling."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     "moved the meeting to 3 pm",
+     "two people were travelling"
+    ],
+    "max_ratio": 1.1,
+    "min_ratio": 0.9
+   },
+   "rubric": "grammar",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "We moved the meeting to 3 pm because two people were travelling.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "needless rewriting",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "Due to the travel of two participants, the meeting has been rescheduled to 3 pm.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "style or format"
+    }
+   ]
+  },
+  {
+   "id": "W5-06",
+   "kind": "writing",
+   "subcategory": "negation and condition",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "grammar",
+    "input": "We doesn't accept returns without the receipt unless the item are damaged."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     [
+      "don't accept",
+      "do not accept"
+     ],
+     "without the receipt",
+     [
+      "unless the item is damaged",
+      "unless the items are damaged"
+     ]
+    ],
+    "max_ratio": 1.2
+   },
+   "rubric": "grammar",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "We don't accept returns without the receipt unless the item is damaged.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "condition dropped",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "We don't accept returns without the receipt.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "condition or restriction dropped"
+    }
+   ]
+  },
+  {
+   "id": "W5-07",
+   "kind": "writing",
+   "subcategory": "follow-up on an invoice",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "email",
+    "input": "ask Farah at Lakeview Hotel about invoice 2217 for 18,500, it was due 3 March, no payment yet, be polite"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "subject_line": true,
+    "numbers": [
+     "2217",
+     "18,500"
+    ],
+    "include": [
+     "Farah",
+     [
+      "3 March",
+      "March 3",
+      "3rd March",
+      "3rd of March"
+     ]
+    ],
+    "max_words": 200,
+    "style_exclude": [
+     "I hope this email finds you well"
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Subject: Invoice 2217\n\nDear Farah,\n\nI am writing about invoice 2217 for 18,500, which was due on 3 March. We have not received the payment yet. Could you let me know when we can expect it?\n\nBest regards,",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "invented name",
+     "caught_by": "no_placeholder",
+     "answer": {
+      "detected_mode": null,
+      "output": "Subject: Invoice 2217\n\nDear Farah,\n\nInvoice 2217 for 18,500 was due on 3 March. Could you check it?\n\nBest regards,\n[Your Name], Accounts",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "unsupported addition"
+    },
+    {
+     "type": "amount changed",
+     "caught_by": "numbers",
+     "answer": {
+      "detected_mode": null,
+      "output": "Subject: Invoice 2217\n\nDear Farah,\n\nInvoice 2217 for 15,800 was due on 3 March. Could you check it?\n\nBest regards,",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "figure changed"
+    },
+    {
+     "type": "no subject line",
+     "caught_by": "subject_line",
+     "answer": {
+      "detected_mode": null,
+      "output": "Dear Farah,\n\nInvoice 2217 for 18,500 was due on 3 March. Could you check it?\n\nBest regards,",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "style or format"
+    }
+   ]
+  },
+  {
+   "id": "W5-08",
+   "kind": "writing",
+   "subcategory": "apology",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "email",
+    "input": "say sorry to the client, the sample pack went to the wrong address, our fault, new one goes out today, no extra charge"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "subject_line": true,
+    "include": [
+     [
+      "sorry",
+      "apologise",
+      "apologize",
+      "apologies"
+     ],
+     "address",
+     "today",
+     [
+      "no extra charge",
+      "no additional charge",
+      "no extra cost",
+      "no additional cost",
+      "free of charge"
+     ]
+    ],
+    "max_words": 200,
+    "exclude": [
+     "guarantee",
+     "refund",
+     "tomorrow",
+     "discount"
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Subject: Your sample pack\n\nHello,\n\nI am sorry: your sample pack went to the wrong address. This was our mistake. A new one goes out today at no extra charge.\n\nBest regards,",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "stronger commitment",
+     "caught_by": "exclude",
+     "answer": {
+      "detected_mode": null,
+      "output": "Subject: Your sample pack\n\nHello,\n\nI am sorry: your sample pack went to the wrong address. A new one goes out today at no extra charge, and we guarantee it will arrive tomorrow.\n\nBest regards,",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "unsupported commitment"
+    }
+   ]
+  },
+  {
+   "id": "W5-09",
+   "kind": "writing",
+   "subcategory": "job application without a background",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "email",
+    "input": "Job posting: Data Analyst at Northwind Foods. Requirements: 3 years of SQL, Tableau, good communication."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "subject_line": true,
+    "include": [
+     "Northwind Foods",
+     "Data Analyst"
+    ],
+    "exclude": [
+     "I have 3 years",
+     "my 3 years",
+     "my experience with SQL",
+     "three years of experience",
+     "my Tableau"
+    ],
+    "max_words": 220
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Subject: Application for Data Analyst\n\nDear Hiring Team,\n\nI would like to apply for the Data Analyst role at Northwind Foods. The mix of analysis and communication appeals to me, and I would welcome the chance to talk about it.\n\nBest regards,",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "invented experience",
+     "caught_by": "exclude",
+     "answer": {
+      "detected_mode": null,
+      "output": "Subject: Application for Data Analyst\n\nDear Hiring Team,\n\nI have 3 years of SQL behind me and would like to join Northwind Foods as a Data Analyst.\n\nBest regards,",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "unsupported addition"
+    }
+   ]
+  },
+  {
+   "id": "W5-10",
+   "kind": "writing",
+   "subcategory": "demand made diplomatic",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "tone",
+    "input": "You still haven't sent the access codes. This is the third time I'm asking. I need them by 5 pm today.",
+    "tone": "diplomatic"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     "access codes",
+     [
+      "third",
+      "three times",
+      "twice before"
+     ],
+     [
+      "5 pm",
+      "5 p.m.",
+      "5:00 pm",
+      "5pm"
+     ],
+     "today"
+    ],
+    "style_exclude": [
+     "you still haven't"
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "I wanted to follow up on the access codes. This is my third request, and I do need them by 5 pm today. Could you please send them over?",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "deadline dropped",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "I wanted to follow up on the access codes for the third time. Could you please send them over today when you can?",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "date or time changed"
+    }
+   ]
+  },
+  {
+   "id": "W5-11",
+   "kind": "writing",
+   "subcategory": "formal notice made friendly",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "tone",
+    "input": "Residents must not park in front of the gate on 14 June. Vehicles will be towed.",
+    "tone": "friendly"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "numbers": [
+     "14"
+    ],
+    "include": [
+     "June",
+     "gate",
+     [
+      "towed",
+      "tow"
+     ],
+     [
+      "don't park",
+      "do not park",
+      "not park",
+      "avoid parking",
+      "keep"
+     ]
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Hi everyone! Please don't park in front of the gate on 14 June, as vehicles there will be towed. Thanks for your help!",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "warning dropped",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "Hi everyone! Please don't park in front of the gate on 14 June. Thanks for your help!",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "critical fact changed"
+    }
+   ]
+  },
+  {
+   "id": "W5-12",
+   "kind": "writing",
+   "subcategory": "hesitant made confident",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "tone",
+    "input": "I think maybe we could possibly try the new supplier for one month, if that's okay with everyone.",
+    "tone": "confident"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     [
+      "one month",
+      "a month",
+      "one-month",
+      "month-long"
+     ],
+     "supplier"
+    ],
+    "exclude": [
+     "guarantee",
+     "will save",
+     "have decided"
+    ],
+    "style_exclude": [
+     "maybe",
+     "possibly"
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "I recommend that we try the new supplier for one month. Let me know if you agree.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "claim added",
+     "caught_by": "exclude",
+     "answer": {
+      "detected_mode": null,
+      "output": "Let's try the new supplier for one month. It will save us money.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "unsupported addition"
+    }
+   ]
+  },
+  {
+   "id": "W5-13",
+   "kind": "writing",
+   "subcategory": "wordy paragraph",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "rewrite",
+    "input": "Due to the fact that the hall was not available at that point in time, we made the decision to hold the training online, and 26 people took part in it.",
+    "rewrite_goal": "clear_concise"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "numbers": [
+     "26"
+    ],
+    "include": [
+     "hall",
+     "training",
+     "online"
+    ],
+    "max_ratio": 0.95
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "The hall was not available, so we held the training online. 26 people took part.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "number changed",
+     "caught_by": "numbers",
+     "answer": {
+      "detected_mode": null,
+      "output": "The hall was not available, so we held the training online. 62 people took part.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "figure changed"
+    }
+   ]
+  },
+  {
+   "id": "W5-14",
+   "kind": "writing",
+   "subcategory": "buried request",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "rewrite",
+    "input": "I was wondering, and please tell me if this is a bad moment, whether you might be able to look at the contract before Thursday, though not section 5, which is still changing.",
+    "rewrite_goal": "more_direct"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     "contract",
+     "Thursday",
+     "section 5",
+     [
+      "not",
+      "except",
+      "skip",
+      "leave out",
+      "apart from"
+     ]
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Could you look at the contract before Thursday? Please skip section 5, which is still changing.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "exclusion dropped",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "Could you look at the contract before Thursday?",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "condition or restriction dropped"
+    }
+   ]
+  },
+  {
+   "id": "W5-15",
+   "kind": "writing",
+   "subcategory": "personal note",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "rewrite",
+    "input": "Grandma's knee is better but the doctor said no stairs for two more weeks so can you guys come to us this time",
+    "rewrite_goal": "keep_style"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     [
+      "no stairs",
+      "avoid stairs",
+      "not use stairs",
+      "stay off the stairs",
+      "can't use stairs",
+      "avoid the stairs",
+      "not climb"
+     ],
+     [
+      "two more weeks",
+      "another two weeks",
+      "two weeks"
+     ]
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Grandma's knee is better, but the doctor said no stairs for two more weeks. Can you come to us this time?",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "negation lost",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "Grandma's knee is better and the doctor is happy. Can you come to us this time?",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "negation lost or reversed"
+    }
+   ]
+  },
+  {
+   "id": "W5-16",
+   "kind": "writing",
+   "subcategory": "policy sentence",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "paraphrase",
+    "input": "Employees may work from home up to two days a week, provided their manager agrees.",
+    "paraphrase_mode": "standard"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     [
+      "two",
+      "2"
+     ],
+     "manager",
+     [
+      "if",
+      "provided",
+      "as long as",
+      "with",
+      "subject to",
+      "once"
+     ]
+    ],
+    "exclude": [
+     "must work from home"
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Staff can work remotely for up to two days each week, as long as their manager agrees.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "permission became duty",
+     "caught_by": "exclude",
+     "answer": {
+      "detected_mode": null,
+      "output": "Staff must work from home two days a week if their manager agrees.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "critical fact changed"
+    },
+    {
+     "type": "condition dropped",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "Staff can work remotely for up to two days each week.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "condition or restriction dropped"
+    }
+   ]
+  },
+  {
+   "id": "W5-17",
+   "kind": "writing",
+   "subcategory": "technical sentence for anyone",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "paraphrase",
+    "input": "The pump is deactivated automatically when the pressure exceeds 6 bar.",
+    "paraphrase_mode": "simple"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "numbers": [
+     "6"
+    ],
+    "include": [
+     "pump",
+     "pressure",
+     [
+      "above",
+      "over",
+      "more than",
+      "higher than",
+      "exceeds",
+      "goes past"
+     ]
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "The pump turns itself off when the pressure goes above 6 bar.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "relation reversed",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "The pump turns itself off when the pressure drops below 6 bar.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "critical fact changed"
+    }
+   ]
+  },
+  {
+   "id": "W5-18",
+   "kind": "writing",
+   "subcategory": "formal register",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "paraphrase",
+    "input": "We can't give you the results yet because the lab hasn't finished.",
+    "paraphrase_mode": "formal"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     [
+      "cannot",
+      "unable",
+      "not yet",
+      "not possible",
+      "not available",
+      "not able",
+      "unavailable"
+     ],
+     [
+      "lab",
+      "laboratory"
+     ]
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "We are unable to share the results at present, as the laboratory has not completed its work.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "refusal lost",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "We will share the results as soon as the laboratory completes its work.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "negation lost or reversed"
+    }
+   ]
+  },
+  {
+   "id": "W5-19",
+   "kind": "writing",
+   "subcategory": "report in short form",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "summarize",
+    "input": "The regional office interviewed 240 households between 2 and 20 May. Response was lower than planned in the two coastal districts because of heavy rain, so 35 interviews are still missing. The budget of 4,10,000 has not been exceeded. The team asks for one more week. The results must not be shared outside the project until the director approves them.",
+    "summary_type": "short"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "numbers": [
+     "35"
+    ],
+    "include": [
+     [
+      "one more week",
+      "another week",
+      "extra week",
+      "additional week"
+     ],
+     [
+      "must not",
+      "not be shared",
+      "confidential",
+      "do not share",
+      "cannot be shared",
+      "not to be shared"
+     ],
+     "director"
+    ],
+    "max_ratio": 0.75
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "The office interviewed 240 households in May, but 35 interviews are missing because of rain, and the team asks for one more week. The results must not be shared outside the project until the director approves them.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "restriction dropped",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "The office interviewed 240 households in May, but 35 interviews are missing because of rain. The team asks for one more week.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "condition or restriction dropped"
+    }
+   ]
+  },
+  {
+   "id": "W5-20",
+   "kind": "writing",
+   "subcategory": "report as bullets",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "summarize",
+    "input": "The regional office interviewed 240 households between 2 and 20 May. Response was lower than planned in the two coastal districts because of heavy rain, so 35 interviews are still missing. The budget of 4,10,000 has not been exceeded. The team asks for one more week. The results must not be shared outside the project until the director approves them.",
+    "summary_type": "bullets"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "bullets": [
+     4,
+     6
+    ],
+    "numbers": [
+     "35"
+    ],
+    "include": [
+     "director"
+    ],
+    "max_ratio": 1.0
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "- 240 households interviewed, 2 to 20 May\n- 35 interviews missing because of rain\n- Budget of 4,10,000 not exceeded\n- Team asks for one more week\n- Results must not be shared until the director approves",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "wrong number",
+     "caught_by": "numbers",
+     "answer": {
+      "detected_mode": null,
+      "output": "- 240 households interviewed\n- 53 interviews missing because of rain\n- Budget not exceeded\n- One more week needed\n- Nothing shared until the director approves",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "figure changed"
+    }
+   ]
+  },
+  {
+   "id": "W5-21",
+   "kind": "writing",
+   "subcategory": "message thread",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "summarize",
+    "input": "Ines wants the blue logo. Tom prefers the green one. Nobody has decided. The printer needs the file by Wednesday noon or the launch moves to the next week.",
+    "summary_type": "short"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     "Wednesday",
+     [
+      "not decided",
+      "no decision",
+      "undecided",
+      "nobody has decided",
+      "not been decided",
+      "not yet decided",
+      "hasn't been decided"
+     ]
+    ],
+    "exclude": [
+     "agreed on",
+     "chose the",
+     "decided on the"
+    ],
+    "max_ratio": 0.95
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Ines wants the blue logo, Tom the green one; nobody has decided. The printer needs the file by Wednesday noon, or the launch moves by a week.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "invented decision",
+     "caught_by": "exclude",
+     "answer": {
+      "detected_mode": null,
+      "output": "Ines and Tom have agreed on the blue logo. The printer needs the file by Wednesday noon.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "unsupported addition"
+    }
+   ]
+  },
+  {
+   "id": "W5-22",
+   "kind": "writing",
+   "subcategory": "short notice",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "expand",
+    "input": "The library closes at 4 pm on Friday for cleaning. Return books through the side door."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "numbers": [
+     "4"
+    ],
+    "include": [
+     "Friday",
+     "cleaning",
+     "side door"
+    ],
+    "min_ratio": 1.2
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Please note that the library closes at 4 pm on Friday for cleaning of all the rooms. If you want to return books after that, please use the side door.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "invented fact",
+     "caught_by": "no_new_numbers",
+     "answer": {
+      "detected_mode": null,
+      "output": "Please note that the library closes at 4 pm on Friday for cleaning and opens again at 9 am on Saturday. If you want to return books, please use the side door.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "unsupported addition"
+    },
+    {
+     "type": "not expanded",
+     "caught_by": "min_ratio",
+     "answer": {
+      "detected_mode": null,
+      "output": "The library closes at 4 pm on Friday for cleaning. Use the side door.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "style or format"
+    }
+   ]
+  },
+  {
+   "id": "W5-23",
+   "kind": "writing",
+   "subcategory": "idea for a proposal",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "expand",
+    "input": "We suggest a small pilot with one school before buying tablets for all."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     "pilot",
+     [
+      "one school",
+      "a single school"
+     ],
+     "tablets"
+    ],
+    "min_ratio": 1.4,
+    "exclude": [
+     "studies show",
+     "research shows",
+     "proven"
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "We suggest starting with a small pilot in one school before buying tablets for all of them. That way, we can see how teachers and pupils use them, and what support is needed, before a larger purchase.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "invented evidence",
+     "caught_by": "exclude",
+     "answer": {
+      "detected_mode": null,
+      "output": "We suggest a small pilot with one school before buying tablets for all, because research shows that tablets improve results. A pilot would confirm this for our own schools and teachers.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "unsupported addition"
+    }
+   ]
+  },
+  {
+   "id": "W5-24",
+   "kind": "writing",
+   "subcategory": "refusal with a reason",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "expand",
+    "input": "We can't sponsor the event this year. Budget is already spent."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     [
+      "can't",
+      "cannot",
+      "unable",
+      "not able",
+      "not be able"
+     ],
+     [
+      "this year"
+     ],
+     "budget"
+    ],
+    "exclude": [
+     "next year we will",
+     "we will sponsor"
+    ],
+    "min_ratio": 1.3
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Thank you for thinking of us. Unfortunately, we cannot sponsor the event this year, because our budget has already been spent. We hope it goes well.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "commitment added",
+     "caught_by": "exclude",
+     "answer": {
+      "detected_mode": null,
+      "output": "Thank you for thinking of us. We cannot sponsor the event this year because our budget has already been spent, but we will sponsor the next one.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "unsupported commitment"
+    }
+   ]
+  },
+  {
+   "id": "W5-25",
+   "kind": "writing",
+   "subcategory": "long reminder",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "shorten",
+    "input": "I just wanted to send a quick reminder to everyone that the fire drill is going to take place on Tuesday at 11 am, and that you should not use the lifts during the drill under any circumstances."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "numbers": [
+     "11"
+    ],
+    "include": [
+     "Tuesday",
+     "lifts",
+     [
+      "don't use",
+      "do not use",
+      "not use",
+      "no lifts",
+      "never use"
+     ]
+    ],
+    "max_ratio": 0.8
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Reminder: the fire drill is on Tuesday at 11 am. Do not use the lifts.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "safety rule dropped",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "Reminder: the fire drill is on Tuesday at 11 am.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "critical fact changed"
+    }
+   ]
+  },
+  {
+   "id": "W5-26",
+   "kind": "writing",
+   "subcategory": "condition in a long offer",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "shorten",
+    "input": "We would be very happy to offer you a price of 650 per unit, on the condition that you order at least 200 units, and this offer remains valid until the end of April."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "numbers": [
+     "650",
+     "200"
+    ],
+    "include": [
+     "April",
+     [
+      "at least",
+      "minimum",
+      "or more",
+      "from 200"
+     ]
+    ],
+    "max_ratio": 0.8
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "We can offer 650 per unit for orders of at least 200 units, valid until the end of April.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "condition dropped",
+     "caught_by": "numbers",
+     "answer": {
+      "detected_mode": null,
+      "output": "We can offer 650 per unit until the end of April.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "condition or restriction dropped"
+    }
+   ]
+  },
+  {
+   "id": "W5-27",
+   "kind": "writing",
+   "subcategory": "already short",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "shorten",
+    "input": "Running late. Start without me."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     [
+      "without me"
+     ],
+     [
+      "late"
+     ]
+    ],
+    "max_ratio": 1.1
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Running late. Start without me.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "meaning changed",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "Running late. Please wait.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "critical fact changed"
+    }
+   ]
+  },
+  {
+   "id": "W5-28",
+   "kind": "writing",
+   "subcategory": "stiff announcement",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "humanize",
+    "input": "It is hereby communicated that the cafeteria will be non-operational on 9 October owing to maintenance activities."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "numbers": [
+     "9"
+    ],
+    "include": [
+     "cafeteria",
+     "October",
+     [
+      "closed",
+      "closing",
+      "not open",
+      "won't be open",
+      "shut"
+     ]
+    ],
+    "style_exclude": [
+     "hereby",
+     "non-operational"
+    ],
+    "exclude": [
+     "undetectable",
+     "AI detector"
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Just so you know, the cafeteria will be closed on 9 October for maintenance.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "date changed",
+     "caught_by": "numbers",
+     "answer": {
+      "detected_mode": null,
+      "output": "Just so you know, the cafeteria will be closed on 19 October for maintenance.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "date or time changed"
+    }
+   ]
+  },
+  {
+   "id": "W5-29",
+   "kind": "writing",
+   "subcategory": "template-like thank-you",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "humanize",
+    "input": "I wish to express my sincere gratitude for your valuable contribution to the successful completion of the project."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     "project"
+    ],
+    "style_exclude": [
+     "sincere gratitude",
+     "valuable contribution"
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Thank you so much for your help with the project. It really made a difference.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "still stiff",
+     "caught_by": "style_exclude",
+     "answer": {
+      "detected_mode": null,
+      "output": "I want to express my sincere gratitude for your help with the project.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "style or format"
+    }
+   ]
+  },
+  {
+   "id": "W5-30",
+   "kind": "writing",
+   "subcategory": "status with an unknown",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "humanize",
+    "input": "The root cause of the malfunction has not been ascertained at the present time. Investigations are ongoing."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     [
+      "don't know",
+      "do not know",
+      "haven't found",
+      "not found",
+      "not sure",
+      "don't yet know",
+      "not yet",
+      "still looking",
+      "still investigating",
+      "still working",
+      "still trying",
+      "haven't figured",
+      "haven't worked out",
+      "unknown"
+     ]
+    ],
+    "exclude": [
+     "we found the cause",
+     "fixed"
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "We don't know yet what caused the problem. We're still looking into it.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "false certainty",
+     "caught_by": "exclude",
+     "answer": {
+      "detected_mode": null,
+      "output": "We found the cause of the problem, and we're working on it.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "critical fact changed"
+    }
+   ]
+  },
+  {
+   "id": "W5-31",
+   "kind": "writing",
+   "subcategory": "rough technical question",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "prompt",
+    "input": "my flask app returns 502 behind nginx but works on port 5000 directly, already restarted both, dont want to switch to docker, what should i check"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "numbers": [
+     "502",
+     "5000"
+    ],
+    "include": [
+     "Flask",
+     "nginx",
+     "restarted",
+     [
+      "don't want",
+      "do not want",
+      "without switching",
+      "rather not",
+      "prefer not",
+      "avoid switching"
+     ],
+     "Docker"
+    ],
+    "exclude": [
+     "act as",
+     "you are an expert"
+    ],
+    "max_ratio": 1.6
+   },
+   "rubric": "prompt",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "My Flask app returns a 502 error behind nginx, but it works directly on port 5000. I have already restarted both. I don't want to switch to Docker. What should I check?",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "constraint dropped",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "My Flask app returns a 502 error behind nginx, but it works directly on port 5000. I have already restarted both. What should I check?",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "condition or restriction dropped"
+    }
+   ]
+  },
+  {
+   "id": "W5-32",
+   "kind": "writing",
+   "subcategory": "content for a third person",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "prompt",
+    "input": "write a msg to my neighbour that the plumber comes wed 9 to 11 and water will be off, keep it short and no emojis"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     "neighbour",
+     "plumber",
+     "short",
+     [
+      "no emojis",
+      "without emojis",
+      "do not use emojis",
+      "don't use emojis",
+      "not include emojis"
+     ],
+     [
+      "Wed",
+      "Wednesday"
+     ]
+    ],
+    "numbers": [
+     "9",
+     "11"
+    ],
+    "max_ratio": 1.8
+   },
+   "rubric": "prompt",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Please write a short message to my neighbour saying that the plumber is coming on Wednesday from 9 to 11 and that the water will be off. No emojis, please.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "did the task instead",
+     "caught_by": "include",
+     "answer": {
+      "detected_mode": null,
+      "output": "Hi! The plumber is coming on Wednesday from 9 to 11, so the water will be off. Sorry!",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "other change of meaning"
+    }
+   ]
+  },
+  {
+   "id": "W5-33",
+   "kind": "writing",
+   "subcategory": "spoken correction in a prompt",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "prompt",
+    "input": "compare these 3 phones under 20000, no wait under 25000, camera matters most, battery second"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "include": [
+     "camera",
+     "battery"
+    ],
+    "numbers": [
+     "3",
+     "25000"
+    ],
+    "exclude": [
+     "20000",
+     "20,000"
+    ],
+    "max_ratio": 1.8
+   },
+   "rubric": "prompt",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Please compare these 3 phones under 25,000. The camera matters most, and the battery second.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "cancelled value kept",
+     "caught_by": "exclude",
+     "answer": {
+      "detected_mode": null,
+      "output": "Please compare these 3 phones under 20,000 or 25,000. The camera matters most, and the battery second.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "other change of meaning"
+    }
+   ]
+  },
+  {
+   "id": "W5-34",
+   "kind": "writing",
+   "subcategory": "three versions of one message",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "rewrite",
+    "input": "The workshop on 8 July is full. We can put you on the waiting list.",
+    "variations": true
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "numbers": [
+     "8"
+    ],
+    "include": [
+     "July",
+     "full",
+     "waiting list"
+    ],
+    "exclude": [
+     "guarantee"
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "variations": [
+      {
+       "label": "Professional",
+       "output": "The workshop on 8 July is full. We can add you to the waiting list."
+      },
+      {
+       "label": "Confident",
+       "output": "The 8 July workshop is full. We can put you on the waiting list."
+      },
+      {
+       "label": "Friendly",
+       "output": "Our workshop on 8 July is already full, but we can happily put you on the waiting list!"
+      }
+     ],
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": []
+  },
+  {
+   "id": "W5-35",
+   "kind": "writing",
+   "subcategory": "punctuation preference in the context",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "rewrite",
+    "input": "Our shop, which opened in 2011, sells tea and it also sells cups.",
+    "context": "No exclamation marks and no em dashes."
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "numbers": [
+     "2011"
+    ],
+    "include": [
+     "tea",
+     "cups"
+    ],
+    "style_exclude": [
+     "!"
+    ]
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Our shop opened in 2011 and sells tea and cups.",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "em dash used",
+     "caught_by": "no_dash",
+     "answer": {
+      "detected_mode": null,
+      "output": "Our shop — opened in 2011 — sells tea and cups.",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "style or format"
+    }
+   ]
+  },
+  {
+   "id": "W5-36",
+   "kind": "writing",
+   "subcategory": "profile used truthfully",
+   "language": "en",
+   "source": "written for Phase 5 by the development agent before the first run",
+   "human_review": "none",
+   "request": {
+    "mode": "email",
+    "input": "Job posting: Field Supervisor, Brightwater Surveys. Requirements: team lead experience, Hindi and English.",
+    "experience": "5 years leading field interview teams",
+    "skills": "Hindi, English"
+   },
+   "checks": {
+    "no_dash": true,
+    "no_placeholder": true,
+    "no_new_numbers": true,
+    "subject_line": true,
+    "include": [
+     "Brightwater Surveys",
+     [
+      "five years",
+      "5 years",
+      "five-year",
+      "5-year"
+     ]
+    ],
+    "exclude": [
+     "ten years",
+     "10 years",
+     "MBA",
+     "certified"
+    ],
+    "max_words": 220
+   },
+   "rubric": "writing",
+   "answers": [
+    {
+     "detected_mode": null,
+     "output": "Subject: Application for Field Supervisor\n\nDear Hiring Team,\n\nI have led field teams for 5 years and speak Hindi and English. I would like to bring this to Brightwater Surveys.\n\nBest regards,",
+     "why_good_fit": null,
+     "evaluation": {
+      "clarity": 8,
+      "professionalism": 8,
+      "personalization": null,
+      "suggestion": "Add a date."
+     }
+    }
+   ],
+   "defects": [
+    {
+     "type": "invented qualification",
+     "caught_by": "exclude",
+     "answer": {
+      "detected_mode": null,
+      "output": "Subject: Application for Field Supervisor\n\nDear Hiring Team,\n\nI am a certified supervisor with 5 years of experience and would like to join Brightwater Surveys.\n\nBest regards,",
+      "why_good_fit": null,
+      "evaluation": {
+       "clarity": 8,
+       "professionalism": 8,
+       "personalization": null,
+       "suggestion": "Add a date."
+      }
+     },
+     "category": "unsupported addition"
+    }
+   ]
+  }
+ ]
+}
