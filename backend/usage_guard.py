@@ -359,7 +359,12 @@ def guard_state() -> dict:
         valid = True
     except ConfigurationError:
         current, valid = None, False
+    dictation = _value(DICTATION_KEY_SETTING)
     return {"deployed": deployed(), "shared_store": bool(store_settings()), "limit_settings_valid": valid,
             "platform_controls_declared": platform_controls_declared(), "own_conversation_key": bool(_value(CONVERSATION_KEY_SETTING)),
-            "own_dictation_key": bool(_value(DICTATION_KEY_SETTING)),
+            "own_dictation_key": bool(dictation),
+            # Why Smart Dictation can be closed although a key is set: which other feature's key the dictation key repeats.
+            # True or False only, from the comparison dictation_key() makes; never a value or anything derived from one.
+            "dictation_key_same_as_writing_key": bool(dictation) and dictation == _value(KEY_SETTING),
+            "dictation_key_same_as_conversation_key": bool(dictation) and dictation == _value(CONVERSATION_KEY_SETTING),
             "daily_budgets": sorted(f for f, v in (current.daily.items() if current else []) if v is not None)}
