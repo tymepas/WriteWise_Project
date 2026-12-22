@@ -1,0 +1,673 @@
+/* Conversation Studio and the studio switch. Colour tokens come from theme.css, motion tokens
+   from App.css (both on :root). The header layout itself is in App.css (.site-header). */
+
+/* ===== STUDIO SWITCH (header) ===== */
+.studio-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.studio-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: 500 0.86rem 'IBM Plex Sans', sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-micro) ease, background-color var(--dur-ui) ease;
+}
+
+.studio-switch-btn:hover {
+  color: var(--text);
+}
+
+.studio-switch-btn[aria-pressed="true"] {
+  color: var(--on-primary);
+  background: var(--primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* ===== LAYOUT ===== */
+.cs-root {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.cs-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.cs-hero > div {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .cs-hero {
+    flex-direction: column;
+  }
+}
+
+.cs-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cs-compose > .workflow-guide {
+  margin-top: 10px;
+}
+
+.cs-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+.cs-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.cs-main,
+.cs-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .cs-inputs {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .cs-workspace {
+    grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+    gap: 16px 24px;
+  }
+}
+
+/* No width cap of its own: like Writing Studio, the workspace fills the shared .shell
+   (App.css: up to 1840px with responsive gutters), so both studios share one width and margin.
+   Long text keeps a reading width inside its card (.cs-reply-text). */
+
+/* ===== FIELDS ===== */
+.cs-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.cs-textarea {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: var(--text-2);
+  font: 400 1rem/1.7 'IBM Plex Sans', sans-serif;
+  padding: 4px 2px;
+  resize: vertical;
+}
+
+.cs-textarea:focus-visible {
+  outline: none; /* the surrounding card shows the focus ring */
+}
+
+.cs-textarea::placeholder {
+  color: var(--placeholder);
+}
+
+.cs-textarea:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+/* Stacked (phones, tablets): moderate height so Generate stays close. Side by side: about
+   25% taller, following the viewport height, so laptops still show the Generate button. */
+.cs-textarea-tall {
+  flex: 1;
+  min-height: clamp(150px, 30vh, 300px);
+}
+
+@media (min-width: 900px) {
+  .cs-textarea-tall {
+    min-height: clamp(190px, 38vh, 420px);
+  }
+}
+
+.cs-hint {
+  margin: 8px 0 0;
+  color: var(--text-subtle);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.cs-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ===== BUTTONS ===== */
+.cs-ghost-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text-2);
+  font: 500 0.86rem 'IBM Plex Sans', sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--dur-micro) ease, color var(--dur-micro) ease, background-color var(--dur-micro) ease;
+}
+
+.cs-ghost-btn:hover:not(:disabled) {
+  border-color: rgba(var(--violet), 0.6);
+  background: rgba(var(--violet), 0.12);
+  color: var(--text);
+}
+
+.cs-ghost-btn:disabled,
+.cs-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.cs-ghost-small {
+  padding: 5px 10px;
+  font-size: 0.78rem;
+  border-radius: 8px;
+}
+
+.cs-apply-btn {
+  flex: none;
+  align-self: stretch;
+  height: auto !important;
+  min-height: 44px;
+  padding: 0 18px !important;
+  border: none !important;
+  border-radius: 10px !important;
+  background: var(--primary) !important;
+  color: var(--on-primary) !important;
+  font: 600 0.9rem 'IBM Plex Sans', sans-serif !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  cursor: pointer;
+}
+
+.cs-apply-btn:disabled {
+  opacity: 0.85 !important;
+  cursor: progress;
+}
+
+.cs-apply-btn:focus-visible {
+  outline: 2px solid var(--focus) !important;
+  outline-offset: 3px !important;
+}
+
+/* ===== CARDS ===== */
+.cs-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px 18px;
+  min-width: 0;
+}
+
+.cs-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.cs-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-muted);
+  font: 500 0.74rem 'JetBrains Mono', monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.cs-group + .cs-group,
+.cs-changes {
+  margin-top: 14px;
+}
+
+.cs-group-label {
+  margin: 0 0 6px;
+  color: var(--text-subtle);
+  font: 500 0.68rem 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cs-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cs-list li {
+  position: relative;
+  padding-left: 14px;
+  color: var(--text-2);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.cs-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(var(--violet), 0.8);
+}
+
+.cs-group-hint {
+  margin: 0 0 6px;
+}
+
+.cs-empty {
+  margin: 0;
+  color: var(--text-subtle);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.cs-summary {
+  margin: 0 0 14px;
+  color: var(--text);
+  font-size: 0.98rem;
+  line-height: 1.55;
+}
+
+.cs-ledger-intro {
+  margin: -4px 0 14px;
+}
+
+/* ===== REPLY ===== */
+.cs-reply-card {
+  border-color: var(--border-strong);
+  box-shadow: 0 0 0 1px rgba(var(--violet), 0.1), 0 18px 44px -30px rgba(var(--indigo), 0.8);
+}
+
+.cs-reply-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cs-badge {
+  padding: 3px 9px;
+  border: 1px solid var(--warn-border);
+  border-radius: 999px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font: 500 0.66rem 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cs-reply {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-sunken);
+  transition: opacity var(--dur-ui) ease;
+}
+
+.cs-reply:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.cs-reply-card.is-updating .cs-reply {
+  opacity: 0.55;
+}
+
+.cs-reply-text {
+  margin: 0;
+  max-width: 40em;
+  color: var(--text);
+  font: 400 1rem/1.75 'IBM Plex Sans', sans-serif;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cs-commentary {
+  margin: 12px 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.cs-commentary-label {
+  margin-right: 6px;
+  color: var(--text-subtle);
+  font: 500 0.68rem 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ===== STATUS, NOTICES, WARNINGS ===== */
+.cs-status {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.cs-status-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cs-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.cs-compose > .cs-notice {
+  margin: 0;
+}
+
+.cs-notice svg {
+  flex: none;
+  margin-top: 3px;
+}
+
+.cs-notice-error {
+  border: 1px solid var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.cs-notice-question {
+  display: block;
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  color: var(--text-2);
+}
+
+.cs-warnings.has-warnings {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+}
+
+.cs-warnings.has-warnings .cs-card-title {
+  color: var(--warn);
+}
+
+.cs-warning-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cs-warning {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--text-2);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.cs-warning-tag,
+.cs-change-tag {
+  color: var(--text-subtle);
+  font: 500 0.66rem 'JetBrains Mono', monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cs-warning-check .cs-warning-tag {
+  color: var(--warn);
+}
+
+/* Advisory notes from the model: visible, but quieter than the automatic checks. */
+.cs-notes {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.cs-notes .cs-list li {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.cs-notes .cs-list li::before {
+  background: var(--text-subtle);
+}
+
+/* ===== REFINEMENT ===== */
+.cs-refine-row {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.cs-textarea-instruction {
+  flex: 1;
+  min-height: 52px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface-sunken);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.cs-textarea-instruction:focus-visible {
+  border-color: rgba(var(--violet), 0.7);
+  box-shadow: 0 0 0 2px rgba(var(--violet), 0.3);
+}
+
+.cs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.cs-chip {
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-2);
+  font: 400 0.84rem 'IBM Plex Sans', sans-serif;
+  cursor: pointer;
+  transition: border-color var(--dur-micro) ease, background-color var(--dur-micro) ease;
+}
+
+.cs-chip:hover:not(:disabled) {
+  border-color: rgba(var(--violet), 0.6);
+  background: rgba(var(--violet), 0.12);
+}
+
+.cs-history {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.cs-history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.cs-history-head .cs-group-label {
+  margin: 0;
+}
+
+.cs-history-list {
+  margin: 0;
+  padding-left: 1.4em;
+  color: var(--text-2);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  list-style: decimal;
+}
+
+.cs-history-list li {
+  overflow-wrap: anywhere;
+}
+
+/* ===== LEDGER CHANGES, ORIGINAL, PRIVACY ===== */
+.cs-changes {
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.cs-change {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cs-change s {
+  color: var(--text-subtle);
+}
+
+.cs-change-added .cs-change-tag {
+  color: var(--success);
+}
+
+.cs-change-updated .cs-change-tag {
+  color: var(--info);
+}
+
+.cs-change-removed .cs-change-tag {
+  color: var(--danger);
+}
+
+.cs-original summary {
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.cs-original summary:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.cs-original[open] summary {
+  margin-bottom: 12px;
+}
+
+.cs-original-text {
+  margin: 0 0 14px;
+  color: var(--text-2);
+  font-size: 0.9rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cs-privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  max-width: 70em;
+  color: var(--text-subtle);
+  font-size: 0.82rem;
+  line-height: 1.55;
+}
+
+.cs-privacy svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+@media (max-width: 600px) {
+  .cs-card {
+    padding: 14px;
+  }
+
+  .cs-reply {
+    padding: 13px 14px;
+  }
+
+  .cs-actions .cs-ghost-btn {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+
+  .cs-refine-row {
+    flex-direction: column;
+  }
+
+  .cs-apply-btn {
+    justify-content: center !important;
+  }
+
+  .cs-hero .cs-ghost-btn {
+    padding: 7px 12px;
+  }
+}
+
+/* On small screens the reply matters more than the introduction once a draft exists. */
+@media (max-width: 760px) {
+  .cs-root.has-session .subheading {
+    display: none;
+  }
+
+  .cs-root.has-session .heading-1 {
+    font-size: 1.45rem;
+    margin: 0;
+  }
+}

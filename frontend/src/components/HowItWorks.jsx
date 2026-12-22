@@ -1,28 +1,52 @@
-const STEPS = [
-  { id: "paste",   number: "01", title: "Paste",   text: "Add your draft, email or job post." },
-  { id: "choose",  number: "02", title: "Choose",  text: "Pick a mode, or let Auto decide." },
-  { id: "improve", number: "03", title: "Improve", text: "Generate, then copy or regenerate." },
-];
+import { Copy, FileText, Inbox, PenLine, ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react";
+import "./HowItWorks.css";
+
+// The instructional content for both studios lives here, so it is written once.
+export const WRITING_GUIDE = {
+  id: "writing-guide",
+  title: "How Writing Studio works",
+  steps: [
+    { icon: FileText,          title: "Add your text",         text: "Paste a draft, email or job post." },
+    { icon: SlidersHorizontal, title: "Choose a writing mode", text: "Pick a mode, or let Auto decide." },
+    { icon: Sparkles,          title: "Improve your writing",  text: "Processed by OpenAI. Avoid confidential text." },
+    { icon: Copy,              title: "Review and copy",       text: "Check it, then copy or regenerate." },
+  ],
+};
+
+export const CONVERSATION_GUIDE = {
+  id: "conversation-guide",
+  title: "How Conversation Studio works",
+  layout: "row",
+  steps: [
+    { icon: Inbox,       title: "Understand the message",        text: "See what the sender is asking for." },
+    { icon: PenLine,     title: "Draft a contextual reply",      text: "Say what you want in your own words." },
+    { icon: ShieldCheck, title: "Preserve facts and constraints", text: "Your facts and limits are kept in a ledger." },
+    { icon: Copy,        title: "Refine and copy",               text: "Adjust it by talking, then send it yourself." },
+  ],
+};
 
 /**
- * Static three-step guide shown compactly in the header on large screens (hidden by
- * CSS on smaller ones). It fades out once a result is on screen.
+ * Compact workflow guide for an empty workspace. It is rendered only while nothing has been
+ * generated, so it never leaves an empty area behind. Steps appear once in sequence (no loops);
+ * the global reduced-motion rule in App.css turns that off.
+ * layout "grid": two columns that become one on narrow containers (side panels).
+ * layout "row": four columns on wide screens, two on tablets, one on phones.
  */
-export default function HowItWorks({ hidden = false }) {
+export default function HowItWorks({ id, title, steps, layout = "grid" }) {
   return (
-    <section
-      className={`how-it-works${hidden ? " is-hidden" : ""}`}
-      aria-labelledby="how-it-works-title"
-      aria-hidden={hidden || undefined}
-      data-testid="how-it-works"
-    >
-      <h2 id="how-it-works-title" className="how-title">How WriteWise works</h2>
-      <ol className="how-steps">
-        {STEPS.map((step) => (
-          <li key={step.id} className="how-step">
-            <span className="how-number" aria-hidden="true">{step.number}</span>
-            <span className="how-step-title">{step.title}</span>
-            <span className="how-step-text">{step.text}</span>
+    <section className={`workflow-guide workflow-guide-${layout}`} aria-labelledby={`${id}-title`} data-testid={id}>
+      <h2 id={`${id}-title`} className="workflow-title">{title}</h2>
+      <ol className="workflow-steps">
+        {steps.map(({ icon: Icon, title: stepTitle, text }, index) => (
+          <li key={stepTitle} className="workflow-step" style={{ "--step": index }}>
+            <span className="workflow-icon" aria-hidden="true">
+              <Icon size={15} strokeWidth={1.75} />
+            </span>
+            <span className="workflow-step-body">
+              <span className="workflow-step-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              <span className="workflow-step-title">{stepTitle}</span>
+              <span className="workflow-step-text">{text}</span>
+            </span>
           </li>
         ))}
       </ol>
