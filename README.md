@@ -1,21 +1,20 @@
-# WriteWise
+# WriteWise AI
 
-**WriteWise** is an AI-powered writing platform built for job seekers and professionals. It combines general writing tools (like QuillBot) with job-focused intelligence, powered by the OpenAI API.
+**WriteWise AI** is a context-aware writing and communication companion for everyday professional and personal communication. It brings together:
 
-WriteWise is a standalone, self-hosted app: a React frontend talks to a Python FastAPI backend, and the backend calls OpenAI. There is no login and no database.
+- **Writing Studio** (opens first): writing improvement, refinement and generation.
+- **Conversation Studio**: understanding of incoming messages, contextual replies, a Context Ledger and commitment safeguards. See [Conversation Studio](#conversation-studio).
+- **Smart Dictation**: speech transcription, an editable original transcript, reviewed corrections and insertion you control. It is off by default in an unconfigured environment and enabled in the current production release. See [Smart Dictation](#smart-dictation).
+
+The app uses React 18 (Create React App with CRACO), Python FastAPI and OpenAI. It is deployed on Vercel and runs without sign-in or an application database.
+
+Communication integrity is a design objective, not a guarantee of perfect AI output. Always read a result before you use it.
+
+Running locally:
 
 ```
 Browser → React frontend (localhost:3000) → FastAPI backend (localhost:8001) → OpenAI API
 ```
-
-Fix grammar, rewrite content, generate emails, paraphrase text, summarize documents, and more — all in one place.
-
-The app has two workspaces, chosen in the header:
-
-- **Writing Studio** (opens first): the writing modes below.
-- **Conversation Studio**: paste a message you received, say what you want, and get a reply you can refine by talking, with your facts and limits kept in a ledger. See [Conversation Studio](#conversation-studio).
-
-**Smart Dictation** (speak instead of typing) is included and switched off by default in the code. See [Smart Dictation](#smart-dictation).
 
 **Live:** https://write-wise-project.vercel.app runs all three (Writing Studio, Conversation Studio and Smart Dictation) since December 2026, without sign-in and without a database. For the state of the project see the [development handover](docs/DEVELOPMENT_HANDOVER.md), the [roadmap](docs/ROADMAP.md) and [SECURITY.md](SECURITY.md).
 
@@ -89,7 +88,7 @@ Conversation Studio needs `OPENAI_CONVERSATION_MODEL` on the server. Without it 
 
 Speak instead of typing in Writing Studio's main editor and additional context, and in Conversation Studio's intention and refinement fields. Click the microphone, record (up to 90 seconds), stop, and choose **Transcribe**. You always review and can edit the transcript before it goes into the field. It is inserted at your cursor, never truncated and never submitted for you. Optional **Clean up transcript** proposes a tidier version; a correction that could change the meaning is a suggestion you accept or reject one by one, and a correction with a high impact asks for a second confirmation.
 
-**Smart Dictation is off by default and stays closed publicly until it has been verified with real microphones.** When it is off, no microphone control is shown and no dictation request is made. The server counts the length of every recording from the audio itself and refuses more than 90 seconds, and anything it cannot count (it accepts WebM or Ogg with Opus, MP4 with AAC, and uncompressed WAV). On a deployed server it needs a key of its own, the platform declaration and `DICTATION_ALLOW_REMOTE=1`; [SECURITY.md](SECURITY.md) section 8 lists what is still required. It has been tested with fake providers and a fake microphone only. To try it locally without any AI service, see [Local test mode](#local-test-mode-no-key-no-cost).
+**Smart Dictation is off by default in an unconfigured environment and enabled in the current production release** (since 23 December 2026). When it is off, no microphone control is shown and no dictation request is made. The server counts the length of every recording from the audio itself and refuses more than 90 seconds, and anything it cannot count (it accepts WebM or Ogg with Opus, MP4 with AAC, and uncompressed WAV). On a deployed server it needs a key of its own, the platform declaration and `DICTATION_ALLOW_REMOTE=1`. The automated tests use fake providers and a fake microphone; for the release it was also tested with a real microphone, in Microsoft Edge only. Chrome, Firefox and Safari have not been verified with a real microphone, and transcription inaccuracies were observed, so review every transcript. [SECURITY.md](SECURITY.md) section 8 records what was verified and what was not. To try it locally without any AI service, see [Local test mode](#local-test-mode-no-key-no-cost).
 
 ---
 
@@ -322,14 +321,21 @@ The Python runtime version is pinned by `api/.python-version` (3.12), and the Py
 
 Both are **off** in a deployment until you add their settings, and they should stay off until the protections below exist:
 
-- **Conversation Studio** needs `OPENAI_CONVERSATION_MODEL`, and on a deployed server also a key of its own (`OPENAI_CONVERSATION_API_KEY`, never the Writing Studio key) and the declaration `GUARD_PLATFORM_CONTROLS=firewall,spend-limit` ([SECURITY.md](SECURITY.md)); without all three it answers 503 and the interface does not show it. Once they are set, `POST /api/conversation/turn` is public and every request spends OpenAI credit. Before setting it in Production: widen the Firewall rate-limit rule below from `/api/generate` to every path under `/api/`, set a provider budget with alerts, and check the function's maximum duration (a turn can take up to about two minutes in the worst case: 60 seconds, one retry). `GET /api/conversation/status` tells the interface whether to show the workspace.
+- **Conversation Studio** needs `OPENAI_CONVERSATION_MODEL`, and on a deployed server also a key of its own (`OPENAI_CONVERSATION_API_KEY`, never the Writing Studio key) and the declaration `GUARD_PLATFORM_CONTROLS=firewall,spend-limit` ([SECURITY.md](SECURITY.md)); without all three it answers 503 and the interface does not show it. Once they are set, `POST /api/conversation/turn` is public and every request spends OpenAI credit. Before setting it in Production: widen the Firewall rate-limit rule below from `/api/generate` to every path under `/api/`, set a hard spend limit that is enforced at the provider (a budget or an alert alone does not stop requests), and check the function's maximum duration (a turn can take up to about two minutes in the worst case: 60 seconds, one retry). `GET /api/conversation/status` tells the interface whether to show the workspace.
 - **Smart Dictation** needs `DICTATION_ENABLED=1`, `OPENAI_TRANSCRIPTION_MODEL`, a key of its own (`OPENAI_DICTATION_API_KEY`, different from both other keys), the same declaration `GUARD_PLATFORM_CONTROLS=firewall,spend-limit`, and `DICTATION_ALLOW_REMOTE=1` as the public switch; cleanup additionally needs `DICTATION_CLEANUP_ENABLED=1` and `OPENAI_DICTATION_CLEANUP_MODEL`. Without all of them it answers 503 and no microphone is shown. Every recording's length is counted on the server before it is sent (at most 90 seconds). `DICTATION_MAX_TRANSCRIPTIONS` and `DICTATION_MAX_CLEANUPS` are counted in the memory of one server process: on serverless functions they are **not** a spending or rate limit. See [SECURITY.md](SECURITY.md), section 8, and [docs/SMART_DICTATION.md](docs/SMART_DICTATION.md).
 - **Never** set `CONVERSATION_STUDIO_MOCK` or `DICTATION_MOCK` in a deployment.
 - Add model settings to the **Preview** environment first, and to Production only after a preview has been checked.
 
 ### Abuse and cost protection
 
-**See [SECURITY.md](SECURITY.md).** WriteWise runs database-free: rate limiting is the Vercel Firewall rule below, and the cap on spending is the provider's hard spend limit, with a separate key and limit for Conversation Studio. That document has the exact dashboard steps, the settings, the limits of this approach (regional rate limiting, delayed spend-limit enforcement), the status of Smart Dictation, and the checklists for a protected preview and for production. A shared counter store is implemented as an optional upgrade and is not used.
+**See [SECURITY.md](SECURITY.md).** WriteWise runs database-free: rate limiting is the Vercel Firewall rule below, and the financial safeguard is a hard spend limit at the provider. That document has the exact dashboard steps, the settings, the limits of this approach (regional rate limiting, delayed spend-limit enforcement), the status of Smart Dictation, and the checklists for a protected preview and for production. A shared counter store is implemented as an optional upgrade and is not used.
+
+**Spending in the current production configuration** (23 December 2026):
+
+- Writing Studio, Conversation Studio and Smart Dictation each use a dedicated OpenAI API key. All three keys belong to one OpenAI project.
+- That project has one hard spend limit of USD 20 per month, shared by the three keys. No key has a limit of its own, so separate keys are not financial isolation: any feature can use the whole allowance, and reaching the limit can stop all three.
+- The limit is not a guaranteed maximum bill. The provider does not enforce it instantly, so recorded spending can exceed the configured amount. There is no separate daily cap.
+- The firewall rule and the application's request limits are additional safeguards, not spending caps. The application does not read or verify the provider's billing settings.
 
 `/api/generate` is public and every request spends OpenAI credit. The same is true of `/api/conversation/turn` once `OPENAI_CONVERSATION_MODEL` is set; the rule below must then cover `/api/` as a whole. The app itself bounds the cost of a single request (the input limits above and the 6,000 output-token cap), but it does **not** rate limit: Vercel runs the API on many short-lived instances, so a counter in application memory would not be a real global limit. Use these two platform controls instead:
 
@@ -340,7 +346,7 @@ Both are **off** in a deployment until you add their settings, and they should s
    - **Save Rule**, then **Review Changes** → **Publish**
 
    You can start with the **Log** action to see real traffic first. Vercel counts rate limits per region, so a client spread across regions can exceed the limit somewhat. The frontend shows "Too many requests. Please wait a minute and try again." when this rule responds with 429.
-2. **OpenAI spending limit.** Use a dedicated OpenAI project for WriteWise and set a monthly budget and usage alerts on it in the OpenAI dashboard, so a traffic spike cannot run up an unlimited bill.
+2. **OpenAI hard spend limit.** Use a dedicated OpenAI project for WriteWise, set a monthly spend limit on it in the OpenAI dashboard and turn on **Enforce a hard limit** ([SECURITY.md](SECURITY.md), section 7). Without that switch the limit only monitors spending, and a spend alert only sends a notification: neither stops requests. Add an alert below the limit as an early warning.
 
 ---
 
@@ -497,20 +503,20 @@ With dictation off, `transcribe` and `cleanup` answer 503. A live request that i
 
 | Variable | Description |
 |----------|-------------|
-| `OPENAI_API_KEY` | Your OpenAI API key. Required. One key serves every feature. Used only by the backend and never sent to the browser |
+| `OPENAI_API_KEY` | Your OpenAI API key. Required. In local development this one key can serve every feature. On a deployed server it is Writing Studio's key, and the other two features need keys of their own (see below). Used only by the backend and never sent to the browser |
 | `OPENAI_MODEL` | Writing Studio model. Optional, defaults to `gpt-5.6-terra` |
 | `OPENAI_CONVERSATION_MODEL` | Conversation Studio model. No default and no fallback to `OPENAI_MODEL`: while it is unset the endpoint answers 503 and Writing Studio is unaffected |
 | `OPENAI_CONVERSATION_REASONING_EFFORT` | Optional: `none`, `low` (default), `medium`, `high`, `xhigh` or `max`, if the model supports it |
-| `DICTATION_ENABLED` | `1` switches Smart Dictation on. Off by default; keep it off in production |
+| `DICTATION_ENABLED` | `1` switches Smart Dictation on. Off by default; on in the current production release |
 | `DICTATION_CLEANUP_ENABLED` | `1` adds the optional transcript cleanup. Off by default |
 | `OPENAI_TRANSCRIPTION_MODEL` | Required for live dictation; no default |
 | `OPENAI_DICTATION_CLEANUP_MODEL` | Required for live cleanup; no default and never inherited from another model setting |
-| `DICTATION_ALLOW_REMOTE` | `1` lets live dictation answer requests that are not local. Do not set it in production until the requirements of SECURITY.md section 8 are complete |
+| `DICTATION_ALLOW_REMOTE` | `1` lets live dictation answer requests that are not local. Off by default; on in the current production release. In a new deployment set it last, after the protections in SECURITY.md sections 2, 6 and 7 are in place |
 | `DICTATION_MAX_TRANSCRIPTIONS`, `DICTATION_MAX_CLEANUPS` | Optional caps on live provider requests, counted in the memory of one server process and reset when it restarts. Not a spending limit on serverless hosting |
 | `CONVERSATION_STUDIO_MOCK`, `DICTATION_MOCK` | `1` returns labelled demo data and calls no AI service. Local use only; never set in a deployment |
 | `CORS_ORIGINS` | Allowed frontend origins (comma-separated), e.g. `http://localhost:3000` |
 
-`OPENAI_CONVERSATION_API_KEY` is Conversation Studio's own key; on a deployed server it is required and must differ from `OPENAI_API_KEY`. `OPENAI_DICTATION_API_KEY` is Smart Dictation's own key for transcription and cleanup; on a deployed server it is required and must differ from both others. `GUARD_PLATFORM_CONTROLS` is the owner's declaration that the firewall rule and the provider's hard spend limit are in place; its only accepted value is `firewall,spend-limit`. Both, and the settings of the optional counter store (`UPSTASH_REDIS_REST_*`, other `GUARD_*`, `WRITEWISE_DEPLOYED`), are described in [SECURITY.md](SECURITY.md). `CORS_ORIGINS` takes exact origins only; `*` is not accepted, and when it is unset a deployed server allows no other website while a local one allows local pages.
+`OPENAI_CONVERSATION_API_KEY` is Conversation Studio's own key; on a deployed server it is required and must differ from `OPENAI_API_KEY`. `OPENAI_DICTATION_API_KEY` is Smart Dictation's own key for transcription and cleanup; on a deployed server it is required and must differ from both others. `GUARD_PLATFORM_CONTROLS` is the owner's declaration that the firewall rule and the provider's hard spend limit are in place; its only accepted value is `firewall,spend-limit`. Distinct keys separate the features' usage, not their spending: in production all three share one project limit. These settings, and those of the optional counter store (`UPSTASH_REDIS_REST_*`, other `GUARD_*`, `WRITEWISE_DEPLOYED`), are described in [SECURITY.md](SECURITY.md). `CORS_ORIGINS` takes exact origins only; `*` is not accepted, and when it is unset a deployed server allows no other website while a local one allows local pages.
 
 `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT` and `DICTATION_CLEANUP_MODEL` are not used. If they are set, the server ignores them and logs their names, never their values.
 

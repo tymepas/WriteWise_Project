@@ -4,21 +4,22 @@ What protects the application, how to configure it, what it does not protect aga
 preview or a production release.
 
 **Architecture: database-free.** WriteWise has no login, stores no communication of its users, and runs without an
-application database. Rate limiting is the platform firewall's; the cap on spending is the provider's hard spend
-limit; everything else is checked inside each request. A shared counter store (Redis) is implemented and tested but
-unused: it is an optional upgrade (section 11), dormant unless its two variables are set.
+application database. Rate limiting is the platform firewall's; the financial safeguard is one hard monthly spend limit
+at the provider, shared by all three features; everything else is checked inside each request. A shared counter store
+(Redis) is implemented and tested but unused: it is an optional upgrade (section 11), dormant unless its two variables are set.
 
 **Status: in production.** Writing Studio has run in this configuration since 22 December 2026, Conversation Studio and
 Smart Dictation since 23 December 2026 (https://write-wise-project.vercel.app, tag `release-2026-12-23`): three
-separate API keys, the firewall rule on `POST /api/`, the provider's hard monthly spend limit, no store. What was
-verified before the release and what was not is recorded in sections 8, 9 and 10.
+separate API keys in one OpenAI project, one hard spend limit of USD 20 per month on that project, the firewall rule on
+`POST /api/`, no store. No key has a spend limit of its own. What was verified before the release and what was not is
+recorded in sections 8, 9 and 10.
 
 ## 1. Controls
 
 | Area | Control | Where |
 |---|---|---|
 | Rate limiting | Per address, by the platform firewall rule on every AI request | Vercel Firewall (section 6) |
-| Spending | A hard monthly spend limit per API key and per project at the provider. Writing Studio, Conversation Studio and Smart Dictation each use a key of their own, so none can spend another's limit | OpenAI (section 7), `usage_guard.py`, `openai_structured.py`, `transcription_provider.py` |
+| Spending | One hard monthly spend limit on the production project at the provider (USD 20), shared by all three features and enforced with a delay (section 3). Writing Studio, Conversation Studio and Smart Dictation each use a key of their own. That separates their usage, not their spending: any feature can use the whole limit | OpenAI (section 7); the distinct keys: `usage_guard.py`, `openai_structured.py`, `transcription_provider.py` |
 | Cost of one request | Fixed ceilings: characters in, tokens out, provider calls per request | `server.py`, `conversation_studio.py`, `transcript_cleanup.py` |
 | Fail-closed features | On a deployed server Conversation Studio and Smart Dictation open only with an explicit declaration and a key of their own (section 2). Demo flags switch a feature off there. The interface shows a feature only when the server confirms it | `usage_guard.py`, `dictation.py`, `server.py`, `App.js` |
 | Credentials | Keys are read on the server only. No endpoint returns a key, a model name or a setting | `server.py`, tests |
@@ -39,16 +40,17 @@ Server variables. Values are the owner's; none is in the repository. This is the
 | `OPENAI_API_KEY` | Writing Studio's key |
 | `OPENAI_MODEL` | Writing Studio's model (default `gpt-5.6-terra`) |
 | `CORS_ORIGINS` | Exact origins that may call the API from another site |
-| `GUARD_PLATFORM_CONTROLS` | The owner's declaration that the firewall rule and the provider's hard spend limits are in place. The only accepted value is `firewall,spend-limit`. Needed by Conversation Studio and by Smart Dictation |
-| `OPENAI_CONVERSATION_API_KEY` | Conversation Studio's own key, with its own hard spend limit |
+| `GUARD_PLATFORM_CONTROLS` | The owner's declaration that the firewall rule and the provider's hard spend limit are in place. The only accepted value is `firewall,spend-limit`. Needed by Conversation Studio and by Smart Dictation |
+| `OPENAI_CONVERSATION_API_KEY` | Conversation Studio's own key. It has no spend limit of its own today (section 7) |
 | `OPENAI_CONVERSATION_MODEL` | Conversation Studio's model; no default |
-| `OPENAI_DICTATION_API_KEY` | Smart Dictation's own key, for transcription and for transcript cleanup, with its own hard spend limit |
+| `OPENAI_DICTATION_API_KEY` | Smart Dictation's own key, for transcription and for transcript cleanup. It has no spend limit of its own today (section 7) |
 | `DICTATION_ENABLED` | `1` switches Smart Dictation on |
-| `DICTATION_ALLOW_REMOTE` | `1` lets dictation answer anyone but the machine it runs on. **The public switch: leave it unset until section 8 is complete** |
+| `DICTATION_ALLOW_REMOTE` | `1` lets dictation answer anyone but the machine it runs on. **The public switch.** Set in Production since 23 December 2026; in a new deployment it is set last |
 | `OPENAI_TRANSCRIPTION_MODEL` | The transcription model; no default (`gpt-transcribe`) |
 | `DICTATION_CLEANUP_ENABLED`, `OPENAI_DICTATION_CLEANUP_MODEL` | Optional transcript cleanup and its model; no default (`gpt-6-luna`) |
 
-The three keys must be three different keys.
+On a deployed server the three keys must be three different keys. Different keys show each feature's usage separately and
+let one feature be closed alone by disabling its key. They do not give a feature a budget of its own.
 
 The application cannot see a firewall rule or a spend limit. So on a deployed server (Vercel, or `WRITEWISE_DEPLOYED=1`)
 a feature answers 503 and is not shown unless all of its conditions hold.
@@ -84,15 +86,20 @@ Stated plainly, because they are the price of running without a store.
    most 10 minutes, and on the Hobby plan there is one rate-limit rule for all AI endpoints together. There is no
    daily limit, no limit for all clients together and no limit on requests running at once. Someone who changes
    addresses is not held by it. The platform sends no alert when the rule refuses requests.
-2. **The provider's spend limit is enforced with a delay.** The provider says: "Enforcement is not instantaneous, so
-   recorded spend can slightly exceed the configured amount." It gives no figure for the delay. Requests already
-   running finish. The limit is monthly; there is no daily limit. A spend alert only notifies.
-3. **A limit can be used up quickly, and then the feature is off.** One address staying inside 10 requests a minute
-   can spend a $25 limit in about 15 minutes with maximum-size requests, or in about 10 hours with typical ones. The
-   feature then answers "busy" until the owner raises the limit or the month ends. Separate keys keep this to the one
-   feature.
-4. **The application cannot verify the dashboards.** The declaration in section 2 is the owner's word. A rule that
-   is missing or wrong is found only by testing on a preview (section 9).
+2. **The provider's spend limit is enforced with a delay, so it is not a guaranteed maximum bill.** The provider says:
+   "Enforcement is not instantaneous." Recorded spending can exceed the configured amount; it gives no figure for the
+   delay. The limit is monthly; there is no daily limit. A spend alert only notifies, and so does a spend limit without
+   the switch **Enforce a hard limit**.
+3. **The shared limit can be used up quickly, and then all three features can stop.** The three keys share one project
+   limit of USD 20 per month, so heavy use of one feature can close the others too. *Illustrative estimate, not a
+   measurement:* at the prices of 22 December 2026 (section 4), one address staying inside 10 requests a minute with
+   Writing Studio requests alone would spend USD 20 in about 12 minutes with full-size requests, or in about 8 hours
+   with typical ones. Full-size is not the worst case: requests nearer the hard ceiling of section 4, or several
+   addresses, would be faster. The features then answer with a general "busy" message until the owner raises the limit
+   or the provider's next monthly cycle begins.
+4. **The application cannot verify the dashboards.** The declaration in section 2 is the owner's word: the application does
+   not read the firewall or the provider's billing settings. A rule that is missing or wrong is found only by testing on
+   a preview (section 9).
 5. **The count of a recording's audio has not met real microphones in every browser.** It is exact for the shapes it
    accepts and refuses everything else, so an unexpected shape fails as "cannot be checked", never as an unbounded
    cost. It was verified with real recordings from Edge only; Firefox's and Safari's are built by hand in the tests
@@ -109,9 +116,10 @@ Stated plainly, because they are the price of running without a store.
 
 ## 4. What it can cost: an exposure estimate, not a cap
 
-**The only thing that stops spending at an amount is the provider's hard spend limit**, and it can be slightly
-exceeded (limit 2). In a month the exposure is the sum of the keys' hard limits plus that overshoot. In a day it can
-be the same amount: nothing in this architecture spreads a month's limit over its days.
+**The only control that acts on an amount of money is the provider's hard spend limit**, and it can be exceeded (section
+3, limit 2). In a month the exposure is the production project's one limit of USD 20 plus that overshoot, for all three
+features together. In a day it can be the same amount: nothing in this architecture spreads a month's limit over its
+days.
 
 Prices read on 22 Dec 2026 from the provider's pricing page, Standard tier, per million tokens: `gpt-5.6-terra` $2.00
 input and $12.00 output; `gpt-6.1-terra` $1.00 and $5.00; `gpt-6-luna` $0.10 and $0.50; `gpt-transcribe` an estimated
@@ -128,9 +136,10 @@ $0.0045 per minute of audio. The Fast tier costs twice as much. **Check the pric
 request the application can send, every byte counted as a token, full output, every provider call billed (2 for
 Writing Studio, 4 in Prompt mode, 2 for Conversation Studio, 1 for cleanup).
 
-With example limits of $25 for the Writing Studio key and $10 for the Conversation Studio key, a month's exposure is
-about $35 plus the overshoot, whatever the traffic. How many requests that is: about 6,000 typical or 150 full-size
-Writing Studio requests, and about 5,000 typical or 90 full-size Conversation Studio turns.
+*Illustrative estimate* with the prices and request sizes above (22 December 2026) and the shared limit of USD 20: used by
+one feature alone, the limit corresponds to about 5,000 typical or 120 full-size Writing Studio requests, or to about
+10,000 typical or 180 full-size Conversation Studio turns. These are alternatives, not separate allowances, and requests
+near the hard ceiling would reach the limit sooner.
 
 ## 5. Platform facts
 
@@ -146,11 +155,11 @@ Read on 22 Dec 2026, without signing in to the platform and without changing any
 | Hobby: 3 custom firewall rules, 1 of them a rate-limit rule. Fixed window of 10 seconds to 10 minutes. Counted per region. Conditions can be joined with AND | Vercel documentation |
 | Bot Protection is available on all plans, off by default, with Log and Challenge. Attack Mode is available on all plans | Vercel documentation |
 | The platform overwrites `X-Forwarded-For` with the client's address | Vercel documentation |
-| Hard spend limits exist per organization, per project and per API key, monthly; at the limit requests get 429 | OpenAI documentation |
+| Monthly hard spend limits can be set per organization, per project and, optionally, per API key; several can apply to one request. At a limit requests get 429, with the code `project_spend_limit_exceeded` for a project and `api_key_spend_limit_exceeded` for a key. What production uses is in section 7 | OpenAI documentation, read again on 23 Dec 2026: [managing projects](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform), [spend limits](https://developers.openai.com/api/docs/guides/spend-limits) |
 
 **Not verifiable without the dashboards:** the Vercel plan, whether Fluid compute is on, the firewall rule as it is
-today, which variables exist in Preview and Production, the Deployment Protection setting, and how Bot Protection's
-challenge treats the application's own background requests.
+today, the spend limits set at the provider, which variables exist in Preview and Production, the Deployment Protection
+setting, and how Bot Protection's challenge treats the application's own background requests.
 
 ## 6. Vercel dashboard configuration (owner-operated)
 
@@ -188,35 +197,49 @@ Keys as type Secret. Then redeploy.
 | `OPENAI_CONVERSATION_API_KEY` | the production Conversation Studio key | the preview Conversation Studio key, at stage 2 |
 | `OPENAI_CONVERSATION_MODEL` | `gpt-6.1-terra` | `gpt-6.1-terra`, at stage 2 |
 | `GUARD_PLATFORM_CONTROLS` | `firewall,spend-limit`, only after B and section 7 are done | the same, at stage 2 |
-| `OPENAI_DICTATION_API_KEY`, `DICTATION_ENABLED`, `OPENAI_TRANSCRIPTION_MODEL`, `DICTATION_CLEANUP_ENABLED`, `OPENAI_DICTATION_CLEANUP_MODEL` | **not yet**: only when section 8 is complete | Preview only, for the microphone test of section 8 |
-| `DICTATION_ALLOW_REMOTE` | **not yet**: `1` is the last step of section 8 | `1`, for that test |
+| `OPENAI_DICTATION_API_KEY`, `DICTATION_ENABLED`, `OPENAI_TRANSCRIPTION_MODEL`, `DICTATION_CLEANUP_ENABLED`, `OPENAI_DICTATION_CLEANUP_MODEL` | set since 23 December 2026 (section 8) | only for a microphone test on a preview (section 9, stage 3) |
+| `DICTATION_ALLOW_REMOTE` | `1`, set since 23 December 2026. In a new deployment it is the last step | `1`, for that test |
+
+The Preview column is the procedure for a staged release. Today Preview holds no provider key (section 9).
 
 Must not exist in either environment: `UPSTASH_*`, `KV_REST_*`, any `GUARD_*` other than `GUARD_PLATFORM_CONTROLS`,
-`CONVERSATION_STUDIO_MOCK`, `DICTATION_MOCK`. In Production no `DICTATION_*` variable exists until section 8 is
-complete. The production `OPENAI_API_KEY` must not be ticked for Preview.
+`CONVERSATION_STUDIO_MOCK`, `DICTATION_MOCK`. In a new deployment no `DICTATION_*` variable is set in Production before
+the owner decides to release dictation. The production `OPENAI_API_KEY` must not be ticked for Preview.
 
 ## 7. OpenAI dashboard configuration (owner-operated)
 
-Labels as in OpenAI's documentation on 22 Dec 2026; where a label was not documented, the step is described.
+**In production today** (confirmed by the owner, 23 December 2026; the application cannot check it): one production project
+with three keys, one for each feature, and one enforced hard limit of USD 20 per month on the project. No key has a limit
+of its own.
 
-1. **Two projects:** one for production, one for preview. Create them in the dashboard.
+The steps below set up a deployment. Labels as in OpenAI's documentation on 22 Dec 2026; where a label was not documented,
+the step is described.
+
+1. **Two projects:** one for production and, if a preview is to hold keys, one for preview. Create them in the dashboard.
 2. **Project hard limit.** Project settings, **Limits**, in **Spend** select **Edit spend limit**, enter the **Monthly
-   spend limit**, turn on **Enforce a hard limit**, **Save**. Without that switch the limit only notifies. Example:
-   $40 for production, $5 for preview.
+   spend limit**, turn on **Enforce a hard limit**, **Save**. Without that switch the limit only monitors spending and
+   requests continue. Production uses USD 20; for a preview project a small amount such as USD 5 is an example.
 3. **Three API keys in each project**, named for their feature: Writing Studio, Conversation Studio, Smart Dictation.
    Their full value is shown when they are created. The dictation key can wait until section 8.
-4. **Key hard limits.** API keys page, edit the key, under **Monthly spend limit** select **Set hard limit**, enter
-   the amount, **Save**. Example: $25 for the Writing Studio key, $10 for Conversation Studio and $5 for Smart
-   Dictation in production; $3 each in preview. The project limit should not be below their sum, or it stops all
-   of them first.
+4. **Key hard limits: optional, not configured today.** A possible later improvement, so that one feature cannot use the
+   whole project limit. API keys page, edit the key, under **Monthly spend limit** select **Set hard limit**, enter the
+   amount, **Save**. The project limit still applies to all keys together: below the sum of the key limits, it can stop
+   every feature before a key reaches its own.
 5. **Permissions.** If the key form offers a restricted scope, choose the narrowest one that still allows creating
    responses. Its labels were not in the documentation I could read.
 6. **Spend alert.** **Alerts** in the project or organization settings, the spend alert under **Default alerts**: set
-   a percentage of the monthly limit, for example 50, add the recipients, save.
+   a percentage of the monthly limit, for example 50, add the recipients, save. An alert only notifies; it stops nothing.
 7. Put each key into Vercel as in section 6 E, and nowhere else.
 
-When a key's limit is reached the provider answers 429 with `api_key_spend_limit_exceeded`, and that feature shows
-"busy" until the limit is raised or the month ends. The other key keeps working.
+**When the project limit is reached**, the provider documents HTTP 429 with the code `project_spend_limit_exceeded` for
+requests billed to that project, whichever key they use. (For a key limit the code would be
+`api_key_spend_limit_exceeded`, and other keys could continue unless another limit applies.) It lasts until the limit is
+raised or the next monthly cycle begins.
+
+The application does not tell this apart from an ordinary provider rate limit. It answers any provider 429 with its
+general message, "WriteWise is busy right now. Please try again in a moment." or "Transcription is busy right now. Please
+try again in a moment." Only Writing Studio's log line includes the provider's error code; the other features log the
+error type and the status. If "busy" persists, look at the project's usage and limit in the OpenAI dashboard.
 
 ## 8. Smart Dictation: released, verified in one browser
 
@@ -319,8 +342,8 @@ Stage 3, Smart Dictation, in Preview only (the variables of section 6 E, a previ
 | A person has reviewed results of each feature | production smoke tests by the owner; no structured human review |
 | Usage and traffic watched in the first days | the owner's task |
 
-- [ ] Sections 6 and 7 are done for Production: the rule on `POST /api/`, both keys with hard limits, the project
-      limit enforced, a spend alert.
+- [ ] Sections 6 and 7 are done for Production: the rule on `POST /api/`, a separate key for each feature, the project's
+      hard limit enforced, a spend alert. Hard limits per key are optional.
 - [ ] `GUARD_PLATFORM_CONTROLS` was set only after those were verified on a preview.
 - [ ] `CORS_ORIGINS` is the production origin only. No `*_MOCK` variable exists.
 - [ ] No `DICTATION_*` variable exists in Production, unless section 8 is complete and the owner has decided to
