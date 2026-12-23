@@ -1,5 +1,16 @@
 # WriteWise: roadmap and improvement backlog
 
+## Current priorities — 24 December 2026
+
+- The owner verifies invalidation of the historical Emergent credential and reviews provider usage; history treatment is a separate decision.
+- Maintain the verified replacement source-only recovery backup with an independently retained, unexposed passphrase. The owner accepted the documented fixture exclusions; review a safe fixture recovery strategy before claiming full regression parity. The restored source build, nine integrated fake-provider workflows and representative backend tests passed, but two unit suites and mocked browser collection were blocked by excluded fixtures. Source-only recovery does not preserve Git history or infrastructure settings. A full-history backup remains separately deferred pending credential verification, acceptance of retained sensitive history and explicit approval.
+- Reconcile provider spending configuration, assess remaining frontend and Python dependency exposure, and improve Python dependency reproducibility. The latest recorded frontend audit snapshot contains outstanding findings; audit counts do not establish production exploitability.
+- Prepare a separately approved CRA/CRACO-to-Vite migration with feature, API, testing, privacy, security and recovery parity. This is a proposal, not an implemented migration.
+- Adapt the evaluation framework under E-1 before private validation or any separately authorized paid evaluation. Product reliability, conversation latency and ledger work, dictation browser/language validation and other product work can proceed under their own appropriate authorizations.
+- Complete ownership, licensing and third-party review before any separately authorized licensing implementation; existing declarations remain unchanged.
+
+The dated roadmap below retains the earlier release context.
+
 Open work after the release of 23 December 2026. Nothing here is scheduled. The order is a recommendation; each item needs its own decision.
 
 ## First: the evaluation framework

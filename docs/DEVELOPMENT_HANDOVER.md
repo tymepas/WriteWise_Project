@@ -1,5 +1,19 @@
 # WriteWise: development handover
 
+## Current checkpoint — 24 December 2026
+
+Production at https://write-wise-project.vercel.app corresponds to `main` merge commit `c36e3fc3ef93ac3ffa94bf134a37f894205487c2` (PR #8). PR #6 removed obsolete Emergent integrations and assets from current source; PR #7 patched the affected postcss-selector-parser copies; PR #8 hardened additional frontend dependencies. These changes do not resolve historical credential or ownership questions, or all remaining dependency advisories.
+
+WriteWise provides Writing Studio, Conversation Studio and Smart Dictation. The React 18 frontend uses CRA/CRACO and Tailwind; FastAPI runs through a Vercel Python function with direct server-side OpenAI integration. There is no application sign-in or database. Optional profile and theme preferences can persist in browser localStorage. Submitted text and audio are processed by the backend and provider; application behavior does not establish provider retention practices.
+
+Previously reported PR #8 release checks passed: 322 frontend unit tests, 117 mocked browser tests, nine fake-provider integrated browser tests and the production build. Production smoke checked the homepage, assets, headers, status endpoints and interface entry points without live AI requests. A protected Preview without provider credentials hid Conversation and Dictation; the owner approved the merge using the available checks and prior fake-provider evidence. Full live-provider operation was not reverified after PR #8. Earlier backend evidence is a separate historical run.
+
+The last recorded npm audit snapshot reported 54 affected package entries (one critical, 30 high, 14 moderate and nine low) and 79 distinct advisory URLs. These are not counts of independently exploitable production vulnerabilities. The critical websocket-driver path was assessed as development tooling; remaining frontend exposure and Python dependencies need review. Historical Emergent credential invalidation remains unverified. Ownership and licensing review is outstanding; implementation of the preferred future licensing direction is deferred.
+
+A source-only encrypted recovery artifact has been created and its 214 restored files matched the reviewed checksums. The restored build, nine integrated fake-provider workflows, nine selected studio/theme browser tests and representative backend tests passed. Some unit and mocked browser suites could not run completely because privacy-sensitive or unreviewed fixtures were excluded. The owner accepted these documented source-only coverage limitations; complete regression recovery remains unestablished. A separately encrypted replacement was decrypted and all 214 files matched the same reviewed checksums. The prior representative functional evidence applies to these matching files; backup confidentiality depends on owner passphrase handling and local access controls. Complete regression recovery remains unestablished. This snapshot does not contain Git history, provider credentials, repository or provider settings, or the excluded evaluation assets. See the [roadmap](ROADMAP.md) for recovery and modernization work.
+
+The following sections record the earlier release and should be read as historical where their checkpoint or platform status differs from this update.
+
 State of 23 December 2026, after the release of Conversation Studio and Smart Dictation. What to do next is in the [roadmap](ROADMAP.md); what protects the application is in [SECURITY.md](../SECURITY.md).
 
 ## 1. What is live
