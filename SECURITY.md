@@ -1,5 +1,13 @@
 # WriteWise security and privacy
 
+## Current configuration observation — 24 December 2026
+
+The Vercel dashboard showed the enabled `WriteWise API Protection` custom rule matching `POST` requests whose path starts with `/api/`: a fixed 60-second window, 10 requests keyed by IP address, and HTTP 429 as the action. This was configuration inspection, not an enforcement test. The dashboard showed Bot Protection **inactive**; earlier references to Log mode describe historical configuration or procedures, not its current status. Preview authentication was enabled and the three provider key variables were targeted to Production in the metadata inspected; sensitive-variable classification was not independently verified. The previously recorded shared provider spending limit was not independently rechecked in this review. A rate limit is not a spending cap or application authentication; platform and provider behavior can change.
+
+The historical Emergent credential's invalidation is unverified and requires owner action. The last recorded npm audit reported 54 affected package entries and 79 distinct advisory URLs; these are not independent production exploit counts. Frontend exposure and Python dependencies require further review. A source-only recovery snapshot has been restored and checked at the file level, but its confidentiality and complete functional recovery require further work; it does not preserve Git history or account settings.
+
+The release descriptions, provider spending figures and checklists below retain the earlier documented context. Verify current platform and provider settings before relying on them.
+
 What protects the application, how to configure it, what it does not protect against, and what to check before a
 preview or a production release.
 
