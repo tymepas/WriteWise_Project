@@ -7,8 +7,8 @@ WriteWise is an AI-powered writing platform for professionals and job seekers. I
 - **Frontend**: React 18, CRA 5 + CRACO, Tailwind CSS, Shadcn UI, Lucide React
 - **Backend**: FastAPI, Python (stateless)
 - **AI**: OpenAI Responses API via the official `openai` SDK (`OPENAI_API_KEY`, `OPENAI_MODEL`, default `gpt-5.6-terra`)
-- **Database**: None (the Emergent version logged per-request metadata to MongoDB; removed Sep 2026)
-- **Hosting**: Standalone and self-hosted; no Emergent dependencies (migrated Sep 2026)
+- **Database**: None; per-request database logging was removed in September 2026.
+- **Hosting**: Standalone and self-hosted.
 
 ## Writing Modes (FROZEN — do not modify prompts)
 
@@ -55,7 +55,7 @@ Integrated by content from `tymepas/WriteWise_Companion` at commit `418fb601a584
 - **Writing Studio reliability:** grounded prompts, text returned unchanged when nothing is wrong, optional suggestion, `integrity_findings` and `unchanged` in the response, clearer error texts, and 422 instead of 502 when the provider declines a text or reports it as too long.
 - **Theme:** colour tokens with light (default), dark and system; the WriteWise name, logo, favicon, page title and link preview are unchanged.
 - **Runtime:** OpenAI only. No new runtime or frontend runtime package; three development packages for tests.
-- **Kept from the original:** `vercel.json`, `api/`, the health-check plugin, `design_guidelines.json`, this document. `design_guidelines.json` still describes the earlier dark violet design and has not been brought up to date.
+- **Kept from the original at integration:** `vercel.json`, `api/`, the health-check plugin, the earlier design brief, and this document. The obsolete preview plugin and design brief were later removed.
 - **Not transferred:** the evaluation framework, review keys, private validation sets, recordings, local results, and the Companion's name and branding.
 
 ### Known limits of the integrated candidate

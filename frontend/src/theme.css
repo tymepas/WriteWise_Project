@@ -125,7 +125,6 @@ html {
 }
 
 /* The page background is the calm gradient alone: no grid, glows or texture. */
-.bg-texture,
 .bg-atmosphere {
   display: none;
 }
