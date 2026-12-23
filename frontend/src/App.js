@@ -392,11 +392,6 @@ export default function App() {
   return (
     <DictationProvider activeStudio={studio}>
     <div className="app-root">
-      <div
-        className="bg-texture"
-        aria-hidden="true"
-        style={{ backgroundImage: `url(${process.env.PUBLIC_URL}/images/bg-texture.png)` }}
-      />
       <div className="bg-atmosphere" aria-hidden="true">
         <span className="bg-grid" />
         <span className="bg-glow bg-glow-a" />

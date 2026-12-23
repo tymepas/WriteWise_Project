@@ -151,9 +151,7 @@ writewise/
 │   │       └── dictation/                # Microphone control, dialog, transcript review
 │   ├── e2e/               # Browser tests (Playwright) on the production build, every /api call mocked
 │   ├── e2e-integrated/    # Browser workflows against the real backend with fake providers
-│   ├── plugins/health-check/             # Optional dev-server health endpoints (ENABLE_HEALTH_CHECK=true)
 │   ├── public/
-│   │   └── images/bg-texture.png         # Background texture
 │   ├── package.json
 │   ├── package-lock.json
 │   ├── .env.example       # Template for frontend/.env
@@ -532,7 +530,7 @@ With dictation off, `transcribe` and `cleanup` answer 503. A live request that i
 
 ## Provider Migration Note
 
-WriteWise was originally generated on the Emergent platform, where the backend called Anthropic's `claude-sonnet-4-5-20250929` through Emergent's `emergentintegrations` wrapper and logged request metadata to MongoDB. The standalone version calls OpenAI directly with the official SDK, keeps the same prompts, request/response shape and output parsing, and stores nothing. The backend asks OpenAI for JSON-mode output so the model's response always parses into the structure the frontend expects. Output wording may differ from the original model.
+WriteWise was originally generated on the Emergent platform. The standalone application uses the official OpenAI SDK directly and does not use an application database. Provider output can vary, so review generated text before using it.
 
 ---
 
