@@ -1,4 +1,4 @@
-// Loaded by CRA's Jest before every unit and component test.
+// Loaded by Jest before every unit and component test.
 import "@testing-library/jest-dom";
 
 // jsdom has no matchMedia. Tests can switch the emulated colour scheme with setSystemDark().

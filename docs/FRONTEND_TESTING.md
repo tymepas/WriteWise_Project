@@ -2,13 +2,13 @@
 
 Added after the hackathon on the `feature/post-hackathon-improvements` branch. Before this, the frontend had no automated tests.
 
-No frontend test needs a backend or an API key, and none can reach an AI provider. (Since Phase 3 the app's only runtime provider is OpenAI; the privacy-wording tests check that the notices name OpenAI and make no absolute storage claims.)
+Unit and mocked browser tests run without an application backend. Integrated tests start FastAPI on loopback with scripted providers. Neither suite requires provider credentials. (Since Phase 3 the app's only runtime provider is OpenAI; the privacy-wording tests check that the notices name OpenAI and make no absolute storage claims.)
 
 ## Layers
 
 | Layer | Tool | Where | What it covers |
 |---|---|---|---|
-| Unit | Jest 27 (bundled with CRA, run via `craco test`) | `src/lib/theme.test.js`, `src/theme-contrast.test.js` | Theme preference logic (Light default, persistence, System following the OS, invalid values); WCAG AA contrast of the colour-token pairs in `theme.css`, both themes |
+| Unit | Standalone Jest 30 with jsdom | `src/lib/theme.test.js`, `src/theme-contrast.test.js` | Theme preference logic (Light default, persistence, System following the OS, invalid values); WCAG AA contrast of the colour-token pairs in `theme.css`, both themes |
 | Component | Jest + React Testing Library | `src/App.test.js` | Writing Studio as default and first option, studio switching and its ARIA wiring, state kept across switches, the active studio kept across theme changes, workflow guide placement and content (decorative icons hidden), theme radio group. `axios` is mocked and any unexpected call fails the test |
 | Component (Conversation Studio, Phase 4A) | Jest + React Testing Library | `src/components/ConversationStudio.test.js` | The context ledger: constraints grouped by kind, empty groups hidden, every constraint sent back and nothing the server works out itself, undo and reset, a response without `constraint_kinds`. Phase 4A.1: instructions older than ten turns (bounds, dropping the oldest, undo, reset) and marking of text that came from a suggestion, through every kind of edit, dictation, clearing and restoring (Phase 4A.3) |
 | Component and unit (Phase 4D) | Jest | `src/components/ConversationStudio.test.js`, `src/lib/conversation/notes.test.js` | Unconfirmed facts in a group of their own, sent back with their label, undone; a repeated AI note listed as still applying, a new one as new, automatic checks always in full; the recorded notes of the Phase 4 evaluation |
@@ -106,24 +106,27 @@ This serves the production build with synthetic `/api` responses. No backend, ke
 From `frontend/`:
 
 ```bash
+npm ci
+node --test scripts/lint.test.cjs
+npm run lint        # also enforced during build
 npm run test:unit   # unit + component, single run (npm test starts watch mode)
 npm run test:e2e    # npm run build, then the Playwright tests
 npx playwright test # browser tests only, against the existing build/
 npm run test:integrated # both features with the real backend and fake providers, against the existing build/
 ```
 
+The servers require free ports and never reuse an existing process. See [Vite migration](VITE_MIGRATION.md) for the isolated setup. `e2e/vite.spec.js` checks local assets and API failure behavior, every Writing mode, profile persistence and variations.
+
 The browser tests serve `build/` with `e2e/serve-build.js` (Node only, port 4173 or `E2E_PORT`). They use the installed Microsoft Edge by default (`channel: "msedge"`), so no browser download is needed. To use Chrome, set `PLAYWRIGHT_CHANNEL=chrome`. To use Playwright's own Chromium, run `npx playwright install chromium`, then set `PLAYWRIGHT_CHANNEL=` (empty).
 
 The evaluation framework (`evaluation/`, Phase 5) tests the backend only. Accepting, rejecting and reversing corrections, manual edits and late answers are covered here, not there.
 
-## How provider access is prevented
+## Provider isolation and network scope
 
 - **Jest:** `axios` is replaced with a mock whose `post` rejects by default.
-- **Playwright:** the `page` fixture in `e2e/fixtures.js` routes every request.
-  - Requests to the local build and to Google Fonts (needed for realistic text widths) continue.
-  - Every other host is aborted.
-  - Any `/api/...` call that a test did not mock explicitly is answered with an error and fails the test.
-- **Test data:** responses come from `e2e/mocks.js` and are synthetic.
+- **Playwright** routes page requests through `e2e/fixtures.js`. The default permits loopback and Google Fonts. Set `WRITEWISE_LOCAL_ONLY=1` to use fallback fonts. Unhandled API requests fail. The integrated suite overrides the API route to call scripted FastAPI on loopback. These page routes do not cover every process or API client.
+- **Release checks** in `e2e/security-headers.spec.js` mutate in-memory copies of the approved configuration and generated HTML. They exercise the policy and asset checks without editing either file.
+- **Test data** includes synthetic responses and explicitly labelled historical replays.
 - **Microphone:** Jest uses `src/testing/fakeMedia.js`; Playwright uses Chromium's fake device. No test uses a real microphone.
 
 ## Dependencies added (dev only)
@@ -134,7 +137,7 @@ The evaluation framework (`evaluation/`, Phase 5) tests the backend only. Accept
 | `@testing-library/react` (v14, the React 18 line) | Rendering components in Jest |
 | `@testing-library/jest-dom` | DOM assertions such as `toBeVisible` and `toHaveAttribute` |
 
-`craco.config.js` maps `@/` to `src/` for Jest. It also points two packages at their CommonJS builds, because Jest 27 does not read package `exports` maps: `axios` and `@radix-ui/primitive/is-development`.
+`jest.config.cjs` maps `@/` to `src/`, transforms JSX with Babel, resets mocks and loads `src/setupTests.js`. Jest 30 resolves Axios and Radix exports directly.
 
 ## Layout checks
 

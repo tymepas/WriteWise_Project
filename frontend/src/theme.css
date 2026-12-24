@@ -1,7 +1,7 @@
 /*
  * Colour themes. Every colour in App.css and ConversationStudio.css comes from these tokens.
  * Light is the default; <html data-theme="dark"> switches to the dark palette (set by lib/theme.js
- * and, before first paint, by the small script in public/index.html).
+ * and, before first paint, by the small script in index.html).
  *
  * Tokens that end in a comma-separated triple (--violet, --blue, --ink...) are used as
  * rgba(var(--token), alpha). The names --violet / --indigo / --blue / --cyan are kept from the

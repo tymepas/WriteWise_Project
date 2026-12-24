@@ -24,7 +24,7 @@ module.exports = defineConfig({
   webServer: {
     command: "node e2e/serve-build.js",
     url: `http://127.0.0.1:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
     env: { E2E_PORT: String(PORT) },
   },
 });

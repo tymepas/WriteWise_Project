@@ -2,9 +2,7 @@
 // type (no base64, no multipart), so the upload stays as small as the recording itself.
 import axios from "axios";
 
-// Empty in production so requests go to the same origin (/api on Vercel).
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || "";
-const API = `${BACKEND_URL}/api/dictation`;
+const API = "/api/dictation";
 
 const TRANSCRIBE_TIMEOUT_MS = 75_000;
 const CLEANUP_TIMEOUT_MS = 75_000;

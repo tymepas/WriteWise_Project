@@ -1,4 +1,4 @@
-"""Smart Dictation API, fully mocked. No test can reach OpenAI: the transcription client and the
+"""Smart Dictation API with mocked providers. The transcription client and the
 structured-response client used by cleanup are replaced with fakes, and conftest.py points the
 OpenAI base URL at a closed local port. (Until Phase 3, cleanup used a fake Anthropic client.)"""
 import asyncio

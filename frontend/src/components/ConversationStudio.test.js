@@ -104,7 +104,7 @@ const lastBody = () => axios.post.mock.calls[axios.post.mock.calls.length - 1][1
 async function refineMany(count, text = (n) => `Change number ${n}`) {
   for (let n = 1; n <= count; n += 1) {
     // Each reply differs, so the helper can wait for it.
-    await refine(text(n), { ...initial, reply: `Reply ${n}.` }); // eslint-disable-line no-await-in-loop
+    await refine(text(n), { ...initial, reply: `Reply ${n}.` });
   }
 }
 
@@ -238,7 +238,8 @@ test("after a reset nothing of the old conversation is sent", async () => {
 });
 
 test("a server that does not send constraint kinds still works: everything is a plain constraint", async () => {
-  const { constraint_kinds: _, ...older } = initial;
+  const older = { ...initial };
+  delete older.constraint_kinds;
   await generate(older);
   expect(group("Your constraints")).toEqual(initial.constraints);
   expect(group("Style and length")).toBeNull();

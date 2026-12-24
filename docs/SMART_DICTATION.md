@@ -36,8 +36,8 @@ Cancel, Escape and the close button discard the session without touching the fie
 
 | Field | Component | Limit | Notes |
 |---|---|---|---|
-| Writing Studio: Your text | `App.js`, `#main-input` | 12,000 | Control in `.editor-meta`, before the counter and Clear |
-| Writing Studio: Additional context | `App.js`, `#context-input` | 2,000 | Single line: line breaks become spaces (shown in review) |
+| Writing Studio: Your text | `App.jsx`, `#main-input` | 12,000 | Control in `.editor-meta`, before the counter and Clear |
+| Writing Studio: Additional context | `App.jsx`, `#context-input` | 2,000 | Single line: line breaks become spaces (shown in review) |
 | Conversation Studio: What you want to say | `ConversationStudio.jsx`, `#cs-intent` | 2,000 | Possible spoken corrections must be confirmed before use |
 | Conversation Studio: Refinement instruction | `ConversationStudio.jsx`, `#cs-instruction` | 1,000 | Control between the box and Apply. Never presses Enter or Apply. Corrections must be confirmed |
 
@@ -358,4 +358,4 @@ A targeted review of the Phase 2 code against its report found and fixed:
 
 **Done on 22 December 2026** (pull request 2 of this repository). The paragraph below is the instruction that was followed.
 
-Copy, do not merge. Backend: `dictation.py`, `transcription_provider.py`, `transcript_cleanup.py`, the router registration and shutdown line in `server.py`, the `transcript` label, and `openai_structured.py` (only needed for cleanup; shared with Conversation Studio). Frontend: `src/lib/dictation/`, `src/components/dictation/`, the `DictationProvider` wrapper in `App.js`, and one `DictationControl` per field. No new npm or Python dependencies. Keep `DICTATION_ENABLED` off in production until the prerequisites above are met.
+Copy, do not merge. Backend: `dictation.py`, `transcription_provider.py`, `transcript_cleanup.py`, the router registration and shutdown line in `server.py`, the `transcript` label, and `openai_structured.py` (only needed for cleanup; shared with Conversation Studio). Frontend: `src/lib/dictation/`, `src/components/dictation/`, the `DictationProvider` wrapper in `App.jsx`, and one `DictationControl` per field. No new npm or Python dependencies. Keep `DICTATION_ENABLED` off in production until the prerequisites above are met.

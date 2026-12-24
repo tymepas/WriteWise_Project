@@ -4,11 +4,11 @@
 WriteWise is an AI-powered writing platform for professionals and job seekers. It combines general writing tools (grammar, paraphrase, summarize, humanize) with job-focused intelligence (email generation, tone rewriting) powered by the OpenAI API.
 
 ## Architecture
-- **Frontend**: React 18, CRA 5 + CRACO, Tailwind CSS, Shadcn UI, Lucide React
+- **Frontend**: React 18, Vite 8, Tailwind CSS 3, Shadcn UI, Lucide React
 - **Backend**: FastAPI, Python (stateless)
 - **AI**: OpenAI Responses API via the official `openai` SDK (`OPENAI_API_KEY`, `OPENAI_MODEL`, default `gpt-5.6-terra`)
 - **Database**: None; per-request database logging was removed in September 2026.
-- **Hosting**: Standalone and self-hosted.
+- **Hosting**: Vercel static frontend and FastAPI function with same-origin `/api` requests.
 
 ## Writing Modes (FROZEN — do not modify prompts)
 
@@ -73,8 +73,9 @@ Open before any release: the firewall rule widened to every AI request, the prov
 
 ## Deployment Status
 - Sep 2026: migrated off Emergent to a standalone React + FastAPI + OpenAI stack
-- Verified locally on Node 20.19.4 / npm 10.8.2 and Python 3.12
-- Secrets live only in backend/.env (git-ignored)
+- Historical CRA/CRACO verification used Node 20.19.4 / npm 10.8.2 and Python 3.12.
+- Phase 19 local Vite checks used Node 24.20.0 / npm 11.19.0 and Python 3.12.10. Verify the deployed runtime separately.
+- Keep credentials in the server environment. Local backend dotenv files are Git-ignored.
 
 ## Backlog
 

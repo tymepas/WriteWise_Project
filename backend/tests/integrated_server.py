@@ -1,7 +1,7 @@
 """The real application with scripted fake providers, for the browser tests in frontend/e2e-integrated.
 
-Started by Playwright, on the loopback address only. conftest.py (imported first) sets a fake key and a closed base URL,
-and both provider clients are replaced, so nothing here can reach a paid service. Never part of the deployed app.
+Playwright starts this on loopback with an allowlisted environment and disabled dotenv.
+Conversation and Dictation use scripted clients. Writing generation is not exercised.
 
 POST /test/script {"transcript", "cleanup", "turns": [...], "dictation": true|false} starts a scenario;
 GET /test/calls returns what the application sent to its providers.
@@ -10,6 +10,11 @@ import json
 import os
 import sys
 from pathlib import Path
+
+port = int(os.environ.get("INTEGRATED_PORT", "8123"))
+keep = {k: os.environ[k] for k in ("SYSTEMROOT", "TEMP", "TMP") if k in os.environ}
+os.environ.clear()
+os.environ.update(keep, PYTHON_DOTENV_DISABLED="1", OPENAI_BASE_URL="http://127.0.0.1:9")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import conftest  # noqa: E402,F401  (environment; must come before the application)
@@ -75,7 +80,12 @@ async def get_calls():
 
 
 if __name__ == "__main__":
+    if (os.getenv("OPENAI_BASE_URL") != "http://127.0.0.1:9"
+            or os.getenv("OPENAI_API_KEY") != "test-key-not-real"
+            or os.getenv("OPENAI_DICTATION_API_KEY") or os.getenv("OPENAI_CONVERSATION_API_KEY")
+            or server.usage_guard.store_settings() or server.usage_guard.deployed()):
+        raise SystemExit("Unsafe integration settings")
     provider = FakeProvider()
     openai_structured._client = provider
     transcription_provider._client = provider
-    uvicorn.run(server.app, host="127.0.0.1", port=int(os.environ.get("INTEGRATED_PORT", "8123")), log_level="warning")
+    uvicorn.run(server.app, host="127.0.0.1", port=port, log_level="warning")

@@ -13,9 +13,7 @@ import { useDictation } from "@/components/dictation/DictationProvider";
 import { splitNotes } from "@/lib/conversation/notes";
 import "@/components/ConversationStudio.css";
 
-// Empty in production so requests go to the same origin (/api on Vercel).
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || "";
-const TURN_URL = `${BACKEND_URL}/api/conversation/turn`;
+const TURN_URL = "/api/conversation/turn";
 
 // Limits enforced by the backend (backend/conversation_studio.py).
 const LIMITS = {

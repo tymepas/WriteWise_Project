@@ -8,7 +8,7 @@ export const HUMANIZE_EXAMPLE = {
 
 /**
  * Right-panel spotlight for the existing Humanize mode. It does not add a feature:
- * "Try Humanize" switches to the Humanize tab (see App.js).
+ * "Try Humanize" switches to the Humanize tab (see App.jsx).
  * The transformation animation plays when the panel appears and again on hover or focus.
  */
 export default function HumanizeSpotlight({ onTry }) {
