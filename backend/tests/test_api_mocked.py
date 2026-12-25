@@ -1,4 +1,4 @@
-"""API tests with a fake OpenAI client. They make no network calls and cost nothing."""
+"""API tests with a fake OpenAI client. Provider responses are simulated in process."""
 import json
 
 import httpx2

@@ -2,8 +2,14 @@ import os
 import sys
 from pathlib import Path
 
-# Mocked tests must never use a real key. Set a fake one before server.py loads
-# backend/.env (python-dotenv does not override variables that already exist).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from dotenv_guard import disable_dotenv  # noqa: E402
+
+# Applies to pytest and to the scripted Playwright server before importing the app.
+for name in list(os.environ):
+    if name.startswith(("OPENAI_", "ANTHROPIC_", "AZURE_OPENAI_", "UPSTASH_", "KV_")):
+        del os.environ[name]
+disable_dotenv()
 os.environ["OPENAI_API_KEY"] = "test-key-not-real"
 # Every OpenAI client (Writing, Conversation, transcription, cleanup) reads this base URL. It points
 # at a closed local port, so even a client that was built by mistake could not reach the paid API.
@@ -12,7 +18,7 @@ os.environ["OPENAI_CONVERSATION_MODEL"] = "gpt-6.1-terra"
 os.environ["OPENAI_CONVERSATION_REASONING_EFFORT"] = ""
 os.environ["OPENAI_DICTATION_CLEANUP_MODEL"] = "gpt-6-luna"
 os.environ["CONVERSATION_STUDIO_MOCK"] = "0"
-# Pre-migration settings: set empty so a developer's backend/.env cannot fill them in.
+# Keep obsolete provider settings empty.
 for _name in ("ANTHROPIC_API_KEY", "ANTHROPIC_MODEL", "ANTHROPIC_EFFORT", "ANTHROPIC_BASE_URL",
               "ANTHROPIC_AUTH_TOKEN", "DICTATION_CLEANUP_MODEL"):
     os.environ[_name] = ""
@@ -22,13 +28,11 @@ os.environ["DICTATION_MOCK"] = "0"
 os.environ["DICTATION_CLEANUP_ENABLED"] = "0"
 os.environ["DICTATION_ALLOW_REMOTE"] = "0"
 os.environ["OPENAI_TRANSCRIPTION_MODEL"] = "gpt-transcribe"
-# Set (not removed), because server.py's load_dotenv fills in any variable that is missing, so a
-# value in a developer's backend/.env could otherwise leak into the tests.
+# Clear inherited request limits.
 os.environ["DICTATION_MAX_TRANSCRIPTIONS"] = ""
 os.environ["DICTATION_MAX_CLEANUPS"] = ""
 os.environ["VERCEL"] = ""
-# Usage limits, the shared store and the database-free settings (Phase 7): empty, so that a developer's backend/.env
-# can neither limit the tests nor change which key or mode they run with.
+# Clear usage limits, shared store settings and deployment flags.
 for _name in ("UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_URL", "KV_REST_API_TOKEN", "WRITEWISE_DEPLOYED",
               "GUARD_PER_MINUTE", "GUARD_PER_DAY_PER_CLIENT", "GUARD_CONCURRENT", "GUARD_CONCURRENT_PER_CLIENT", "GUARD_DAILY_WRITING",
               "GUARD_DAILY_CONVERSATION", "GUARD_DAILY_TRANSCRIPTION", "GUARD_DAILY_CLEANUP", "GUARD_REQUIRE_FOR_WRITING",
@@ -36,8 +40,6 @@ for _name in ("UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN", "KV_REST_API
     os.environ[_name] = ""
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-# Shared test data such as prompt_mode_cases.py, also used by the live tests.
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 # ---------- Stage 0 expected failures that a later stage repaired ----------

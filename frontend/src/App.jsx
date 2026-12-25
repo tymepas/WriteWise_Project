@@ -26,9 +26,7 @@ import DictationProvider from "@/components/dictation/DictationProvider";
 import DictationControl from "@/components/dictation/DictationControl";
 import { useTheme } from "@/lib/theme";
 
-// Empty in production so requests go to the same origin (/api on Vercel).
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || "";
-const API = `${BACKEND_URL}/api`;
+const API = "/api";
 
 const MODES = [
   { id: "auto",          label: "Auto",             badge: "Recommended", description: "AI detects what you need and acts on it" },
@@ -175,9 +173,9 @@ export default function App() {
   useEffect(() => {
     let current = true;
     (async () => {
-      let available = false;
+      let available;
       try {
-        const response = await axios.get(`${BACKEND_URL}/api/conversation/status`, { timeout: 10_000 });
+        const response = await axios.get("/api/conversation/status", { timeout: 10_000 });
         available = response?.data?.available === true;
       } catch {
         available = false;

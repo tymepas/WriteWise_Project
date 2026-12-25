@@ -1,6 +1,10 @@
 # WriteWise: development handover
 
-## Current checkpoint — 24 December 2026
+## Phase 19 frontend
+
+[The migration guide](VITE_MIGRATION.md) describes Vite, standalone Jest, environment isolation and local evidence. The original CRA release baseline was PR #9 (`681194e`), a documentation-only merge after PR #8. Verify the deployed build and runtime separately.
+
+## Historical checkpoint — 24 December 2026
 
 Production at https://write-wise-project.vercel.app corresponds to `main` merge commit `c36e3fc3ef93ac3ffa94bf134a37f894205487c2` (PR #8). PR #6 removed obsolete Emergent integrations and assets from current source; PR #7 patched the affected postcss-selector-parser copies; PR #8 hardened additional frontend dependencies. These changes do not resolve historical credential or ownership questions, or all remaining dependency advisories.
 
@@ -8,7 +12,7 @@ WriteWise provides Writing Studio, Conversation Studio and Smart Dictation. The 
 
 Previously reported PR #8 release checks passed: 322 frontend unit tests, 117 mocked browser tests, nine fake-provider integrated browser tests and the production build. Production smoke checked the homepage, assets, headers, status endpoints and interface entry points without live AI requests. A protected Preview without provider credentials hid Conversation and Dictation; the owner approved the merge using the available checks and prior fake-provider evidence. Full live-provider operation was not reverified after PR #8. Earlier backend evidence is a separate historical run.
 
-The last recorded npm audit snapshot reported 54 affected package entries (one critical, 30 high, 14 moderate and nine low) and 79 distinct advisory URLs. These are not counts of independently exploitable production vulnerabilities. The critical websocket-driver path was assessed as development tooling; remaining frontend exposure and Python dependencies need review. Historical Emergent credential invalidation remains unverified. Ownership and licensing review is outstanding; implementation of the preferred future licensing direction is deferred.
+The pre-migration npm audit snapshot reported 54 affected package entries (one critical, 30 high, 14 moderate and nine low) and 79 distinct advisory URLs. These are not counts of independently exploitable production vulnerabilities. The critical websocket-driver path was assessed as development tooling; remaining frontend exposure and Python dependencies need review. Historical Emergent credential invalidation remains unverified. Ownership and licensing review is outstanding; implementation of the preferred future licensing direction is deferred.
 
 A source-only encrypted recovery artifact has been created and its 214 restored files matched the reviewed checksums. The restored build, nine integrated fake-provider workflows, nine selected studio/theme browser tests and representative backend tests passed. Some unit and mocked browser suites could not run completely because privacy-sensitive or unreviewed fixtures were excluded. The owner accepted these documented source-only coverage limitations; complete regression recovery remains unestablished. A separately encrypted replacement was decrypted and all 214 files matched the same reviewed checksums. The prior representative functional evidence applies to these matching files; backup confidentiality depends on owner passphrase handling and local access controls. Complete regression recovery remains unestablished. This snapshot does not contain Git history, provider credentials, repository or provider settings, or the excluded evaluation assets. See the [roadmap](ROADMAP.md) for recovery and modernization work.
 
@@ -30,7 +34,7 @@ Product principles: no sign-in, no stored user communication, no application dat
 
 ## 2. Architecture
 
-- **Frontend:** React 18 (Create React App with CRACO) in `frontend/`. Design tokens; light, dark and system theme.
+- **Frontend:** React 18 with Vite 8 and Tailwind 3 in `frontend/`. Design tokens; light, dark and system theme.
 - **Backend:** FastAPI in `backend/`, served on Vercel as one Python function through `api/index.py`. Requests are stateless (`store: false`).
 - **Deployment:** Vercel. A merge to `main` deploys to production. `vercel.json` sets the build, the `/api` rewrite and the page security headers (a Content-Security-Policy with two script hashes, Permissions-Policy and four more).
 - **Protection in the code:** `usage_guard.py` decides which feature may run where and fails closed; `request_security.py` limits body size and time per route, sets the API headers and CORS, and keeps secrets out of logs; `audio_validation.py` counts the length of every recording from the audio itself before anything is sent, and refuses what it cannot count.
@@ -50,9 +54,9 @@ A variable applies only to deployments made after it was set. Preview deployment
 ## 4. Working on it
 
 - **Change process.** `main` is protected: a pull request, the `Vercel` check, the branch up to date, no force push. Merge with a merge commit. Every merge deploys.
-- **Tests.** Backend: `python -m pytest backend/tests` (fake providers; 4,002 passed at the release candidate, plus 7 added with the key diagnostic). Frontend: `npm run test:unit` (322), `npm run test:e2e` (117, under the production page headers), `npm run test:integrated` (9, the real backend with fake providers and a fake microphone). See [FRONTEND_TESTING.md](FRONTEND_TESTING.md).
+- **Tests.** Run `python -m pytest backend/tests --ignore=backend/tests/integration` in a credential-free environment. From `frontend/`, use `npm run test:unit`, `npm run test:e2e` and `npm run test:integrated`. The integrated suite starts FastAPI with scripted providers and uses a fake microphone. See [FRONTEND_TESTING.md](FRONTEND_TESTING.md).
 - **Local run.** `backend/.env.example` lists every setting. Off a deployed server Smart Dictation answers local requests only.
-- **Diagnosing a deployment without spending anything.** An empty JSON `POST` to a guarded endpoint is answered differently by each failing check and can never reach the provider. The start-up log line `Protection state` shows the guard's view in names and booleans, including whether the dictation key repeats another key.
+- **Non-billable checks.** Use GET requests to `/api/`, `/api/conversation/status` and `/api/dictation/status` under the appropriate deployment authorization. Avoid submitting provider workflows.
 - **Rollback.** Vercel Instant Rollback (on the Hobby plan: the previous production deployment only); a revert pull request for a lasting rollback; the Writing Studio reliability commit `3222d0f` can be reverted alone; a feature closes at once when its key is disabled at the provider.
 
 ## 5. Where the history is

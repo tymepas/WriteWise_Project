@@ -19,10 +19,10 @@ module.exports = defineConfig({
   webServer: [
     { ...base.webServer, reuseExistingServer: false },
     {
-      command: `"${python}" "${path.join(root, "backend", "tests", "integrated_server.py")}"`,
+      command: `"${python}" -I "${path.join(root, "backend", "tests", "integrated_server.py")}"`,
       url: `http://127.0.0.1:${PORT}/test/calls`,
       reuseExistingServer: false, // another process on this port might be the real application
-      env: { INTEGRATED_PORT: String(PORT) },
+      env: { INTEGRATED_PORT: String(PORT), PYTHON_DOTENV_DISABLED: "1" },
     },
   ],
 });

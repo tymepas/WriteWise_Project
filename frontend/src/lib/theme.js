@@ -20,7 +20,7 @@ function resolve(preference) {
   return window.matchMedia?.(DARK_QUERY).matches ? "dark" : "light";
 }
 
-// The same three steps as the inline script in public/index.html, which runs before first paint.
+// The same three steps as the inline script in index.html, which runs before first paint.
 let switchTimer;
 
 function apply(resolved) {

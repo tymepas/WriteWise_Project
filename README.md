@@ -6,14 +6,14 @@
 - **Conversation Studio**: understanding of incoming messages, contextual replies, a Context Ledger and commitment safeguards. See [Conversation Studio](#conversation-studio).
 - **Smart Dictation**: speech transcription, an editable original transcript, reviewed corrections and insertion you control. It is off by default in an unconfigured environment and enabled in the current production release. See [Smart Dictation](#smart-dictation).
 
-The app uses React 18 (Create React App with CRACO), Python FastAPI and OpenAI. It is deployed on Vercel and runs without sign-in or an application database.
+The frontend uses React 18 and Vite 8. FastAPI handles provider calls on the server. The Vercel deployment uses the same origin for the interface and API. See the [migration guide](docs/VITE_MIGRATION.md) for the CRA baseline and Vite release checks. No sign-in or application database is required.
 
 Communication integrity is a design objective, not a guarantee of perfect AI output. Always read a result before you use it.
 
 Running locally:
 
 ```
-Browser → React frontend (localhost:3000) → FastAPI backend (localhost:8001) → OpenAI API
+Browser → React frontend (127.0.0.1:3000) → FastAPI backend (127.0.0.1:8001) → OpenAI API
 ```
 
 **Live:** https://write-wise-project.vercel.app runs all three (Writing Studio, Conversation Studio and Smart Dictation) since December 2026, without sign-in and without a database. For the state of the project see the [development handover](docs/DEVELOPMENT_HANDOVER.md), the [roadmap](docs/ROADMAP.md) and [SECURITY.md](SECURITY.md).
@@ -96,7 +96,7 @@ Speak instead of typing in Writing Studio's main editor and additional context, 
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | React 18, Create React App 5 + CRACO, Tailwind CSS, Shadcn UI, Lucide React |
+| Frontend | React 18, Vite 8, Tailwind CSS, Shadcn UI, Lucide React |
 | Backend | FastAPI, Python |
 | AI | OpenAI only, via the official `openai` Python SDK. Writing Studio uses `OPENAI_MODEL` (default `gpt-5.6-terra`); Conversation Studio uses `OPENAI_CONVERSATION_MODEL`; dictation uses `OPENAI_TRANSCRIPTION_MODEL` and `OPENAI_DICTATION_CLEANUP_MODEL`. There is no fallback between them and no other provider |
 | Storage | None. Requests are stateless and nothing is persisted |
@@ -128,14 +128,14 @@ writewise/
 │   ├── transcript_cleanup.py        # Optional transcript cleanup (OpenAI)
 │   ├── transcript_safety.py         # Checks that a cleanup did not change the meaning
 │   ├── requirements.txt   # Runtime deps (via api/requirements.txt) + uvicorn and test tools
-│   ├── tests/             # Offline tests with fake providers; tests/integration/ holds opt-in live OpenAI tests;
+│   ├── tests/             # Mocked tests with fake providers; tests/integration/ holds opt-in live OpenAI tests;
 │   │                      # tests/evidence/ holds recorded test data; tests/integrated_server.py is the local test server
 │   ├── .env.example       # Template for backend/.env
 │   └── .env               # OPENAI_API_KEY, model settings, CORS_ORIGINS (not committed)
 │
 ├── frontend/
 │   ├── src/
-│   │   ├── App.js                        # Shell: studio switch, Writing Studio state and mode logic
+│   │   ├── App.jsx                       # Shell: studio switch, Writing Studio state and mode logic
 │   │   ├── App.css                       # Styles; every colour comes from theme.css
 │   │   ├── theme.css                     # Colour tokens for the light and dark themes
 │   │   ├── lib/theme.js                  # Theme preference (light, dark, system)
@@ -154,8 +154,8 @@ writewise/
 │   ├── public/
 │   ├── package.json
 │   ├── package-lock.json
-│   ├── .env.example       # Template for frontend/.env
-│   └── .env               # REACT_APP_BACKEND_URL (not committed)
+│   ├── index.html          # Vite entry and pre-paint theme
+│   └── vite.config.mjs     # Local API proxy and production build
 │
 ├── docs/                  # Development handover, roadmap, Smart Dictation, integrity rules, frontend testing
 ├── SECURITY.md            # Protection, configuration of a deployment, limits, release record
@@ -169,9 +169,9 @@ writewise/
 
 ### Prerequisites
 
-- Node.js 20.x (tested with 20.19.4) and npm 10.x (tested with 10.8.2)
+- Node.js 24 LTS and npm (tested with 24.20.0 and 11.19.0). See [Vite migration](docs/VITE_MIGRATION.md) for supported versions and credential-free validation.
 - Python 3.10+ (tested with 3.12)
-- An OpenAI API key
+- An OpenAI API key only for live generation. For credential-free work, use [local validation](docs/VITE_MIGRATION.md#local-validation).
 
 No database is required.
 
@@ -198,7 +198,7 @@ Copy `backend/.env.example` to `backend/.env` and fill in your key:
 OPENAI_API_KEY=your_openai_api_key_here
 OPENAI_MODEL=gpt-5.6-terra
 OPENAI_CONVERSATION_MODEL=gpt-6.1-terra
-CORS_ORIGINS=http://localhost:3000
+CORS_ORIGINS=http://127.0.0.1:3000
 ```
 
 `OPENAI_CONVERSATION_MODEL` is needed for Conversation Studio only; leave it out and that endpoint answers 503. Smart Dictation stays off unless you switch it on (see [Environment Variables](#environment-variables)).
@@ -209,7 +209,7 @@ Start the backend (from the `backend` directory):
 uvicorn server:app --host 127.0.0.1 --port 8001 --reload
 ```
 
-Check it is running: `http://localhost:8001/api/` should return `{"message": "WriteWise API"}`.
+Check it is running: `http://127.0.0.1:8001/api/` should return `{"message": "WriteWise API"}`.
 
 ### 3. Frontend setup
 
@@ -217,13 +217,7 @@ In a second terminal:
 
 ```bash
 cd frontend
-npm install
-```
-
-Copy `frontend/.env.example` to `frontend/.env`:
-
-```env
-REACT_APP_BACKEND_URL=http://localhost:8001
+npm ci
 ```
 
 Start the development server:
@@ -232,7 +226,7 @@ Start the development server:
 npm start
 ```
 
-The app will be available at `http://localhost:3000`.
+The app will be available at `http://127.0.0.1:3000`.
 
 To create a production build in `frontend/build/`:
 
@@ -240,17 +234,17 @@ To create a production build in `frontend/build/`:
 npm run build
 ```
 
-`REACT_APP_BACKEND_URL` is baked into the bundle at build time. When it is not set, the frontend calls the API on its own origin (`/api/...`), which is how the Vercel deployment works.
+The frontend always uses same-origin `/api/...`. Vite proxies these requests to `127.0.0.1:8001` in development. Vercel handles deployed routing. No frontend dotenv file is required.
 
 ### 4. Tests
 
 With the backend virtual environment active, from the repository root:
 
 ```bash
-pytest backend/tests
+pytest backend/tests --ignore=backend/tests/integration
 ```
 
-This runs the offline tests of every feature. They use fake provider clients and a closed local address (`backend/tests/conftest.py`), so they make no network calls and cost nothing. One test file starts `node` to compare the browser's cleanup rules with the server's, so Node.js must be on the path. The live tests in `backend/tests/integration/` call a running backend and the real OpenAI API, so they are skipped unless you enable them:
+The mocked suite disables dotenv before application import, sets fake credentials and uses a closed loopback provider address. Some tests exercise a local usage-store simulator over HTTP. One test file starts `node` to compare the browser's cleanup rules with the server's, so Node.js must be on the path. The live tests in `backend/tests/integration/` call a running backend and the real OpenAI API, so they are skipped unless you enable them:
 
 ```bash
 WRITEWISE_LIVE_TESTS=1 REACT_APP_BACKEND_URL=http://127.0.0.1:8001 pytest backend/tests/integration
@@ -261,16 +255,17 @@ To run only the Prompt mode tests, use `pytest backend/tests/test_prompt_mode.py
 Frontend tests, from `frontend/`:
 
 ```bash
+npm run lint             # explicit ESLint and Hooks checks, also run during build
 npm run test:unit        # unit and component tests (Jest, React Testing Library); `npm test` watches
 npm run test:e2e         # builds, then runs the browser tests (Playwright) with every /api call mocked
 npm run test:integrated  # the build against the real backend with fake providers and a fake microphone
 ```
 
-None of them needs an API key, and none can reach an AI provider. The browser tests use the installed Microsoft Edge by default (`PLAYWRIGHT_CHANNEL=chrome` uses Chrome). `test:integrated` needs the Python environment: it looks for `.venv` in the repository root, otherwise set `PYTHON` to your interpreter, for example `backend/.venv/Scripts/python.exe`.
+These commands require no real provider key. They use mocks or a scripted loopback backend. The browser fixture normally permits Google Fonts. Set `WRITEWISE_LOCAL_ONLY=1` to block those page requests during offline tests. The browser tests use the installed Microsoft Edge by default (`PLAYWRIGHT_CHANNEL=chrome` uses Chrome). `test:integrated` needs the Python environment: it looks for `.venv` in the repository root, otherwise set `PYTHON` to your interpreter, for example `backend/.venv/Scripts/python.exe`.
 
 ### Local test mode (no key, no cost)
 
-Two ways to use the whole interface without an API key. Both are for the local machine only and must never be set up in a deployment.
+Use the mock preview for all three studios or the demo backend for Conversation and Dictation. Both are for the local machine only and must never be set up in a deployment.
 
 **Interface only, no backend.** Every `/api` call is answered with labelled synthetic responses, Smart Dictation included:
 
@@ -280,19 +275,7 @@ npm run build
 npm run preview:mock      # http://127.0.0.1:4180
 ```
 
-**Real backend with demo data.** Conversation Studio returns canned responses for the built-in example (marked with a visible **Demo data** badge), and dictation returns labelled synthetic transcripts. No AI service is called. Writing Studio has no demo mode and needs a real key to generate. From the `backend` directory:
-
-```bash
-# macOS/Linux
-CONVERSATION_STUDIO_MOCK=1 DICTATION_ENABLED=1 DICTATION_MOCK=1 DICTATION_CLEANUP_ENABLED=1 uvicorn server:app --host 127.0.0.1 --port 8001
-```
-
-```powershell
-# Windows PowerShell
-$env:CONVERSATION_STUDIO_MOCK="1"; $env:DICTATION_ENABLED="1"; $env:DICTATION_MOCK="1"; $env:DICTATION_CLEANUP_ENABLED="1"; uvicorn server:app --host 127.0.0.1 --port 8001
-```
-
-Then start the frontend as in step 3.
+**Real backend with demo data.** See the [isolated FastAPI instructions](docs/VITE_MIGRATION.md#local-validation) for Conversation and Dictation. Writing generation requires the mock preview for credential-free testing.
 
 ---
 
@@ -310,7 +293,7 @@ WriteWise deploys as a single Vercel project: the React build is served as stati
    - `OPENAI_API_KEY`: your OpenAI key (mark it as sensitive)
    - `OPENAI_MODEL`: `gpt-5.6-terra`
    - `CORS_ORIGINS`: your deployment URL, e.g. `https://writewise.vercel.app` (the app itself is same-origin and does not need CORS; this only limits other websites)
-3. Do **not** set `REACT_APP_BACKEND_URL` on Vercel, so the frontend calls `/api` on the same domain.
+3. Keep the frontend and `/api` on the same origin. The Vite build requires no public environment variables.
 4. Deploy.
 
 The Python runtime version is pinned by `api/.python-version` (3.12), and the Python function installs only `api/requirements.txt`. The new backend modules need no additional package.
@@ -512,17 +495,15 @@ With dictation off, `transcribe` and `cleanup` answer 503. A live request that i
 | `DICTATION_ALLOW_REMOTE` | `1` lets live dictation answer requests that are not local. Off by default; on in the current production release. In a new deployment set it last, after the protections in SECURITY.md sections 2, 6 and 7 are in place |
 | `DICTATION_MAX_TRANSCRIPTIONS`, `DICTATION_MAX_CLEANUPS` | Optional caps on live provider requests, counted in the memory of one server process and reset when it restarts. Not a spending limit on serverless hosting |
 | `CONVERSATION_STUDIO_MOCK`, `DICTATION_MOCK` | `1` returns labelled demo data and calls no AI service. Local use only; never set in a deployment |
-| `CORS_ORIGINS` | Allowed frontend origins (comma-separated), e.g. `http://localhost:3000` |
+| `CORS_ORIGINS` | Allowed frontend origins (comma-separated), e.g. `http://127.0.0.1:3000` |
 
 `OPENAI_CONVERSATION_API_KEY` is Conversation Studio's own key; on a deployed server it is required and must differ from `OPENAI_API_KEY`. `OPENAI_DICTATION_API_KEY` is Smart Dictation's own key for transcription and cleanup; on a deployed server it is required and must differ from both others. `GUARD_PLATFORM_CONTROLS` is the owner's declaration that the firewall rule and the provider's hard spend limit are in place; its only accepted value is `firewall,spend-limit`. Distinct keys separate the features' usage, not their spending: in production all three share one project limit. These settings, and those of the optional counter store (`UPSTASH_REDIS_REST_*`, other `GUARD_*`, `WRITEWISE_DEPLOYED`), are described in [SECURITY.md](SECURITY.md). `CORS_ORIGINS` takes exact origins only; `*` is not accepted, and when it is unset a deployed server allows no other website while a local one allows local pages.
 
 `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `ANTHROPIC_EFFORT` and `DICTATION_CLEANUP_MODEL` are not used. If they are set, the server ignores them and logs their names, never their values.
 
-### Frontend (`/frontend/.env`)
+### Frontend
 
-| Variable | Description |
-|----------|-------------|
-| `REACT_APP_BACKEND_URL` | Backend API base URL, e.g. `http://localhost:8001`. Do not put any API keys in the frontend `.env`: everything in it is visible in the browser |
+No frontend environment variables are read. Keep provider credentials server-side. The separate, opt-in Python live-test harness still uses `REACT_APP_BACKEND_URL` as its test target.
 
 `.env` files are git-ignored; only the `.env.example` templates are committed.
 

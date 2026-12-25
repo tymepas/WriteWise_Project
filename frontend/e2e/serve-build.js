@@ -30,12 +30,14 @@ if (!fs.existsSync(path.join(ROOT, "index.html"))) {
 // Pages are served with the headers a deployment sends (vercel.json), so the tests run under the same
 // Content-Security-Policy. A build whose inline scripts the policy does not list is not served at all.
 const security = require("./security-headers");
-const PAGE_HEADERS = security.pageHeaders();
-const policyProblems = security.problems(ROOT);
+const config = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../../vercel.json"), "utf8"));
+const policyProblems = security.problems(ROOT, config);
 if (policyProblems.length) {
   console.error(`The build does not match the security headers in vercel.json:\n  ${policyProblems.join("\n  ")}`);
   process.exit(1);
 }
+
+const PAGE_HEADERS = security.pageHeaders(config);
 
 function json(res, status, body) {
   res.writeHead(status, { "Content-Type": "application/json" });
