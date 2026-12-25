@@ -2,6 +2,10 @@
 
 The [Vite release checks](docs/VITE_MIGRATION.md) require the approved six headers and two pinned inline script hashes. The build and local production server check the generated page against a reviewed shell, including the application module and stylesheet. This narrow check does not sanitize arbitrary HTML. Review changes independently before updating any pin. Deployment headers still need verification in protected Preview.
 
+## Frontend dependency review · 25 December 2026
+
+Local removal of unused Router, Recharts and direct Zod declarations reduced the Vite audit from nine advisory IDs to six. The remaining 23 affected packages (five high, 18 moderate) are confined to lint and test tooling. Lint runs during the build. Restrict configuration, patterns and markup to reviewed inputs and isolate jobs from secrets. The inspected browser bundle was unchanged. See the [dependency review](docs/VITE_MIGRATION.md#local-dependency-hardening--25-december-2026-utc) for exposure and follow-up. Production requires remediation or explicit owner acceptance with an expiry.
+
 ## Current configuration observation — 24 December 2026
 
 The Vercel dashboard showed the enabled `WriteWise API Protection` custom rule matching `POST` requests whose path starts with `/api/`: a fixed 60-second window, 10 requests keyed by IP address, and HTTP 429 as the action. This was configuration inspection, not an enforcement test. The dashboard showed Bot Protection **inactive**; earlier references to Log mode describe historical configuration or procedures, not its current status. Preview authentication was enabled and the three provider key variables were targeted to Production in the metadata inspected; sensitive-variable classification was not independently verified. The previously recorded shared provider spending limit was not independently rechecked in this review. A rate limit is not a spending cap or application authentication; platform and provider behavior can change.

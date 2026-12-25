@@ -108,6 +108,33 @@ Jest, Babel coverage tooling and jsdom process repository-controlled patterns an
 | es-toolkit | [GHSA-mc5p-3gj7-h877](https://github.com/advisories/GHSA-mc5p-3gj7-h877) |
 | Zod | [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) |
 
+### Local dependency hardening · 25 December 2026 UTC
+
+The published Preview covers `0e66f9f`. The following results apply to the local lockfile. The same read-only npm command as above started at 04:53:56 and 04:55:05 UTC. Both runs reached the official Bulk Advisory service and exited 1 for findings.
+
+| Audit | Critical | High | Moderate | Low | Affected packages | Advisory IDs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Before | 0 | 8 | 18 | 0 | 26 | 9 |
+| After | 0 | 5 | 18 | 0 | 23 | 6 |
+
+We found no direct use of React Router, Recharts or Zod in application code, reusable components, schemas, tests, scripts or configuration. Removing `react-router-dom` and `recharts` eliminated both Router advisories and the es-toolkit advisory listed above. The lockfile, clean install and audit agree. Only `react-router-dom`, `react-router` and `es-toolkit` left the affected package list. No findings were added. Removing the direct Zod declaration left its existing lint dependency in place. npm pruned 43 lockfile entries and changed no retained version.
+
+All remaining affected paths are development dependencies. The six IDs in the glob, minimatch, parse5 and Zod rows above still apply.
+
+| Context | Remaining concern | Follow-up requiring compatibility review |
+| --- | --- | --- |
+| Hooks lint during builds | Zod 3.25.76 may exhaust memory reporting errors for oversized collections. The plugin imports `zod/v4`. | Both lint consumers allow Zod 4. Review a move to 4.6.6 or later separately and repeat strict lint and build checks. |
+| Babel Jest → Istanbul → test-exclude | glob 10.5.0 can continue walking after cancellation. | 13.0.7 fixes cancellation but has the ignore-pattern issue below. Wait for coverage tooling supporting a release with both fixes. |
+| Jest reporters, configuration and runtime | glob 13.0.7 can expand excessive ignore patterns. | Check discovery and coverage with parents supporting 14.0.6 or later. |
+| Both glob paths and test-exclude | minimatch 9.0.9 and 10.2.6 can amplify complex patterns and misinterpret escaped literals. | 11.0.1 addresses amplification and 11.0.8 covers both. Verify literal selection and exclusions through supported parents. |
+| Jest DOM environment | jsdom 26.1.0 and its types retain parse5 7.3.0. Malformed surrogate pairs can throw during parsing. | Require environment support for 8.1.1 or later. Retest module loading, DOM parsing and React Testing Library before changing the CommonJS path. |
+
+Keep lint configuration, patterns and fixtures reviewed. Run untrusted changes without secrets in isolated jobs with resource limits. The release owner must resolve these findings or explicitly accept the limited exposure before Production. Proposed expiry is 15 January 2027, or earlier if inputs, dependencies or bundle exposure change. Repeat the audit and parent compatibility review by expiry.
+
+On Windows with Node 24.20.0 and npm 11.19.0, `npm ci --ignore-scripts --no-audit`, `npm ls --all`, zero-warning lint, four lint checks, production build and CSP validation passed. All 322 Jest tests, 163 mocked Edge cases (including 33 policy cases) and nine integrated fake-provider workflows matched the previous test identities and passed. The install warned about deprecated whatwg-encoding and both glob versions. Jest repeated eight existing React act warnings.
+
+The single JS chunk, CSS, HTML and favicon matched the validated Windows build byte for byte. None of the findings appeared in the 41-package JS inventory. Backend and recording paths were unchanged, so the prior mocked backend and ten owner-operated desktop microphone checks still apply. Repeat protected Preview checks on any new head.
+
 ## Manual microphone checklist
 
 The owner reported all ten desktop checks passed on the local synthetic preview, with screenshot evidence. The owner accepted the change to ninety-five chairs and 14 March, retained “is like on”, edited the transcript and inserted it while preserving existing destination text. These results cover desktop capture and review with predetermined transcripts. Recognition accuracy, physical mobile devices and Firefox and Safari microphones remain unverified. N2 remains open.
@@ -138,6 +165,6 @@ Obtain separate publication and protected Preview approval before running these 
 - Check both inline hashes against emitted bytes, all six HTTP response headers, early theme initialization, same-origin requests and the absence of unexpected script or connection permissions.
 - Check the Python function imports, packaging exclusions and `/api/*` rewrite. Confirm unknown API paths do not return application HTML.
 - Confirm no provider credentials or real usage-store settings reach Preview, build assets, logs or browser variables. Use approved health and feature-status GETs only. Verify unavailable features are hidden and no workflow is sent to a provider.
-- Reassess the nine advisories, record rollback readiness and obtain separate authorization for merge and Production deployment. Any live provider test requires its own approval.
+- Reaudit the exact candidate, record the owner's disposition of outstanding findings and confirm rollback readiness. Obtain separate authorization for merge and Production deployment. Any live provider test requires its own approval.
 
 For rollback, redeploy the previously verified release under release authorization or revert the migration as a unit in a reviewed change. Restore the matching lockfile, HTML pipeline, CSP and scripts together. Rebuild from a clean install. No backend schema migration is required.
