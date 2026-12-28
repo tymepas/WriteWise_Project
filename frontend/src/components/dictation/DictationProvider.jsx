@@ -193,18 +193,21 @@ export default function DictationProvider({ activeStudio, children, loadStatus =
   const transcribeRecording = useCallback(async () => {
     const current = stateRef.current;
     const recording = current.recording;
-    if (!recording || !["recorded", "error"].includes(current.phase)) return;
+    if (!recording || abortRef.current) return;
+    if (current.phase !== "recorded" && !(current.phase === "error" && current.error?.retry === "transcribe")) return;
     if (!recording.bytes || recording.bytes > limits.maxBytes) return;
+    // Claim the request synchronously, before React commits the phase change.
+    const controller = new AbortController();
+    abortRef.current = controller;
     const requestId = ++countersRef.current.request;
     const { sessionId } = current;
     dispatch({ type: "TRANSCRIBE", sessionId, nextRequestId: requestId });
     setAnnouncement("Transcribing your recording.");
-    const controller = new AbortController();
-    abortRef.current = controller;
     try {
       const result = await transcribe({
         blob: recording.blob, mimeType: recording.mimeType, language, signal: controller.signal,
       });
+      if (controller.signal.aborted) return;
       const text = normalizeTranscript(result.transcript);
       if (!text) {
         dispatch({ type: "ERROR", sessionId, requestId, message: "No speech was recognised. Record again and speak clearly into the microphone.", retry: "record" });
@@ -213,7 +216,7 @@ export default function DictationProvider({ activeStudio, children, loadStatus =
       dispatch({ type: "TRANSCRIBED", sessionId, requestId, transcript: text, mock: result.mock });
       setAnnouncement("Transcript ready. Review it before inserting.");
     } catch (error) {
-      if (isCancelled(error)) return;
+      if (controller.signal.aborted || isCancelled(error)) return;
       // Sending the same recording again makes sense after a server, network or timeout failure, or a
       // provider rate limit (all temporary). A rejected recording or an over-long transcript would just
       // repeat, so those offer "Record again". A spent session cap offers neither: nothing can be

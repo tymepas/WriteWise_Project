@@ -324,6 +324,69 @@ test("a late transcription after cancelling is ignored", async () => {
   expect(screen.getByTestId("main-input")).toHaveValue("Before");
 });
 
+test("transcription consent: both submission buttons prevent repeated Space but allow fresh keys", async () => {
+  transcribeResult = () => Promise.reject({ response: { status: 504 } });
+  await renderApp();
+  await startRecording("main-input");
+  fireEvent.click(screen.getByTestId("dictation-stop"));
+  for (const id of ["dictation-transcribe", "dictation-retry"]) {
+    const button = await screen.findByTestId(id);
+    expect(fireEvent.keyDown(button, { key: " ", repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(button, { key: " " })).toBe(true);
+    expect(fireEvent.keyDown(button, { key: "Tab", repeat: true })).toBe(true);
+    if (id === "dictation-transcribe") fireEvent.click(button);
+  }
+  expect(postsTo("/api/dictation/transcribe")).toHaveLength(1);
+});
+
+test("transcription consent: two activations before React commits start only one request", async () => {
+  const pending = deferred();
+  transcribeResult = () => pending.promise;
+  await renderApp();
+  await startRecording("main-input");
+  fireEvent.click(screen.getByTestId("dictation-stop"));
+  const submit = await screen.findByTestId("dictation-transcribe");
+  act(() => {
+    submit.click();
+    submit.click();
+  });
+  expect(postsTo("/api/dictation/transcribe")).toHaveLength(1);
+  await act(async () => { pending.resolve({ data: { transcript: "Only once." } }); });
+  expect(screen.getByTestId("dictation-transcript")).toHaveValue("Only once.");
+});
+
+test.each(["success", "failure"])("transcription consent: late %s cannot affect a newer request", async (outcome) => {
+  const old = deferred();
+  const current = deferred();
+  await renderApp();
+  for (const request of [old, current]) {
+    transcribeResult = () => request.promise;
+    await startRecording("main-input");
+    fireEvent.click(screen.getByTestId("dictation-stop"));
+    fireEvent.click(await screen.findByTestId("dictation-transcribe"));
+    await screen.findByTestId("dictation-transcribing");
+    if (request === old) fireEvent.click(screen.getByTestId("dictation-close"));
+  }
+  const uploads = postsTo("/api/dictation/transcribe");
+  expect(uploads).toHaveLength(2);
+  expect(uploads[0].config.signal.aborted).toBe(true);
+  await act(async () => {
+    if (outcome === "success") old.resolve({ data: { transcript: "Stale text." } });
+    else old.reject({ response: TRANSCRIPTION_CAP });
+  });
+  expect(screen.getByTestId("dictation-transcribing")).toBeVisible();
+  expect(screen.getByTestId("dictation-announcer")).toHaveTextContent("Transcribing your recording.");
+  expect(uploads[1].config.signal.aborted).toBe(false);
+  fireEvent.click(screen.getByTestId("dictation-cancel"));
+  expect(uploads[1].config.signal.aborted).toBe(true);
+  await act(async () => { current.resolve({ data: { transcript: "Also cancelled." } }); });
+  expect(screen.getByTestId("dictation-announcer")).toHaveTextContent("Dictation cancelled.");
+  transcribeResult = () => Promise.resolve({ data: { transcript: "New session." } });
+  await recordAndTranscribe("main-input");
+  expect(screen.getByTestId("dictation-transcript")).toHaveValue("New session.");
+  expect(postsTo("/api/dictation/transcribe")).toHaveLength(3);
+});
+
 test("a failed transcription keeps the recording for a retry", async () => {
   transcribeResult = () => Promise.reject({ response: { status: 504, data: { detail: "Transcription took too long. Please try again." } } });
   await renderApp();

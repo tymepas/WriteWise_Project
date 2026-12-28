@@ -150,6 +150,8 @@
 }
 
 .dictation-close:focus-visible,
+.dictation-status:focus-visible,
+.dictation-notice:focus-visible,
 .dictation-btn-primary:focus-visible,
 .dictation-btn-secondary:focus-visible,
 .dictation-select:focus-visible,
