@@ -11,7 +11,15 @@
 
 ### Future reliability work
 
-- **N2 · Dictation keyboard focus.** After Stop recording, Transcribe receives focus. A repeated Enter can therefore submit audio unintentionally. Review the focus transition and add keyboard regression coverage for held and repeated Enter while preserving deliberate keyboard transcription. This behavior predates Phase 19 and remains unchanged.
+- **N2 · Dictation keyboard focus.** As of 28 December 2026, N2 is implemented locally, regression-tested, independently reviewed and awaiting release. Repeated Enter after **Stop recording** could submit audio. N2 moves focus to a message after recording and retryable failures and guards against concurrent duplicate transcription requests. In local synthetic Edge tests, N2-1 prevented a held key from starting or restarting recording or reopening dictation after closing the dialog (Path C). N2-2 adds repeated Space coverage for **Transcribe** and **Transcribe again**. See [N2 validation results](SMART_DICTATION.md#n2-local-validation-28-december-2026).
+
+**Deferred as of 28 December 2026**
+
+- **N2-3. Duplicate transcript cleanup requests.** Address during provider reliability work, preferably before controlled live cleanup evaluations.
+- **N2-4. Possible repeated screen-reader announcements.** Check in a manual screen-reader session.
+- **N2-5. A held Enter can add blank lines to a transcript.** Revisit if users report it.
+
+**Dependency maintenance · 28 December 2026.** Make it a high priority to review [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) before 15 January 2027. This high-severity advisory affects Zod in development-only Hooks lint tooling. Both lint packages allow Zod 4.6.6 or later within version 4. The change is separate from N2 and requires its own approval, strict lint and build checks.
 
 The dated roadmap below retains the earlier release context.
 

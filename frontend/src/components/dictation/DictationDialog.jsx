@@ -84,6 +84,11 @@ function Actions({ children }) {
   return <div className="dictation-actions">{children}</div>;
 }
 
+// A key held across a focus change must not start recording or submit audio.
+export function preventRepeatedActivation(event) {
+  if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+}
+
 export default function DictationDialog(props) {
   const { state, target, status, limits, language, onLanguage, acknowledged, onStart, onStop, onTranscribe, onCancel, onCloseAutoFocus } = props;
   const contentRef = useRef(null);
@@ -91,7 +96,8 @@ export default function DictationDialog(props) {
   const label = target?.label || "this field";
   const limitText = formatTime(limits.maxMs);
 
-  // Each step moves focus to its main action, so keyboard users never lose their place.
+  // Land on a status before submission or retry so a key carried over from the
+  // previous step cannot activate a newly available action.
   useEffect(() => {
     if (!state.open) return undefined;
     const timer = setTimeout(() => contentRef.current?.querySelector("[data-autofocus]")?.focus(), 0);
@@ -108,7 +114,7 @@ export default function DictationDialog(props) {
         {!acknowledged && <PrivacyNotice mock={status.mock} />}
         <LanguageSelect value={language} onChange={onLanguage} />
         <Actions>
-          <button type="button" className="dictation-btn-primary" onClick={onStart} data-autofocus data-testid="dictation-start">
+          <button type="button" className="dictation-btn-primary" onClick={onStart} onKeyDown={preventRepeatedActivation} data-autofocus data-testid="dictation-start">
             <Mic size={15} strokeWidth={1.75} aria-hidden="true" />
             Start recording
           </button>
@@ -157,9 +163,6 @@ export default function DictationDialog(props) {
     const reason = STOP_REASONS[recording?.reason];
     body = (
       <>
-        <p className="dictation-status" data-testid="dictation-recorded">
-          Recording ready ({formatTime(recording?.durationMs || 0)}). It has not been sent anywhere.
-        </p>
         {reason && <p className="dictation-notice" data-testid="dictation-stop-reason">{reason(limitText)}</p>}
         {tooLarge && (
           <p className="dictation-notice dictation-notice-error" role="alert">
@@ -178,13 +181,13 @@ export default function DictationDialog(props) {
             type="button"
             className="dictation-btn-primary"
             onClick={onTranscribe}
+            onKeyDown={preventRepeatedActivation}
             disabled={tooLarge || empty}
-            data-autofocus={!tooLarge && !empty ? true : undefined}
             data-testid="dictation-transcribe"
           >
             Transcribe
           </button>
-          <button type="button" className="dictation-btn-secondary" onClick={onStart} data-autofocus={tooLarge || empty ? true : undefined} data-testid="dictation-record-again">
+          <button type="button" className="dictation-btn-secondary" onClick={onStart} onKeyDown={preventRepeatedActivation} data-testid="dictation-record-again">
             <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />
             Record again
           </button>
@@ -195,7 +198,7 @@ export default function DictationDialog(props) {
   } else if (phase === "transcribing") {
     body = (
       <>
-        <p className="dictation-status" data-testid="dictation-transcribing">
+        <p className="dictation-status" tabIndex={-1} data-autofocus data-testid="dictation-transcribing">
           <Loader2 size={15} className="spin" strokeWidth={1.75} aria-hidden="true" />
           Transcribing your recording. This usually takes a few seconds.
         </p>
@@ -203,7 +206,7 @@ export default function DictationDialog(props) {
           Cancelling stops WriteWise waiting for the result. The service may still have processed the audio.
         </p>
         <Actions>
-          <button type="button" className="dictation-btn-secondary" onClick={onCancel} data-autofocus data-testid="dictation-cancel">Cancel</button>
+          <button type="button" className="dictation-btn-secondary" onClick={onCancel} data-testid="dictation-cancel">Cancel</button>
         </Actions>
       </>
     );
@@ -211,13 +214,19 @@ export default function DictationDialog(props) {
     const canTranscribe = Boolean(recording?.bytes) && recording.bytes <= limits.maxBytes && state.error?.retry === "transcribe";
     body = (
       <>
-        <div className="dictation-notice dictation-notice-error" role="alert" data-testid="dictation-error">
+        <div
+          className="dictation-notice dictation-notice-error"
+          role="alert"
+          tabIndex={canTranscribe ? -1 : undefined}
+          data-autofocus={canTranscribe || undefined}
+          data-testid="dictation-error"
+        >
           <AlertTriangle size={15} strokeWidth={1.75} aria-hidden="true" />
           <span>{state.error?.message} Your text in {label} has not changed.</span>
         </div>
         <Actions>
           {canTranscribe && (
-            <button type="button" className="dictation-btn-primary" onClick={onTranscribe} data-autofocus data-testid="dictation-retry">
+            <button type="button" className="dictation-btn-primary" onClick={onTranscribe} onKeyDown={preventRepeatedActivation} data-testid="dictation-retry">
               Transcribe again
             </button>
           )}
@@ -226,6 +235,7 @@ export default function DictationDialog(props) {
               type="button"
               className={canTranscribe ? "dictation-btn-secondary" : "dictation-btn-primary"}
               onClick={onStart}
+              onKeyDown={preventRepeatedActivation}
               data-autofocus={canTranscribe ? undefined : true}
               data-testid="dictation-record-again"
             >
@@ -277,8 +287,13 @@ export default function DictationDialog(props) {
             Record, transcribe and review speech before it is inserted into {label}. Escape cancels without changing
             your text.
           </Dialog.Description>
-          <div className="dictation-live" role="status" aria-live="polite">
-            {phase === "recording" ? "Recording. Press Stop recording when you finish." : ""}
+          <div className={phase === "recorded" ? undefined : "dictation-live"} role="status" aria-live="polite">
+            {phase === "recording" && "Recording. Press Stop recording when you finish."}
+            {phase === "recorded" && (
+              <p className="dictation-status" tabIndex={-1} data-autofocus data-testid="dictation-recorded">
+                Recording ready ({formatTime(recording?.durationMs || 0)}). It has not been sent anywhere.
+              </p>
+            )}
           </div>
           {body}
         </Dialog.Content>

@@ -83,6 +83,7 @@ A different speech engine (on-device, streaming, another provider) can replace `
 - The session is **cancelled and discarded** when: the user cancels or presses Escape, the conversation is reset, the field is removed while recording, or the app unmounts.
 - A pending permission request is cancelled by the same events.
 - Requests use `AbortController`. Cancelling stops WriteWise waiting; it does not undo processing or billing at the provider. There are no automatic retries anywhere in the dictation path.
+- **N2 safeguards, 28 December 2026.** N2 is implemented locally, regression-tested, independently reviewed and awaiting release. In local synthetic Edge tests, focus moved to a status or error message after recording stopped, during transcription and after a retryable failure. The microphone button, **Start recording**, **Record again**, **Transcribe** and **Transcribe again** ignored repeats from a held Enter or Space. Fresh presses, clicks and taps worked normally. A synchronous guard allowed only one active request through the tested browser transcription path. It cannot guarantee exactly-once processing or billing by the provider.
 
 ## Recording format
 
@@ -276,6 +277,39 @@ The conflict and replay tests use the exact Stage A live results (`frontend/e2e/
 The gate tests send requests through the real ASGI app with a chosen TCP peer, `Host` and `Origin` (`httpx2.ASGITransport`), not through a stand-in object.
 
 Browser tests launch Edge with `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream`, so real `getUserMedia` and `MediaRecorder` produce real compressed audio from a synthetic tone. Permission denial is simulated in the page, because the fake device always grants. Set `DICTATION_SCREENSHOT_DIR` to a folder outside the repository to save review screenshots.
+
+### N2 local validation, 28 December 2026
+
+The earlier table gives per-file counts. These whole-application results cover N2, N2-1 and N2-2.
+
+| Suite | Passed |
+|---|---:|
+| Jest | 326 |
+| Mocked Edge | 191 |
+| Integrated workflows with scripted providers | 9 |
+| **Application total** | **526** |
+| Lint regression, counted separately | 4 |
+
+The application suites had zero unexpected failures, skips or retries. Before the fix, six new tests failed as expected and reproduced unintended microphone starts.
+
+The counts below are cumulative within each controlled synthetic scenario. They count intercepted uploads and requests to a synthetic microphone. No real microphone or live provider was used.
+
+| Scenario | Before | After |
+|---|---:|---:|
+| Unintended transcription after Stop | 1 upload | 0 uploads |
+| Unintended transcription retry | 2 uploads | 1 upload |
+| Concurrent duplicate transcription | 2 uploads | 1 upload |
+| Path A. Recording rejected | 2 microphone requests | 1 microphone request |
+| Path B. Opening Dictation | 1 microphone request | 0 microphone requests |
+| Path C. Closing Dictation | 2 microphone requests | 1 microphone request |
+
+Mutation testing succeeded. Temporarily removing the Space protection caused two browser tests and one component test to fail. The source was restored byte for byte before final validation.
+
+An independent reviewer approved the implementation and verified 25 recorded hashes for 6 source files, 4 build files and 15 evidence files. This confirmed file consistency. The reviewer did not rerun the tests. Evidence identifier `phase20-n2/20261228-002846`.
+
+Testing was local, with mocked or scripted providers and a synthetic microphone in Microsoft Edge (Chromium). N2 has not been checked with a real microphone, a physical mobile device, Firefox, Safari or a screen reader.
+
+As of 28 December 2026, candidate-specific acceptance of the six tooling advisories is pending an owner decision. Phase 19 acceptance does not cover this candidate.
 
 ## Known limitations
 

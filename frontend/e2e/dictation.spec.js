@@ -32,8 +32,10 @@ async function enableDictation(page, { transcript = mocks.TRANSCRIPTS.correction
   // Records every stream the page opens, so tests can check that the microphone was released.
   await page.addInitScript(() => {
     window.__streams = [];
+    window.__micRequests = 0;
     const original = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = async (constraints) => {
+      window.__micRequests++;
       window.__constraints = constraints;
       const stream = await original(constraints);
       window.__streams.push(stream);
@@ -590,6 +592,350 @@ test("a provider rate limit is temporary: the same recording can be sent again",
   await expect(page.getByTestId("dictate-context-input")).toBeEnabled();
 });
 
+test.describe("transcription consent", () => {
+  // Give an unexpected request time to reach the route handler before asserting its absence.
+  async function expectUploads(page, calls, count) {
+    await page.waitForTimeout(400);
+    expect(calls.uploads).toHaveLength(count);
+  }
+
+  async function start(page, options) {
+    const calls = await enableDictation(page, options);
+    await page.goto("/");
+    await record(page, "main-input");
+    await expect(page.getByTestId("dictation-stop")).toBeFocused();
+    return calls;
+  }
+
+  async function ready(page) {
+    const status = page.getByTestId("dictation-recorded");
+    await expect(status).toBeFocused();
+    await expect(status).toHaveAttribute("tabindex", "-1");
+    const live = page.getByRole("dialog").getByRole("status");
+    await expect(live).toHaveAttribute("aria-live", "polite");
+    await expect(live).toContainText(/Recording ready.*not been sent/);
+    await expect(page.getByTestId("dictation-transcribe")).toBeEnabled();
+    expect(await liveTracks(page)).toBe(0);
+  }
+
+  async function tabToTranscribe(page) {
+    await page.keyboard.press("Tab");
+    await expect(page.getByTestId("dictation-language")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByTestId("dictation-transcribe")).toBeFocused();
+  }
+
+  for (const key of ["Enter", "Space"]) {
+    test(`single ${key} on Stop leaves audio unsent until Tab and ${key}`, async ({ page }) => {
+      const calls = await start(page);
+      await page.keyboard.press(key);
+      await ready(page);
+      await expectUploads(page, calls, 0);
+      await tabToTranscribe(page);
+      await page.keyboard.press(key);
+      await expect(page.getByTestId("dictation-review")).toBeVisible();
+      expect(calls.uploads).toHaveLength(1);
+    });
+  }
+
+  test("holding Enter through Stop and navigating while held still needs a fresh press", async ({ page }) => {
+    const calls = await start(page);
+    await page.keyboard.down("Enter");
+    await ready(page);
+    // Outlast a short debounce, then repeat on both the status and the button.
+    await page.waitForTimeout(2000);
+    await page.keyboard.down("Enter");
+    await tabToTranscribe(page);
+    await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+    await expectUploads(page, calls, 0);
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("dictation-review")).toBeVisible();
+    expect(calls.uploads).toHaveLength(1);
+  });
+
+  test("rapid separate Enter presses and reverse tabbing stay inside the dialog", async ({ page }) => {
+    const calls = await start(page);
+    await page.keyboard.press("Enter");
+    await ready(page);
+    for (let i = 0; i < 5; i++) await page.keyboard.press("Enter");
+    await ready(page);
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByTestId("dictation-close")).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.getByTestId("dictation-cancel")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByTestId("dictation-close")).toBeFocused();
+    await tabToTranscribe(page);
+    await expectUploads(page, calls, 0);
+  });
+
+  for (const reason of ["time limit", "interruption"]) {
+    test(`${reason} while Space is down cannot submit on release`, async ({ page }) => {
+      const timed = reason === "time limit";
+      const calls = await start(page, timed ? { status: { max_seconds: 3 } } : {});
+      await page.keyboard.down("Space");
+      if (!timed) {
+        await page.evaluate(() => window.__streams[0].getAudioTracks()[0].dispatchEvent(new Event("ended")));
+      }
+      await ready(page);
+      await expect(page.getByTestId("dictation-stop-reason")).toContainText(timed ? "0:03 limit" : "unexpectedly");
+      await page.keyboard.up("Space");
+      await page.keyboard.press("Enter");
+      await expectUploads(page, calls, 0);
+      await ready(page);
+    });
+  }
+
+  for (const action of ["Discard", "Escape", "Close"]) {
+    test(`${action} after Stop restores focus without submitting`, async ({ page }) => {
+      const calls = await start(page);
+      await page.keyboard.press("Enter");
+      await ready(page);
+      if (action === "Escape") await page.keyboard.press("Escape");
+      else await page.getByTestId(action === "Close" ? "dictation-close" : "dictation-cancel").click();
+      await expect(page.getByTestId("dictation-dialog")).toBeHidden();
+      await expect(page.getByTestId("dictate-main-input")).toBeFocused();
+      await expectUploads(page, calls, 0);
+    });
+  }
+
+  test.describe("direct activation", () => {
+    test.use({ hasTouch: true });
+    for (const action of ["pointer", "touch", "programmatic button activation", "duplicate activation"]) {
+      test(`${action} submits once`, async ({ page }) => {
+        const calls = await start(page);
+        await page.keyboard.press("Enter");
+        await ready(page);
+        const button = page.getByRole("button", { name: "Transcribe", exact: true });
+        if (action === "touch") await button.tap();
+        else if (action === "pointer") await button.click();
+        else if (action === "programmatic button activation") await button.evaluate((el) => el.click());
+        else await button.evaluate((el) => { el.click(); el.click(); });
+        await expect(page.getByTestId("dictation-review")).toBeVisible();
+        expect(calls.uploads).toHaveLength(1);
+      });
+    }
+  });
+
+  test("Enter repeats across Stop cannot send a recording", async ({ page }) => {
+    const calls = await start(page);
+    await page.evaluate(() => {
+      window.__enterRepeats = 0;
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && event.repeat && event.isTrusted) window.__enterRepeats++;
+      });
+    });
+    await page.keyboard.down("Enter");
+    await expect(page.getByTestId("dictation-recorded")).toBeVisible();
+    // Wait for the phase focus effect, even on a slow machine. Repeat without a keyup.
+    await expect(page.locator("[data-autofocus]:focus")).toBeVisible();
+    for (let i = 0; i < 5; i++) await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+    expect(await page.evaluate(() => window.__enterRepeats)).toBe(5);
+    await expectUploads(page, calls, 0);
+    await expect(page.getByTestId("dictation-recorded")).toBeFocused();
+  });
+
+  test.describe("recording activation", () => {
+    async function checkPhase(page, calls, phase, microphones, uploads) {
+      // Allow both permission requests and intercepted uploads to settle before checking absence.
+      await page.waitForTimeout(400);
+      const dialog = page.getByTestId("dictation-dialog");
+      const observed = {
+        phase: await dialog.isVisible() ? await dialog.getAttribute("data-phase") : "closed",
+        microphones: await page.evaluate(() => window.__micRequests),
+        uploads: calls.uploads.length,
+      };
+      test.info().annotations.push({ type: "observation", description: JSON.stringify(observed) });
+      expect(observed).toEqual({ phase, microphones, uploads });
+      if (phase === "closed") await expect(dialog).toBeHidden();
+      else await expect(page.getByTestId(phase === "idle" ? "dictation-privacy" : phase === "reviewing" ? "dictation-review" : `dictation-${phase}`)).toBeVisible();
+    }
+
+    async function repeatAndRelease(page, key) {
+      await page.keyboard.down(key);
+      await page.keyboard.up(key);
+    }
+
+    const rejected = (route) => respond(route, { status: 415, json: { detail: "Unsupported recording." } });
+
+    test("A: held Enter after a rejected recording cannot record again", async ({ page }) => {
+      const calls = await start(page, { transcribe: rejected });
+      await page.keyboard.press("Enter");
+      await ready(page);
+      await tabToTranscribe(page);
+      await page.keyboard.down("Enter");
+      await expect(page.getByTestId("dictation-error")).toContainText("Unsupported recording.");
+      await expect(page.getByTestId("dictation-record-again")).toBeFocused();
+      await repeatAndRelease(page, "Enter");
+      await checkPhase(page, calls, "error", 1, 1);
+      await page.keyboard.press("Enter");
+      await checkPhase(page, calls, "recording", 2, 1);
+    });
+
+    test("B: held Enter on the microphone cannot skip the privacy notice", async ({ page }) => {
+      const calls = await enableDictation(page);
+      await page.goto("/");
+      await page.getByTestId("dictate-main-input").focus();
+      await page.keyboard.down("Enter");
+      const button = page.getByTestId("dictation-start");
+      await expect(button).toBeFocused();
+      await button.evaluate((el) => {
+        el.addEventListener("keydown", (event) => {
+          window.__trustedRepeat = event.repeat && event.isTrusted;
+        }, { once: true });
+      });
+      await repeatAndRelease(page, "Enter");
+      expect(await page.evaluate(() => window.__trustedRepeat)).toBe(true);
+      await checkPhase(page, calls, "idle", 0, 0);
+      await page.keyboard.press("Enter");
+      await checkPhase(page, calls, "recording", 1, 0);
+    });
+
+    test("C: held Enter on Discard cannot reopen the microphone", async ({ page }) => {
+      const calls = await start(page);
+      await page.keyboard.press("Enter");
+      await ready(page);
+      const discard = page.getByRole("button", { name: "Discard" });
+      await discard.focus();
+      await page.keyboard.down("Enter");
+      await expect(page.getByTestId("dictate-main-input")).toBeFocused();
+      await repeatAndRelease(page, "Enter");
+      await checkPhase(page, calls, "closed", 1, 0);
+      await page.keyboard.press("Enter");
+      await checkPhase(page, calls, "recording", 2, 0);
+    });
+
+    test("held Space moved to Start recording cannot request the microphone", async ({ page }) => {
+      const calls = await enableDictation(page);
+      await page.goto("/");
+      await page.getByTestId("dictate-main-input").click();
+      await expect(page.getByTestId("dictation-start")).toBeFocused();
+      await page.getByTestId("dictation-cancel").focus();
+      await page.keyboard.down("Space");
+      await page.keyboard.press("Shift+Tab");
+      await expect(page.getByTestId("dictation-start")).toBeFocused();
+      await repeatAndRelease(page, "Space");
+      await checkPhase(page, calls, "idle", 0, 0);
+      await page.keyboard.press("Space");
+      await checkPhase(page, calls, "recording", 1, 0);
+    });
+
+    for (const key of ["Enter", "Space"]) {
+      test(`held ${key} moved to Record again keeps the recording`, async ({ page }) => {
+        const calls = await start(page);
+        await page.keyboard.press("Enter");
+        await ready(page);
+        await page.keyboard.down(key);
+        await tabToTranscribe(page);
+        await page.keyboard.press("Tab");
+        await expect(page.getByTestId("dictation-record-again")).toBeFocused();
+        await repeatAndRelease(page, key);
+        await checkPhase(page, calls, "recorded", 1, 0);
+        await page.keyboard.press(key);
+        await checkPhase(page, calls, "recording", 2, 0);
+      });
+    }
+
+    for (const retry of [false, true]) {
+      test(`repeated Space on Transcribe${retry ? " again" : ""} requires a fresh press`, async ({ page }) => {
+        const calls = await start(page, retry ? {
+          transcribe: (route) => respond(route, { status: 504, json: { detail: "Please retry." } }),
+        } : {});
+        await page.keyboard.press("Enter");
+        await ready(page);
+        if (retry) {
+          await tabToTranscribe(page);
+          await page.keyboard.press("Enter");
+          await expect(page.getByTestId("dictation-error")).toBeFocused();
+        }
+        await page.keyboard.down("Space");
+        if (retry) {
+          await page.keyboard.press("Tab");
+          await expect(page.getByTestId("dictation-retry")).toBeFocused();
+        } else await tabToTranscribe(page);
+        await repeatAndRelease(page, "Space");
+        await checkPhase(page, calls, retry ? "error" : "recorded", 1, retry ? 1 : 0);
+        await page.keyboard.press("Space");
+        if (retry) await expect(page.getByTestId("dictation-error")).toBeFocused();
+        else await expect(page.getByTestId("dictation-review")).toBeVisible();
+        await checkPhase(page, calls, retry ? "error" : "reviewing", 1, retry ? 2 : 1);
+      });
+    }
+
+    test.describe("deliberate recording", () => {
+      test.use({ hasTouch: true });
+      for (const action of ["Enter", "Space", "click", "tap", "programmatic click"]) {
+        test(`${action} starts once on Start and both Record again buttons`, async ({ page }) => {
+          const calls = await enableDictation(page, { transcribe: rejected });
+          await page.goto("/");
+          await page.getByTestId("dictate-main-input").click();
+          await expect(page.getByTestId("dictation-start")).toBeFocused();
+          for (const attempt of [1, 2, 3]) {
+            if (attempt > 1) {
+              await expect(page.getByTestId("dictation-timer")).toContainText("0:01 /");
+              await page.getByTestId("dictation-stop").click();
+              await ready(page);
+              if (attempt === 3) {
+                await page.getByTestId("dictation-transcribe").click();
+                await expect(page.getByTestId("dictation-error")).toBeVisible();
+              }
+            }
+            const button = page.getByTestId(attempt === 1 ? "dictation-start" : "dictation-record-again");
+            if (action === "click") await button.click();
+            else if (action === "tap") await button.tap();
+            else if (action === "programmatic click") await button.evaluate((el) => el.click());
+            else await button.press(action);
+            await checkPhase(page, calls, "recording", attempt, attempt === 3 ? 1 : 0);
+          }
+        });
+      }
+    });
+  });
+
+  test("Enter carried into a failure cannot retry until deliberately activated", async ({ page }) => {
+    let failRequest;
+    const pending = new Promise((resolve) => { failRequest = resolve; });
+    const calls = await start(page, {
+      transcribe: async (route) => {
+        await pending;
+        return respond(route, { status: 504, json: { detail: "Please try again." } });
+      },
+    });
+    await page.keyboard.press("Enter");
+    await ready(page);
+    await tabToTranscribe(page);
+    await page.keyboard.down("Enter");
+    await expect(page.getByTestId("dictation-transcribing")).toBeFocused();
+    await page.keyboard.down("Enter");
+    failRequest();
+    const error = page.getByTestId("dictation-error");
+    await expect(error).toContainText("Please try again.");
+    await expect(page.locator("[data-autofocus]:focus")).toBeVisible();
+    await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+    await page.keyboard.press("Enter");
+    await expectUploads(page, calls, 1);
+    await expect(error).toBeFocused();
+    await expect(error).toHaveAttribute("role", "alert");
+    await expect(error).toHaveAttribute("tabindex", "-1");
+    await expect(error).toHaveCSS("outline-style", "solid");
+    await page.keyboard.down("Enter");
+    await page.keyboard.press("Tab");
+    await expect(page.getByTestId("dictation-retry")).toBeFocused();
+    await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+    await expectUploads(page, calls, 1);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => calls.uploads.length).toBe(2);
+    await expect(error).toBeFocused();
+    await expectUploads(page, calls, 2);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("dictate-main-input")).toBeFocused();
+  });
+});
+
 test("keyboard: open, record, stop, transcribe and cancel without a mouse; focus returns", async ({ page }) => {
   await enableDictation(page);
   await page.goto("/");
@@ -600,7 +946,13 @@ test("keyboard: open, record, stop, transcribe and cancel without a mouse; focus
   await expect(page.getByTestId("dictation-stop")).toBeFocused();
   await expect(page.getByTestId("dictation-timer")).toContainText("0:01");
   await page.keyboard.press("Space");
+  await expect(page.getByTestId("dictation-recorded")).toBeFocused();
+  await expect(page.getByTestId("dictation-recorded")).toHaveCSS("outline-style", "solid");
+  await page.keyboard.press("Tab");
+  await expect(page.getByTestId("dictation-language")).toBeFocused();
+  await page.keyboard.press("Tab");
   await expect(page.getByTestId("dictation-transcribe")).toBeFocused();
+  await expect(page.getByTestId("dictation-transcribe")).toHaveCSS("outline-style", "solid");
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("dictation-transcript")).toBeFocused();
   const outline = await page.getByTestId("dictation-transcript").evaluate((el) => getComputedStyle(el).outlineStyle);

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Mic } from "lucide-react";
 import { useDictation } from "@/components/dictation/DictationProvider";
+import { preventRepeatedActivation } from "@/components/dictation/DictationDialog";
 
 /**
  * Microphone button for one text field. Renders nothing unless the server offers Smart Dictation,
@@ -65,6 +66,7 @@ export default function DictationControl({
       type="button"
       className={`dictation-trigger${recording ? " is-recording" : ""}${className ? ` ${className}` : ""}`}
       onClick={() => dictation.open(targetId)}
+      onKeyDown={preventRepeatedActivation}
       disabled={disabled || exhausted || (dictation.isOpen && !mine)}
       aria-label={exhausted
         ? `Dictate into ${label} (unavailable: the dictation limit for this server session has been reached)`

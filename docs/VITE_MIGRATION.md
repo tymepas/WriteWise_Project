@@ -137,7 +137,7 @@ The single JS chunk, CSS, HTML and favicon matched the validated Windows build b
 
 ## Manual microphone checklist
 
-The owner reported all ten desktop checks passed on the local synthetic preview, with screenshot evidence. The owner accepted the change to ninety-five chairs and 14 March, retained “is like on”, edited the transcript and inserted it while preserving existing destination text. These results cover desktop capture and review with predetermined transcripts. Recognition accuracy, physical mobile devices and Firefox and Safari microphones remain unverified. N2 remains open.
+The owner reported all ten desktop checks passed on the local synthetic preview, with screenshot evidence. The owner accepted the change to ninety-five chairs and 14 March, retained “is like on”, edited the transcript and inserted it while preserving existing destination text. These results cover desktop capture and review with predetermined transcripts. Recognition accuracy, physical mobile devices and Firefox and Safari microphones remain unverified. N2 was open during these Phase 19 checks. As of 28 December 2026, N2 is implemented locally, regression-tested, independently reviewed and awaiting release. The owner’s manual microphone checks have not been repeated with N2. See [Smart Dictation](SMART_DICTATION.md#tests).
 
 To repeat the check on Windows, start PowerShell at the repository root.
 
@@ -149,7 +149,7 @@ npm run preview:mock
 
 1. Check that the terminal announces mock responses at http://127.0.0.1:4180. Open http://127.0.0.1:4180/?mock-dictation=multiple and filter the browser's Network panel for `/api/dictation/transcribe`. Use only non-sensitive test speech. Keep the server on loopback with no LAN access or tunnels.
 2. In Writing Studio, use the microphone by **Your text**. Start recording and deny permission. Check the guidance and unchanged text. Allow the microphone in site permissions and reload if prompted.
-3. Record briefly and cancel. Confirm the microphone indicator clears, the field stays unchanged and no upload appears. Record again and click **Stop recording** once. Verify microphone release and zero uploads. Transcribe receives focus, so avoid repeated Enter presses (deferred N2).
+3. Record briefly and cancel. Confirm the microphone indicator clears, the field stays unchanged and no upload appears. Record again and click **Stop recording** once. Verify microphone release and zero uploads. Verify that focus moves to the “Recording ready” status and that holding Enter or Space does not start transcription. Move to **Transcribe** for the deliberate activation in step 4.
 4. Click **Transcribe** deliberately. Expect one local POST and a synthetic transcript. The preview discards audio and cannot measure recognition quality. Before editing, choose **Clean up transcript** and **Cleaned version**. Accept the date correction, reject the filler change and decide the number separately. Verify the decisions, edit the text, review any required confirmations and select **Use transcript**.
 5. Repeat insertion for **Additional context**, then for **What you want to say** in Conversation Studio. Use **Load example** and **Generate response** in the mock preview to reveal **Refinement instruction**. Insert there and confirm it does not auto-apply. The received-message field must have no Dictation button and remain untouched by insertion.
 6. Confirm release after closing the dialog. Stop the preview with Ctrl+C. Android USB setup, physical iPhone checks and Production testing each require separate authorization.
