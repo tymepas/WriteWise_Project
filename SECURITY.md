@@ -1,6 +1,14 @@
 # WriteWise security and privacy
 
-The [Vite release checks](docs/VITE_MIGRATION.md) require the approved six headers and two pinned inline script hashes. The build and local production server check the generated page against a reviewed shell, including the application module and stylesheet. This narrow check does not sanitize arbitrary HTML. Review changes independently before updating any pin. Deployment headers still need verification in protected Preview.
+The [Vite release checks](docs/VITE_MIGRATION.md) require the approved six headers and two pinned inline script hashes. The build and local production server check the generated page against a reviewed shell, including the application module and stylesheet. This narrow check does not sanitize arbitrary HTML. Review changes independently before updating any pin. Verify deployment headers on each new protected Preview.
+
+## N2 and local maintenance · 29 December 2026
+
+The [N2 Production release](https://github.com/tymepas/WriteWise_Project/pull/11) retained six unresolved development-tooling advisories. On 29 December 2026, the owner accepted that exposure for N2 under the reviewed safeguards through 15 January 2027, with no automatic renewal or transfer. Automatic dismissal does not resolve a finding.
+
+At the 29 December 2026 pre-release assessment, the N2 Production build used Zod 3.25.76 for Hooks lint. The locally validated maintenance candidate changed only that transitive dependency to 4.6.7. [The Zod advisory](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) no longer applied to the candidate. Five reviewed advisories remained in test tooling, one high (parse5) and four moderate (glob and minimatch). At that point the owner had neither accepted the candidate’s residual risk nor approved its release.
+
+Review external code and execution changes before use. Keep privileged credentials out of Preview and leave external cloud identity trust unconfigured. Isolate untrusted code from secrets and private files. Reassess on a new critical or high advisory, a dependency or build configuration change (including the lockfile), runtime inclusion, untrusted tooling inputs, changed severity or exploitation conditions, a supported fix becoming available or applicable, weakened safeguards, or a changed candidate.
 
 ## Frontend dependency review · 25 December 2026
 

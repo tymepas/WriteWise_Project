@@ -83,7 +83,7 @@ A different speech engine (on-device, streaming, another provider) can replace `
 - The session is **cancelled and discarded** when: the user cancels or presses Escape, the conversation is reset, the field is removed while recording, or the app unmounts.
 - A pending permission request is cancelled by the same events.
 - Requests use `AbortController`. Cancelling stops WriteWise waiting; it does not undo processing or billing at the provider. There are no automatic retries anywhere in the dictation path.
-- **N2 safeguards, 28 December 2026.** N2 is implemented locally, regression-tested, independently reviewed and awaiting release. In local synthetic Edge tests, focus moved to a status or error message after recording stopped, during transcription and after a retryable failure. The microphone button, **Start recording**, **Record again**, **Transcribe** and **Transcribe again** ignored repeats from a held Enter or Space. Fresh presses, clicks and taps worked normally. A synchronous guard allowed only one active request through the tested browser transcription path. It cannot guarantee exactly-once processing or billing by the provider.
+- **N2 safeguards.** [N2 reached Production](https://github.com/tymepas/WriteWise_Project/pull/11) on 29 December 2026 after independent review. Production checks verified both studios and the availability endpoints. The first-use privacy notice opened and was cancelled without recording. The refinement control was confirmed in the served code only. Production checks did not exercise transcription, cleanup or generation. N2 checks with real microphones, physical mobile devices, Firefox, Safari and screen readers remain outstanding. In local synthetic Edge tests on 28 December, focus moved to a status or error message after recording stopped, during transcription and after a retryable failure. The microphone button, **Start recording**, **Record again**, **Transcribe** and **Transcribe again** ignored repeats from a held Enter or Space. Fresh presses, clicks and taps worked normally. A synchronous guard allowed only one active request through the tested browser transcription path. It cannot guarantee exactly-once processing or billing by the provider.
 
 ## Recording format
 
@@ -309,7 +309,7 @@ An independent reviewer approved the implementation and verified 25 recorded has
 
 Testing was local, with mocked or scripted providers and a synthetic microphone in Microsoft Edge (Chromium). N2 has not been checked with a real microphone, a physical mobile device, Firefox, Safari or a screen reader.
 
-As of 28 December 2026, candidate-specific acceptance of the six tooling advisories is pending an owner decision. Phase 19 acceptance does not cover this candidate.
+On 28 December 2026, owner acceptance of the six tooling advisories was pending for N2. Phase 19 acceptance did not cover N2. On 29 December, the owner accepted the residual risk for the [N2 release](https://github.com/tymepas/WriteWise_Project/pull/11) through 15 January 2027.
 
 ## Known limitations
 
