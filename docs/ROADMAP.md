@@ -1,17 +1,17 @@
 # WriteWise: roadmap and improvement backlog
 
-## Current priorities — 25 December 2026
+## Current priorities · 29 December 2026
 
 - The owner verifies invalidation of the historical Emergent credential and reviews provider usage; history treatment is a separate decision.
 - Maintain the verified replacement source-only recovery backup with an independently retained, unexposed passphrase. The owner accepted the documented fixture exclusions; review a safe fixture recovery strategy before claiming full regression parity. The restored source build, nine integrated fake-provider workflows and representative backend tests passed, but two unit suites and mocked browser collection were blocked by excluded fixtures. Source-only recovery does not preserve Git history or infrastructure settings. A full-history backup remains separately deferred pending credential verification, acceptance of retained sensitive history and explicit approval.
 - Reconcile provider spending configuration, assess remaining frontend and Python dependency exposure, and improve Python dependency reproducibility. The latest recorded frontend audit snapshot contains outstanding findings; audit counts do not establish production exploitability.
-- Review the local [Vite dependency changes](VITE_MIGRATION.md) and repeat protected Preview validation after any authorized push. Six lint and test advisories remain. Review Zod 4 separately and track supported Jest, Istanbul and jsdom updates. Require remediation or explicit owner acceptance before Production, with a proposed review by 15 January 2027. The two Windows sandbox concurrency failures passed natively. Their precise cause remains open.
+- Independent review of the [local Zod candidate](VITE_MIGRATION.md#zod-maintenance--29-december-2026) concluded on 29 December 2026 with **APPROVE WITH NONBLOCKING FOLLOW-UPS**. Track supported Jest, Istanbul and jsdom updates for the five remaining test advisories. Repeat protected Preview validation after an authorized push and obtain a separate security decision before release. The two Windows sandbox concurrency failures passed natively. Their precise cause remains open.
 - Adapt the evaluation framework under E-1 before private validation or any separately authorized paid evaluation. Product reliability, conversation latency and ledger work, dictation browser/language validation and other product work can proceed under their own appropriate authorizations.
 - Complete ownership, licensing and third-party review before any separately authorized licensing implementation; existing declarations remain unchanged.
 
-### Future reliability work
+### Dictation release and deferred reliability work
 
-- **N2 · Dictation keyboard focus.** As of 28 December 2026, N2 is implemented locally, regression-tested, independently reviewed and awaiting release. Repeated Enter after **Stop recording** could submit audio. N2 moves focus to a message after recording and retryable failures and guards against concurrent duplicate transcription requests. In local synthetic Edge tests, N2-1 prevented a held key from starting or restarting recording or reopening dictation after closing the dialog (Path C). N2-2 adds repeated Space coverage for **Transcribe** and **Transcribe again**. See [N2 validation results](SMART_DICTATION.md#n2-local-validation-28-december-2026).
+- **N2 · Dictation keyboard focus.** Released and verified on 29 December 2026 in [PR #11](https://github.com/tymepas/WriteWise_Project/pull/11), Production commit `9a4b35302537f40a34e464b9582ee85a92e62eae`. Production checks covered the interface and consent notice without starting recording. Repeated Enter after **Stop recording** could submit audio. N2 moves focus to a message after recording and retryable failures and guards against concurrent duplicate transcription requests. In local synthetic Edge tests, N2-1 prevented a held key from starting or restarting recording or reopening dictation after closing the dialog (Path C). N2-2 adds repeated Space coverage for **Transcribe** and **Transcribe again**. See [N2 validation results](SMART_DICTATION.md#n2-local-validation-28-december-2026).
 
 **Deferred as of 28 December 2026**
 
@@ -19,7 +19,7 @@
 - **N2-4. Possible repeated screen-reader announcements.** Check in a manual screen-reader session.
 - **N2-5. A held Enter can add blank lines to a transcript.** Revisit if users report it.
 
-**Dependency maintenance · 28 December 2026.** Make it a high priority to review [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) before 15 January 2027. This high-severity advisory affects Zod in development-only Hooks lint tooling. Both lint packages allow Zod 4.6.6 or later within version 4. The change is separate from N2 and requires its own approval, strict lint and build checks.
+**Dependency maintenance · 29 December 2026.** At assessment, the N2 Production build used Zod 3.25.76 for Hooks lint. The fix for [GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) was implemented and validated locally with Zod 4.6.7. Any maintenance release requires separate owner approval. The N2 acceptance expires on 15 January 2027.
 
 The dated roadmap below retains the earlier release context.
 

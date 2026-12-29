@@ -135,9 +135,15 @@ On Windows with Node 24.20.0 and npm 11.19.0, `npm ci --ignore-scripts --no-audi
 
 The single JS chunk, CSS, HTML and favicon matched the validated Windows build byte for byte. None of the findings appeared in the 41-package JS inventory. Backend and recording paths were unchanged, so the prior mocked backend and ten owner-operated desktop microphone checks still apply. Repeat protected Preview checks on any new head.
 
+## Zod maintenance · 29 December 2026
+
+[N2 shipped on 29 December](https://github.com/tymepas/WriteWise_Project/pull/11) with Zod 3.25.76 in the Production build. The separate local maintenance candidate updated only that transitive package to 4.6.7 within both lint consumers' supported ranges. Five of the six reviewed advisory IDs still applied to the candidate. See [the security review](../SECURITY.md#n2-and-local-maintenance--29-december-2026).
+
+Fresh local validation on 29 December 2026 used isolated Linux containers with Node 24.20.0 and npm 11.19.0. Strict lint, four lint regressions, the build and security-header checks passed. The JavaScript, CSS, HTML and favicon matched the N2 hashes. All 326 Jest tests, 191 mocked Edge tests and nine integrated scripted-provider workflows passed. Independent technical review concluded that day with **APPROVE WITH NONBLOCKING FOLLOW-UPS**. Protected Preview validation, a separate security decision and owner release approval were pending at assessment.
+
 ## Manual microphone checklist
 
-The owner reported all ten desktop checks passed on the local synthetic preview, with screenshot evidence. The owner accepted the change to ninety-five chairs and 14 March, retained “is like on”, edited the transcript and inserted it while preserving existing destination text. These results cover desktop capture and review with predetermined transcripts. Recognition accuracy, physical mobile devices and Firefox and Safari microphones remain unverified. N2 was open during these Phase 19 checks. As of 28 December 2026, N2 is implemented locally, regression-tested, independently reviewed and awaiting release. The owner’s manual microphone checks have not been repeated with N2. See [Smart Dictation](SMART_DICTATION.md#tests).
+The owner reported all ten desktop checks passed on the local synthetic preview, with screenshot evidence. The owner accepted the change to ninety-five chairs and 14 March, retained “is like on”, edited the transcript and inserted it while preserving existing destination text. These results cover desktop capture and review with predetermined transcripts. Recognition accuracy, physical mobile devices and Firefox and Safari microphones remain unverified. N2 was open during these Phase 19 checks. The 29 December N2 Production check opened and cancelled the first-use notice without recording. The owner’s manual microphone checks have not been repeated with N2. See [Smart Dictation](SMART_DICTATION.md#tests).
 
 To repeat the check on Windows, start PowerShell at the repository root.
 
