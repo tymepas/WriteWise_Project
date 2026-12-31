@@ -2,6 +2,9 @@
 
 ## Current priorities · 29 December 2026
 
+- **Python backend maintenance, 31 December 2026:** a local candidate updates FastAPI and Starlette, makes the Production packages exact (B-8) and binds the usage guard to the endpoint. It needs an independent review, a protected Preview and the owner's decision before a release. See [SECURITY.md](../SECURITY.md#python-backend-maintenance--31-december-2026).
+- After that release the evaluation framework of Phase 20.1 has to be brought together with the new `main` and qualified again. Its results belong to the earlier packages.
+- Open and not part of that candidate: when several versions are asked for and the model returns one of them blank, Writing Studio passes the blank one on.
 - The owner verifies invalidation of the historical Emergent credential and reviews provider usage; history treatment is a separate decision.
 - Maintain the verified replacement source-only recovery backup with an independently retained, unexposed passphrase. The owner accepted the documented fixture exclusions; review a safe fixture recovery strategy before claiming full regression parity. The restored source build, nine integrated fake-provider workflows and representative backend tests passed, but two unit suites and mocked browser collection were blocked by excluded fixtures. Source-only recovery does not preserve Git history or infrastructure settings. A full-history backup remains separately deferred pending credential verification, acceptance of retained sensitive history and explicit approval.
 - Reconcile provider spending configuration, assess remaining frontend and Python dependency exposure, and improve Python dependency reproducibility. The latest recorded frontend audit snapshot contains outstanding findings; audit counts do not establish production exploitability.
