@@ -782,6 +782,7 @@ async def conversation_status():
 
 
 @api_router.post("/generate", response_model=GenerateResponse)
+@usage_guard.spends("writing")
 async def generate_text(req: GenerateRequest):
     if req.mode not in VALID_MODES:
         raise HTTPException(status_code=400, detail=f"Invalid mode: {req.mode}.")
@@ -908,7 +909,8 @@ api_router.include_router(conversation_studio.router)
 # Smart Dictation is off unless DICTATION_ENABLED is set; see backend/dictation.py.
 api_router.include_router(dictation.router)
 
-# Every AI endpoint passes the shared limits first (usage_guard.py); other routes are not touched by them.
+# Every AI endpoint passes the shared limits first (usage_guard.py). An endpoint that can spend is marked with its feature
+# (usage_guard.spends); one that is not marked can only be read.
 app.include_router(api_router, dependencies=[Depends(usage_guard.protect)])
 app.add_exception_handler(usage_guard.Refused, usage_guard.refused_response)
 

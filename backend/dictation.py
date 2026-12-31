@@ -364,6 +364,7 @@ def _too_large() -> str:
 
 
 @router.post("/dictation/transcribe", response_model=TranscriptionResponse)
+@usage_guard.spends("transcription")
 async def dictation_transcribe(request: Request, language: str = "auto"):
     cfg = _require(request)
     if not cfg.mock:
@@ -497,6 +498,7 @@ class CleanupResponse(BaseModel):
 # exclude_unset: every field the application returns is set explicitly, so this only keeps `high_impact` out of the
 # suggestions it does not apply to, and the answer for every other suggestion is byte for byte what it was.
 @router.post("/dictation/cleanup", response_model=CleanupResponse, response_model_exclude_unset=True)
+@usage_guard.spends("cleanup")
 async def dictation_cleanup(req: transcript_cleanup.CleanupRequest, request: Request):
     cfg = _require(request, cleanup=True)
     try:

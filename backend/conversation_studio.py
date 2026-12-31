@@ -34,6 +34,7 @@ import conversation_commitments as commitments
 import conversation_facts as provenance
 import conversation_instructions as instructions
 import openai_structured
+import usage_guard
 from conversation_authority import Authority, Said
 from conversation_commitments import DECLINED as _DECLINED
 from conversation_instructions import (
@@ -1244,6 +1245,7 @@ async def run_turn(req: ConversationTurnRequest) -> ConversationTurnResponse:
 
 
 @router.post("/conversation/turn", response_model=ConversationTurnResponse)
+@usage_guard.spends("conversation")
 async def conversation_turn(req: ConversationTurnRequest):
     try:
         return await run_turn(req)

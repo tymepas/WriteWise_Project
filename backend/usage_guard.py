@@ -7,6 +7,10 @@ Every request to an AI endpoint passes protect() before the endpoint runs:
     POST /api/dictation/transcribe   transcription
     POST /api/dictation/cleanup      cleanup
 
+Which feature a request belongs to is written on the endpoint itself (@spends) and read from the endpoint the router chose.
+It is never worked out from the address: request.url is put together from the Host header, which the caller writes, and an
+address that was not recognised used to pass as "nothing to protect". Now whatever is not known is refused (routed_feature).
+
 What is counted, all in the shared store (usage_store.py), so the numbers hold across every server instance:
 
 - requests per client per minute and per day (the client is a salted hash of the address, never the address itself);
@@ -56,6 +60,7 @@ import usage_store
 
 logger = logging.getLogger(__name__)
 
+# For the limits that are kept per path (request_security.py) and for the tests that compare them. Not used to recognise a request.
 FEATURES = {
     "/api/generate": "writing",
     "/api/conversation/turn": "conversation",
@@ -271,9 +276,40 @@ def _seconds_to_midnight(now: float) -> int:
     return int(86400 - now % 86400) + 1
 
 
+SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+_MARK = "usage_feature"
+
+
+def spends(feature: str):
+    """Marks an endpoint that can cause a paid request: @router.post(...) above, @usage_guard.spends("writing") below it."""
+    if feature not in DAILY_SETTING:
+        raise ValueError(f"Unknown feature: {feature}")
+
+    def mark(endpoint):
+        if getattr(endpoint, _MARK, feature) != feature:
+            raise ValueError("An endpoint belongs to one feature only.")
+        setattr(endpoint, _MARK, feature)
+        return endpoint
+    return mark
+
+
+def routed_feature(request: Request) -> Optional[str]:
+    """The feature of the endpoint that is about to run, or None for one that only reads and spends nothing. Refuses when that
+    is not certain: no endpoint is known, the mark is not a feature, or an endpoint without a mark is called with a method that
+    can do more than read."""
+    endpoint = request.scope.get("endpoint")
+    feature = getattr(endpoint, _MARK, None)
+    if feature in DAILY_SETTING:
+        return feature
+    if endpoint is not None and feature is None and request.method in SAFE_METHODS:
+        return None
+    logger.error("Request refused: its endpoint is not marked with a feature. method=%s", request.method)
+    raise Refused(503, UNAVAILABLE)
+
+
 async def protect(request: Request):
-    """FastAPI dependency for the whole API router. Does nothing for requests that are not AI requests."""
-    feature = FEATURES.get(request.url.path) if request.method == "POST" else None
+    """FastAPI dependency for the whole API router. Does nothing for endpoints that only read and spend nothing."""
+    feature = routed_feature(request)
     if feature is None:
         yield
         return

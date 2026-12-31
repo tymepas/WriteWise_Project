@@ -2,6 +2,28 @@
 
 The [Vite release checks](docs/VITE_MIGRATION.md) require the approved six headers and two pinned inline script hashes. The build and local production server check the generated page against a reviewed shell, including the application module and stylesheet. This narrow check does not sanitize arbitrary HTML. Review changes independently before updating any pin. Verify deployment headers on each new protected Preview.
 
+## Python backend maintenance · 31 December 2026
+
+**A local candidate, not released.** Production still runs the earlier versions until the owner approves a release.
+
+**Why.** `fastapi==0.110.1` allows only Starlette 0.37.2, which is affected by known advisories. Two concern addresses, and the usage guard relied on one: it recognised an AI request by `request.url.path` and let everything else pass. Starlette built that address from the `Host` header without checking it ([GHSA-86qp-5c8j-p5mr](https://github.com/Kludex/starlette/security/advisories/GHSA-86qp-5c8j-p5mr)). In a local test with the released code, such a request ran without being counted, and a Conversation Studio that was meant to be closed answered.
+
+**What that means for Production is not shown.** Nothing was tried there. Without a store the guard counts nothing in Production; it only checks whether a feature may be open. The firewall rule and the provider's spend limit do not depend on this code, and Smart Dictation checks its own configuration a second time. Whether the platform passes such a header on is not known.
+
+**What changed**
+
+| | |
+|---|---|
+| Usage guard | An endpoint that can spend is marked with its feature (`@usage_guard.spends("writing")`). The guard reads the mark from the endpoint the router chose, never from an address. An endpoint without a valid mark can only be read; anything else is refused with 503 |
+| Packages | FastAPI 0.165.2 and Starlette 1.11.2. New: `annotated-doc` and `opentelemetry-api`, which FastAPI needs. All Production packages are exact in `api/requirements.txt`. The others stay at what the earlier requirements would install on that day |
+| Behaviour | JSON has to be sent with a JSON content type, otherwise the answer is 400. The interface always does. Answers carry `Vary: Origin` |
+
+**Not reachable here, but fixed as well:** the advisories about forms, `FileResponse`, `StaticFiles` and `HTTPEndpoint`. The application uses none of them. FastAPI can export telemetry only when `FASTAPI_OTEL_AUTO_CONFIGURE` is set and an exporter is installed. Neither is the case. Leave both out.
+
+**Keeping it so.** Exact versions no longer move by themselves. Look at the advisories of the maintainers too, not only at the global databases: on 31 December 2026 four of Starlette and one of FastAPI were missing there. A new endpoint needs its mark and an entry in `backend/tests/test_usage_guard_routes.py`.
+
+The acceptance described below covers five findings in frontend test tooling. It does not cover this change.
+
 ## N2 and local maintenance · 29 December 2026
 
 The [N2 Production release](https://github.com/tymepas/WriteWise_Project/pull/11) retained six unresolved development-tooling advisories. On 29 December 2026, the owner accepted that exposure for N2 under the reviewed safeguards through 15 January 2027, with no automatic renewal or transfer. Automatic dismissal does not resolve a finding.
